@@ -1,0 +1,38 @@
+---
+/**
+ * Barra fija inferior en móvil con el CTA de WhatsApp siempre a un toque.
+ * Aparece al bajar ~400 px (animación ligada al scroll, solo CSS) para no
+ * duplicar el CTA del hero; sin soporte de scroll-timeline queda siempre visible.
+ * En desktop no se muestra: el header fijo ya lleva el botón de WhatsApp.
+ */
+import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
+---
+
+<div
+  class="wa-float fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden"
+>
+  <WhatsAppButton block />
+</div>
+
+<style>
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .wa-float {
+        animation: wa-float-in linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 400px;
+      }
+    }
+  }
+  @keyframes wa-float-in {
+    0%,
+    60% {
+      transform: translateY(110%);
+      visibility: hidden;
+    }
+    100% {
+      transform: translateY(0);
+      visibility: visible;
+    }
+  }
+</style>

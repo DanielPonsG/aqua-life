@@ -1,0 +1,65 @@
+/* Proceso de purificación. ⚠️ Etapas de ejemplo: confirmar con el dueño. */
+import type { ProcessStep } from './types';
+import grifoTuberia from '@/assets/images/proceso/grifo-tuberia.webp';
+import grifoLaboratorio from '@/assets/images/proceso/grifo-laboratorio.webp';
+import vasoAgua from '@/assets/images/proceso/vaso-agua.webp';
+import selladoTapa from '@/assets/images/proceso/sellado-tapa.webp';
+
+export const processSteps: ProcessStep[] = [
+  {
+    number: '01',
+    title: 'Filtros de sedimentos y carbón',
+    summary: 'Retienen arena, óxido, cloro y olores del agua de la red.',
+    detail:
+      'El agua de la red pasa primero por filtros de sedimentos, que retienen arena y óxido, y luego por carbón activado, que quita el cloro, los olores y el sabor a cañería.',
+    photo: { src: grifoTuberia, alt: 'Llave metálica sobre una cañería negra con un chorro de agua' },
+  },
+  {
+    number: '02',
+    title: 'Osmosis inversa',
+    summary: 'Una membrana muy fina separa las sales y los metales disueltos.',
+    detail:
+      'Una membrana semipermeable separa las sales, los metales y las partículas disueltas que los filtros no alcanzan a retener.',
+    photo: { src: grifoLaboratorio, alt: 'Llaves de laboratorio sobre un lavadero negro y un vaso de precipitado' },
+  },
+  {
+    number: '03',
+    title: 'Luz ultravioleta',
+    summary: 'Desinfecta el agua sin agregarle químicos ni sabor.',
+    detail:
+      'El agua circula frente a una lámpara de luz ultravioleta que desinfecta sin agregar químicos, sin cambiar el sabor y sin dejar residuos.',
+    photo: { src: vasoAgua, alt: 'Vaso de agua con burbujas iluminado con luz azul fría' },
+  },
+  {
+    number: '04',
+    title: 'Ozono y sellado',
+    summary: 'El bidón lavado se llena con agua ozonizada y se sella en la planta.',
+    detail:
+      'Cada bidón se revisa, se lava por dentro y por fuera y se sanitiza. Se llena con agua ozonizada y se sella en la planta antes de subir a la camioneta.',
+    photo: { src: selladoTapa, alt: 'Tapa azul sellada de una botella de agua, de cerca' },
+  },
+];
+
+/** La frase de garantía (banda de calidad). `highlight` se destaca en azul tapa. */
+export const guarantee = {
+  before: 'Cada bidón que sale de la planta se revisa, se lava por dentro y por fuera, se sanitiza, se llena con agua purificada y',
+  highlight: 'se sella',
+  after: 'antes de subir a la camioneta.',
+  sequence: ['Revisa', 'Lava', 'Sanitiza', 'Llena', 'Sella'],
+};
+
+/** Qué incluye una recarga (de la frase de garantía). */
+export const rechargeIncludes = [
+  'Revisión del bidón',
+  'Lavado por dentro y por fuera',
+  'Sanitizado',
+  'Llenado con agua purificada',
+  'Sellado en la planta',
+];
+
+/** Consejos de conservación (de la FAQ original). */
+export const storageTips = [
+  'Consume el bidón dentro de 30 días desde que lo abres.',
+  'Guárdalo a la sombra, lejos del sol directo y de productos de limpieza.',
+  'Limpia el dispensador cada vez que cambies el bidón.',
+];

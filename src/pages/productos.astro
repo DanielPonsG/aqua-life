@@ -1,0 +1,109 @@
+---
+import { url } from '@/lib/url';
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Container from '@/components/ui/Container.astro';
+import Badge from '@/components/ui/Badge.astro';
+import PageHero from '@/components/sections/PageHero.astro';
+import ProductCard from '@/components/products/ProductCard.astro';
+import OrderForm from '@/components/products/OrderForm.astro';
+import Faq from '@/components/sections/Faq.astro';
+import FinalCta from '@/components/sections/FinalCta.astro';
+import { products } from '@/data/products';
+import { business } from '@/data/business';
+import { rechargeIncludes as includes } from '@/data/process';
+import { faqByTags } from '@/data/faq';
+import { formatCLP, joinList } from '@/lib/format';
+import { waLink } from '@/lib/whatsapp';
+
+const withPhoto = products.filter((p) => p.photo);
+const withoutPhoto = products.filter((p) => !p.photo);
+const faqItems = faqByTags('pedido', 'pago', 'recarga');
+---
+
+<BaseLayout
+  title="Productos y precios · Aqua Life"
+  description="Recarga de bidón de 20 L, bidones nuevos, bidón de 6 L y packs de botellas de agua purificada. Arma tu pedido y envíalo por WhatsApp."
+  faq={faqItems}
+>
+  <PageHero
+    eyebrow="Productos y precios"
+    title="Agua purificada para la casa y la oficina"
+    lead={`Elige tu producto y pídelo por WhatsApp. Pagas al recibir: ${joinList(business.payment)}.`}
+  >
+    <div class="mt-8 flex flex-wrap gap-2">
+      <Badge tone="outline" icon="lucide:clock">Mismo día antes de las {business.cutoffTime}</Badge>
+      <Badge tone="outline" icon="lucide:wallet">Pagas al recibir</Badge>
+    </div>
+  </PageHero>
+
+  <section aria-labelledby="catalogo-titulo" class="py-16 md:py-20">
+    <Container>
+      <h2 id="catalogo-titulo" class="sr-only">Catálogo</h2>
+      <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          withPhoto.map((product, i) => (
+            <li data-reveal={i > 0 ? '' : undefined}>
+              <ProductCard product={product} priority={i === 0} />
+            </li>
+          ))
+        }
+      </ul>
+
+      {
+        withoutPhoto.map((product) => (
+          <article class="mt-5 grid gap-4 rounded-label border border-line p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6">
+            <div>
+              <p class="font-display text-label font-semibold uppercase text-fg-muted font-wide">{product.volume}</p>
+              <h3 class="mt-1 text-h3">{product.name}</h3>
+              <p class="mt-1 text-fg-muted">{product.description}</p>
+            </div>
+            <div class="flex items-center gap-6">
+              <span class="font-display text-xl font-bold font-wide">{formatCLP(product.price)}</span>
+              <a
+                href={waLink(`Hola ${business.name}, quiero consultar por el ${product.name.toLowerCase()}.`)}
+                target="_blank"
+                rel="noopener"
+                class="inline-flex min-h-11 items-center gap-2 font-semibold text-wa underline-offset-4 hover:underline"
+              >
+                <Icon name="whatsapp" class="size-5" aria-hidden="true" />
+                Consultar por WhatsApp
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </Container>
+  </section>
+
+  <section aria-label="Arma tu pedido" class="bg-surface py-16 md:py-24">
+    <Container class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-7">
+        <OrderForm />
+      </div>
+      <aside class="lg:col-span-5" aria-labelledby="recarga-titulo">
+        <p class="font-display text-label font-semibold uppercase text-brand font-wide">Recarga de bidón</p>
+        <h2 id="recarga-titulo" class="mt-3 text-h2">Qué incluye la recarga</h2>
+        <ol class="mt-8 border-t border-line">
+          {
+            includes.map((step, i) => (
+              <li class="flex items-center gap-4 border-b border-line py-4">
+                <span class="font-display text-sm font-semibold tabular-nums text-brand">{String(i + 1).padStart(2, '0')}</span>
+                <span class="text-lg font-medium">{step}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="mt-6 text-fg-muted">
+          Si tu bidón está dañado, te avisamos antes de cobrar. <a
+            href={url('/proceso/')}
+            class="font-semibold text-brand underline underline-offset-4">Ver el proceso completo</a
+          >.
+        </p>
+      </aside>
+    </Container>
+  </section>
+
+  <Faq items={faqItems} title="Preguntas sobre pedidos y pagos" />
+  <FinalCta />
+</BaseLayout>

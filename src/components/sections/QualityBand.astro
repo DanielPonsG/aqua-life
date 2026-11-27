@@ -1,0 +1,46 @@
+---
+/** Banda de garantía en tinta: la frase del sellado y la secuencia del bidón. */
+import { url } from '@/lib/url';
+import Container from '@/components/ui/Container.astro';
+import Button from '@/components/ui/Button.astro';
+import { guarantee } from '@/data/process';
+
+interface Props {
+  /** Muestra el enlace a /proceso (oculto en la propia página de proceso). */
+  showLink?: boolean;
+}
+
+const { showLink = true } = Astro.props;
+---
+
+<section aria-labelledby="garantia-titulo" class="bg-ink py-16 text-white md:py-24">
+  <Container>
+    <h2 id="garantia-titulo" class="font-display text-label font-semibold uppercase text-cap font-wide">
+      Cómo sale cada bidón
+    </h2>
+    <p class="mt-6 max-w-5xl font-display text-h2 font-medium" data-reveal>
+      {guarantee.before}{' '}<strong class="font-bold text-cap">{guarantee.highlight}</strong>{' '}{guarantee.after}
+    </p>
+
+    <ol class="mt-12 grid grid-cols-2 border-t border-ink-soft sm:grid-cols-3 lg:grid-cols-5">
+      {
+        guarantee.sequence.map((step, i) => (
+          <li class="flex items-baseline gap-3 border-b border-ink-soft py-5 pr-4 lg:border-b-0">
+            <span class="font-display text-sm font-semibold tabular-nums text-cap">{String(i + 1).padStart(2, '0')}</span>
+            <span class="font-display text-xl font-bold uppercase font-expanded">{step}</span>
+          </li>
+        ))
+      }
+    </ol>
+
+    {
+      showLink && (
+        <div class="mt-10">
+          <Button href={url('/proceso/')} variant="ghost-inverse" iconRight="lucide:arrow-right">
+            Ver el proceso de purificación
+          </Button>
+        </div>
+      )
+    }
+  </Container>
+</section>

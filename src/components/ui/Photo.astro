@@ -1,0 +1,35 @@
+---
+/**
+ * Foto optimizada: <picture> con AVIF + WebP y respaldo WebP (nunca PNG).
+ * `priority` solo para la imagen LCP de la página (carga inmediata + fetchpriority alto).
+ */
+import { Picture } from 'astro:assets';
+import type { Photo as PhotoData } from '@/data/types';
+
+interface Props {
+  photo: PhotoData;
+  /** Anchos a generar en px. */
+  widths: number[];
+  /** Atributo sizes (cuánto ocupa la imagen en la pantalla). */
+  sizes: string;
+  priority?: boolean;
+  class?: string;
+  pictureClass?: string;
+}
+
+const { photo, widths, sizes, priority = false, class: className, pictureClass } = Astro.props;
+const usable = widths.filter((w) => w <= photo.src.width);
+if (!usable.includes(photo.src.width) && usable.length < widths.length) usable.push(photo.src.width);
+---
+
+<Picture
+  src={photo.src}
+  alt={photo.alt}
+  formats={['avif', 'webp']}
+  fallbackFormat="webp"
+  widths={usable}
+  sizes={sizes}
+  priority={priority}
+  class={className}
+  pictureAttributes={{ class: pictureClass }}
+/>

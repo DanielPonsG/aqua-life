@@ -1,0 +1,59 @@
+---
+/**
+ * Ficha de producto con forma de etiqueta: volumen grande, nombre, troquel
+ * y precio tabulado. El CTA abre WhatsApp con el pedido ya escrito.
+ */
+import Photo from '@/components/ui/Photo.astro';
+import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
+import type { Product } from '@/data/types';
+import { formatCLP } from '@/lib/format';
+import { productWaLink } from '@/lib/whatsapp';
+
+interface Props {
+  product: Product;
+  headingLevel?: 'h2' | 'h3';
+  showDescription?: boolean;
+  /** Solo para la primera ficha cuando es la imagen LCP de la página. */
+  priority?: boolean;
+}
+
+const { product, headingLevel = 'h3', showDescription = true, priority = false } = Astro.props;
+const Heading = headingLevel;
+---
+
+<article class="flex h-full flex-col overflow-hidden rounded-label border border-line bg-white">
+  {
+    product.photo && (
+      <Photo
+        photo={product.photo}
+        widths={[320, 480, 600]}
+        sizes="(min-width: 1024px) 270px, (min-width: 640px) 45vw, 100vw"
+        priority={priority}
+        class="aspect-[4/3] w-full object-cover"
+      />
+    )
+  }
+  <div class="flex flex-1 flex-col p-5">
+    <p
+      class:list={[
+        'font-display leading-none font-extrabold tabular-nums whitespace-nowrap',
+        product.volume.length > 5 ? 'text-3xl font-wide' : 'text-4xl font-expanded',
+      ]}
+    >
+      {product.volume}
+    </p>
+    <Heading class="mt-3 text-lg leading-snug font-semibold">{product.name}</Heading>
+    {showDescription && <p class="mt-2 text-[0.9375rem] text-fg-muted">{product.description}</p>}
+
+    <div class="mt-auto pt-5">
+      <div class="rule-perforated"></div>
+      <dl class="flex items-baseline justify-between gap-3 py-4">
+        <dt class="font-display text-label font-semibold uppercase text-fg-muted font-wide">Precio</dt>
+        <dd class="font-display text-2xl font-bold tabular-nums font-wide">{formatCLP(product.price)}</dd>
+      </dl>
+      <WhatsAppButton href={productWaLink(product)} size="sm" block aria-label={`Pedir ${product.name} por WhatsApp`}>
+        Pedir
+      </WhatsAppButton>
+    </div>
+  </div>
+</article>

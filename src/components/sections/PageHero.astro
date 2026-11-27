@@ -1,0 +1,41 @@
+---
+/** Cabecera de páginas internas: H1, bajada y foto opcional (LCP de la página). */
+import Container from '@/components/ui/Container.astro';
+import Photo from '@/components/ui/Photo.astro';
+import type { Photo as PhotoData } from '@/data/types';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  lead: string;
+  photo?: PhotoData;
+}
+
+const { eyebrow, title, lead, photo } = Astro.props;
+---
+
+<section aria-labelledby="pagina-titulo" class="border-b border-line bg-surface">
+  <Container class:list={['grid gap-10 py-12 md:py-16 lg:py-20', photo && 'lg:grid-cols-12 lg:items-center lg:gap-16']}>
+    <div class:list={[photo ? 'lg:col-span-7' : 'max-w-3xl']}>
+      <p class="font-display text-label font-semibold uppercase text-brand font-wide">{eyebrow}</p>
+      <h1 id="pagina-titulo" class="mt-4 text-[clamp(2.25rem,1rem+5vw,4rem)] leading-[1.04] tracking-[-0.025em]">
+        {title}
+      </h1>
+      <p class="mt-6 max-w-[48ch] text-lg text-fg-muted sm:text-xl">{lead}</p>
+      <slot />
+    </div>
+    {
+      photo && (
+        <div class="lg:col-span-5">
+          <Photo
+            photo={photo}
+            widths={[480, 720, 960]}
+            sizes="(min-width: 1024px) 440px, 100vw"
+            priority
+            class="aspect-[4/3] w-full rounded-label object-cover"
+          />
+        </div>
+      )
+    }
+  </Container>
+</section>

@@ -1,0 +1,54 @@
+---
+/**
+ * Hero de la landing. Desktop: texto a la izquierda alineado al contenedor,
+ * foto a sangre a la derecha (imagen LCP). Móvil: texto primero, foto debajo.
+ */
+import { url } from '@/lib/url';
+import Photo from '@/components/ui/Photo.astro';
+import Button from '@/components/ui/Button.astro';
+import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
+import { business } from '@/data/business';
+import heroImage from '@/assets/images/hero/hero-bidones.webp';
+---
+
+<section aria-labelledby="hero-titulo" class="grid lg:grid-cols-[7fr_5fr]">
+  <div
+    class="px-4 pt-10 pb-12 sm:px-6 lg:py-20 lg:pr-12 lg:pl-[max(2rem,calc((100vw-72rem)/2+2rem))] xl:pr-16 flex flex-col justify-center"
+  >
+    <p class="font-display text-label font-semibold uppercase text-brand font-wide">
+      Planta purificadora · Santiago
+    </p>
+    <h1 id="hero-titulo" class="mt-4 text-display">Agua purificada a domicilio en Santiago</h1>
+    <p class="mt-6 max-w-[34rem] text-lg text-fg-muted sm:text-xl">
+      Lavamos, sanitizamos y llenamos tu bidón de 20&nbsp;L, y te lo llevamos a la puerta.
+    </p>
+    <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+      <WhatsAppButton />
+      <Button href={url('/productos/')} variant="ghost" iconRight="lucide:arrow-right">Ver productos</Button>
+    </div>
+    <p class="mt-6 flex items-center gap-2 text-sm text-fg-muted">
+      <span class="inline-block size-2 rounded-full bg-wa" aria-hidden="true"></span>
+      Pagas al recibir · Pide antes de las {business.cutoffTime} y normalmente llega el mismo día
+    </p>
+  </div>
+
+  <div class="relative aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto lg:min-h-[min(42rem,calc(100dvh-4.5rem))]">
+    <Photo
+      photo={{ src: heroImage, alt: 'Filas de bidones azules de 20 litros, llenos y sellados' }}
+      widths={[480, 768, 1024, 1440, 1920]}
+      sizes="(min-width: 1024px) 42vw, 100vw"
+      priority
+      pictureClass="absolute inset-0"
+      class="size-full object-cover"
+    />
+    <!-- Sello tipo etiqueta sobre la foto -->
+    <div
+      class="absolute bottom-4 left-4 w-48 rounded-label border border-line bg-white p-3 text-ink sm:bottom-6 sm:left-6 sm:w-56 sm:p-4 lg:bottom-8 lg:left-8"
+    >
+      <p class="font-display text-label font-semibold uppercase text-fg-muted font-wide">Contenido neto</p>
+      <p class="font-display text-3xl leading-none font-extrabold font-expanded sm:text-4xl">20 L</p>
+      <div class="my-3 rule-perforated"></div>
+      <p class="font-display text-label font-semibold uppercase font-wide">Lavado · Sanitizado · Sellado</p>
+    </div>
+  </div>
+</section>

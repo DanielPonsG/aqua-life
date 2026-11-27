@@ -1,0 +1,44 @@
+---
+/** Cuatro datos clave tabulados como en una etiqueta: precio, cobertura y plazo. */
+import { Icon } from 'astro-icon/components';
+import Container from '@/components/ui/Container.astro';
+import { business } from '@/data/business';
+import { communes } from '@/data/coverage';
+import { getProduct } from '@/data/products';
+import { formatCLP } from '@/lib/format';
+
+const facts = [
+  { icon: 'lucide:refresh-cw', label: 'Recarga 20 L', value: formatCLP(getProduct('recarga-20')?.price ?? null) },
+  { icon: 'lucide:package', label: 'Bidón nuevo', value: formatCLP(getProduct('bidon-20')?.price ?? null) },
+  { icon: 'lucide:truck', label: 'Reparto', value: `${communes.length} comunas` },
+  { icon: 'lucide:clock', label: 'Mismo día hasta las', value: business.cutoffTime },
+];
+
+// Cuadrícula 2×2 en móvil y 4 columnas en desktop, con divisores de 1 px.
+const cellClasses = [
+  'pr-4 sm:pr-6',
+  'border-l pl-4 sm:pl-6',
+  'border-t pr-4 sm:pr-6 lg:border-t-0 lg:border-l lg:pl-6',
+  'border-t border-l pl-4 sm:pl-6 lg:border-t-0',
+];
+---
+
+<div class="border-y border-line bg-white">
+  <Container>
+    <dl class="grid grid-cols-2 lg:grid-cols-4">
+      {
+        facts.map((fact, i) => (
+          <div
+            class:list={['flex flex-col gap-1 border-line py-6 lg:py-8', cellClasses[i]]}
+          >
+            <dt class="flex items-center gap-2 font-display text-label font-semibold uppercase text-fg-muted font-wide">
+              <Icon name={fact.icon} class="size-4 text-brand" aria-hidden="true" />
+              {fact.label}
+            </dt>
+            <dd class="font-display text-2xl font-bold tabular-nums font-expanded sm:text-3xl">{fact.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </Container>
+</div>

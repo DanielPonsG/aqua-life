@@ -1,0 +1,154 @@
+---
+/**
+ * «Arma tu pedido»: abre WhatsApp con el pedido escrito.
+ * Mejora progresiva: sin JS el formulario igual abre WhatsApp con un mensaje general;
+ * con JS (src/scripts/order-form.ts) arma el mensaje y calcula el total referencial.
+ */
+import { Icon } from 'astro-icon/components';
+import { products } from '@/data/products';
+import { communes, OTHER_COMMUNE } from '@/data/coverage';
+import { business } from '@/data/business';
+import { formatCLP } from '@/lib/format';
+import { waBase } from '@/lib/whatsapp';
+
+// Solo los datos que necesita el script del navegador (sin imágenes).
+const clientProducts = products.map(({ id, name, volume, price, description }) => ({
+  id,
+  name,
+  volume,
+  price,
+  description,
+}));
+const first = products[0];
+
+const fieldLabel = 'block font-display text-label font-semibold uppercase text-fg-muted font-wide';
+const control =
+  'block min-h-12 w-full rounded-label border border-ink/30 bg-white px-4 text-base text-ink placeholder:text-fg-muted focus:border-brand focus:outline-2 focus:outline-offset-0 focus:outline-brand';
+---
+
+<form
+  id="pedido"
+  action={waBase}
+  method="get"
+  target="_blank"
+  data-order-form
+  data-products={JSON.stringify(clientProducts)}
+  aria-labelledby="pedido-titulo"
+  class="rounded-label border border-line bg-white p-5 sm:p-8"
+>
+  <h2 id="pedido-titulo" class="text-h3">Arma tu pedido</h2>
+  <p class="mt-1 text-fg-muted">Se abre WhatsApp con tu pedido escrito. Te confirmamos la hora en el chat.</p>
+
+  <fieldset class="mt-8">
+    <legend class={fieldLabel}>Producto</legend>
+    <div class="mt-3 flex flex-wrap gap-2">
+      {
+        products.map((p, i) => (
+          <label class="relative cursor-pointer">
+            <input type="radio" name="producto" value={p.id} checked={i === 0} class="peer sr-only" />
+            <span class="inline-flex min-h-11 items-center rounded-label border border-line px-4 font-medium transition-colors peer-checked:border-ink peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand hover:border-ink">
+              {p.shortLabel}
+            </span>
+          </label>
+        ))
+      }
+    </div>
+    <p class="mt-3 text-[0.9375rem] text-fg-muted" data-order-desc aria-live="polite">{first.description}</p>
+  </fieldset>
+
+  <div class="mt-6 grid gap-6 sm:grid-cols-2">
+    <div>
+      <label for="pedido-cantidad" class={fieldLabel}>Cantidad</label>
+      <div class="mt-2 flex">
+        <button
+          type="button"
+          data-step="-1"
+          hidden
+          class="inline-flex size-12 shrink-0 items-center justify-center rounded-l-label border border-r-0 border-ink/30 text-ink hover:bg-surface disabled:opacity-40"
+          aria-label="Uno menos"
+        >
+          <Icon name="lucide:minus" class="size-5" aria-hidden="true" />
+        </button>
+        <input
+          id="pedido-cantidad"
+          type="number"
+          inputmode="numeric"
+          min="1"
+          max="50"
+          step="1"
+          value="1"
+          required
+          data-order-qty
+          class:list={[control, 'text-center tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none']}
+        />
+        <button
+          type="button"
+          data-step="1"
+          hidden
+          class="inline-flex size-12 shrink-0 items-center justify-center rounded-r-label border border-l-0 border-ink/30 text-ink hover:bg-surface disabled:opacity-40"
+          aria-label="Uno más"
+        >
+          <Icon name="lucide:plus" class="size-5" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <label for="pedido-comuna" class={fieldLabel}>Comuna</label>
+      <div class="relative mt-2">
+        <select id="pedido-comuna" data-order-commune class:list={[control, 'appearance-none pr-11']}>
+          <option value="">Elige tu comuna</option>
+          {communes.map((c) => <option>{c}</option>)}
+          <option value={OTHER_COMMUNE}>{OTHER_COMMUNE} (consultar)</option>
+        </select>
+        <Icon
+          name="lucide:chevron-down"
+          class="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-fg-muted"
+          aria-hidden="true"
+        />
+      </div>
+    </div>
+
+    <div class="sm:col-span-2">
+      <label for="pedido-direccion" class={fieldLabel}>
+        Dirección <span class="font-sans font-normal normal-case tracking-normal">(opcional)</span>
+      </label>
+      <input
+        id="pedido-direccion"
+        type="text"
+        autocomplete="street-address"
+        placeholder="Calle, número y depto."
+        data-order-address
+        class:list={[control, 'mt-2']}
+      />
+    </div>
+  </div>
+
+  <input type="hidden" name="text" value={business.defaultMessage} data-order-text />
+
+  <div class="mt-8 rule-perforated"></div>
+  <div class="mt-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+    <p class="flex flex-col">
+      <span class="font-display text-label font-semibold uppercase text-fg-muted font-wide">Total referencial</span>
+      <output
+        class="font-display text-3xl font-extrabold tabular-nums font-expanded"
+        data-order-total
+        aria-live="polite"
+        for="pedido-cantidad">{formatCLP(first.price)}</output
+      >
+    </p>
+    <button
+      type="submit"
+      class="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-label bg-wa px-6 font-semibold text-white transition-colors hover:bg-wa-strong"
+    >
+      <Icon name="whatsapp" class="size-5" aria-hidden="true" />
+      Pedir por WhatsApp
+    </button>
+  </div>
+</form>
+
+<script>
+  import { initOrderForm } from '@/scripts/order-form';
+
+  document.querySelectorAll<HTMLFormElement>('[data-order-form]').forEach(initOrderForm);
+</script>

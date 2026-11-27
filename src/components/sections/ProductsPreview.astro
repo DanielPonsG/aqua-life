@@ -1,0 +1,74 @@
+---
+/** Productos destacados (landing): fichas con pedido directo y el dispensador como fila. */
+import { url } from '@/lib/url';
+import { Icon } from 'astro-icon/components';
+import Container from '@/components/ui/Container.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import ProductCard from '@/components/products/ProductCard.astro';
+import { products } from '@/data/products';
+import { business } from '@/data/business';
+import { formatCLP, joinList } from '@/lib/format';
+import { waLink } from '@/lib/whatsapp';
+
+const featured = products.filter((p) => p.featured);
+const others = products.filter((p) => !p.featured);
+---
+
+<section aria-labelledby="productos-titulo" class="bg-surface py-16 md:py-24">
+  <Container>
+    <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <SectionHeader
+        id="productos-titulo"
+        eyebrow="Productos y precios"
+        title="Precios del agua purificada"
+        lead={`Precios referenciales. Pagas al recibir: ${joinList(business.payment)}.`}
+      />
+      <a
+        href={url('/productos/#pedido')}
+        class="group inline-flex shrink-0 items-center gap-2 font-semibold text-brand underline-offset-4 hover:underline"
+      >
+        Arma tu pedido con cantidad y comuna
+        <Icon name="lucide:arrow-right" class="size-5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+      </a>
+    </div>
+
+    <ul class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        featured.map((product) => (
+          <li data-reveal>
+            <ProductCard product={product} />
+          </li>
+        ))
+      }
+    </ul>
+
+    {
+      others.length > 0 && (
+        <ul class="mt-5 divide-y divide-line rounded-label border border-line bg-white">
+          {others.map((product) => (
+            <li class="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p class="font-semibold">
+                  {product.name} <span class="ml-1 text-fg-muted">· {product.volume}</span>
+                </p>
+                <p class="text-[0.9375rem] text-fg-muted">{product.description}</p>
+              </div>
+              <div class="flex items-center gap-5">
+                <span class="font-display text-lg font-bold font-wide">{formatCLP(product.price)}</span>
+                <a
+                  href={waLink(`Hola ${business.name}, quiero consultar por el ${product.name.toLowerCase()}.`)}
+                  target="_blank"
+                  rel="noopener"
+                  class="inline-flex min-h-11 items-center gap-2 font-semibold text-wa underline-offset-4 hover:underline"
+                >
+                  <Icon name="whatsapp" class="size-5" aria-hidden="true" />
+                  Consultar
+                </a>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </Container>
+</section>

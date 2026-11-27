@@ -1,0 +1,46 @@
+---
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Container from '@/components/ui/Container.astro';
+import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
+import { mainNav } from '@/data/navigation';
+import { url } from '@/lib/url';
+
+const links = [{ label: 'Inicio', href: url('/') }, ...mainNav];
+---
+
+<BaseLayout
+  title="Página no encontrada · Aqua Life"
+  description="Esta página no existe. Vuelve al inicio o pide tu agua por WhatsApp."
+  noindex
+>
+  <section aria-labelledby="pagina-titulo" class="py-20 md:py-28">
+    <Container class="max-w-3xl">
+      <p class="font-display text-label font-semibold uppercase text-brand font-wide">Error 404</p>
+      <h1 id="pagina-titulo" class="mt-4 text-[clamp(2.25rem,1rem+5vw,4rem)] leading-[1.04] tracking-[-0.025em]">
+        Esta página no existe
+      </h1>
+      <p class="mt-6 text-lg text-fg-muted">Puede que el enlace esté mal escrito. Estas sí existen:</p>
+
+      <ul class="mt-8 border-t border-line">
+        {
+          links.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                class="flex min-h-16 items-center justify-between border-b border-line font-display text-xl font-semibold hover:text-brand"
+              >
+                {link.label}
+                <Icon name="lucide:arrow-right" class="size-5 text-brand" aria-hidden="true" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="mt-10">
+        <WhatsAppButton />
+      </div>
+    </Container>
+  </section>
+</BaseLayout>

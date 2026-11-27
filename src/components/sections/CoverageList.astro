@@ -1,0 +1,35 @@
+---
+/** Lista de comunas de reparto, más la consulta por otra comuna. */
+import { Icon } from 'astro-icon/components';
+import { communes } from '@/data/coverage';
+import { business } from '@/data/business';
+import { waLink } from '@/lib/whatsapp';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const otherCommuneLink = waLink(`Hola ${business.name}, ¿reparten en mi comuna? Estoy en `);
+---
+
+<div class={className}>
+  <ul class="grid grid-cols-2 border-t border-line sm:grid-cols-3 lg:grid-cols-2" aria-label="Comunas con reparto">
+    {
+      communes.map((commune) => (
+        <li class="flex min-h-14 items-center gap-2.5 border-b border-line pr-3 font-medium">
+          <Icon name="lucide:map-pin" class="size-4 shrink-0 text-brand" aria-hidden="true" />
+          {commune}
+        </li>
+      ))
+    }
+  </ul>
+  <p class="mt-5 text-fg-muted">
+    ¿Otra comuna?{' '}<a
+      href={otherCommuneLink}
+      target="_blank"
+      rel="noopener"
+      class="font-semibold text-wa underline underline-offset-4 hover:text-wa-strong">Consúltanos por WhatsApp</a
+    >.
+  </p>
+</div>

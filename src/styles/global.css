@@ -1,0 +1,144 @@
+@import "tailwindcss";
+@import "tailwind-animations";
+
+/* =====================================================================
+   Aqua Life · Sistema de diseño «Etiqueta de planta»
+   Tinta azul marino, azul de tapa y blanco clínico. El verde se usa
+   SOLO en acciones de WhatsApp. Sin gradientes ni sombras pesadas.
+   ===================================================================== */
+
+@theme {
+  /* --- Color: se reemplaza la paleta por defecto de Tailwind --- */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-bg: #ffffff;            /* fondo base */
+  --color-surface: #eef6fb;       /* secciones alternas */
+  --color-line: #d3e3ee;          /* bordes 1 px y divisores de etiqueta */
+  --color-ink: #0a1f2e;           /* texto principal, bandas invertidas (16.6:1 sobre blanco) */
+  --color-ink-soft: #1d3647;      /* superficies sobre ink */
+  --color-fg-muted: #4a5b68;      /* texto secundario (7.0:1 sobre blanco) */
+  --color-fg-inverse-muted: #a9bccb; /* texto secundario sobre ink (8.6:1) */
+  --color-brand: #0757a8;         /* enlaces y botón primario (7.1:1 sobre blanco) */
+  --color-brand-strong: #054380;  /* hover del primario */
+  --color-cap: #2bb3e6;           /* azul tapa: solo sobre ink o como relleno decorativo */
+  --color-wa: #0e7a5f;            /* botón WhatsApp con texto blanco (5.3:1) */
+  --color-wa-strong: #0a6650;     /* hover del botón WhatsApp */
+
+  /* --- Tipografía --- */
+  --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+
+  --text-display: clamp(2.5rem, 1rem + 6vw, 4.75rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.025em;
+  --text-h2: clamp(1.875rem, 1rem + 3vw, 3rem);
+  --text-h2--line-height: 1.08;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h3: clamp(1.25rem, 1rem + 0.6vw, 1.5rem);
+  --text-h3--line-height: 1.2;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.2;
+  --text-label--letter-spacing: 0.08em;
+
+  /* --- Forma --- */
+  --radius-label: 0.375rem;       /* 6 px: botones, fichas, inputs */
+
+  /* --- Layout --- */
+  --container-page: 72rem;        /* max-w-page = 1152 px */
+}
+
+/* Anchos de la fuente Archivo (eje wdth 62–125). */
+@utility font-expanded {
+  font-stretch: 118%;
+}
+@utility font-wide {
+  font-stretch: 108%;
+}
+@utility font-condensed {
+  font-stretch: 85%;
+}
+
+/* Divisor discontinuo tipo troquel de etiqueta. */
+@utility rule-perforated {
+  border-top: 1px dashed var(--color-line);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem; /* compensa el header fijo al saltar a anclas */
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 650;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-cap);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  /* Sobre tinta el azul de marca no llega a 3:1; el azul tapa sí (≈7:1). */
+  .bg-ink :focus-visible {
+    outline-color: var(--color-cap);
+  }
+
+  img,
+  picture,
+  svg {
+    display: block;
+    max-width: 100%;
+  }
+}
+
+/* Entradas al hacer scroll (src/scripts/reveal.ts): oculto solo mientras espera entrar. */
+.reveal-pending {
+  opacity: 0;
+}
+@media print {
+  .reveal-pending {
+    opacity: 1;
+  }
+}
+
+/* Movimiento reducido: se desactivan animaciones, transiciones y el scroll suave. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

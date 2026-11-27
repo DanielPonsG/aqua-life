@@ -1,0 +1,67 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Container from '@/components/ui/Container.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import PageHero from '@/components/sections/PageHero.astro';
+import CoverageList from '@/components/sections/CoverageList.astro';
+import DeliverySteps from '@/components/sections/DeliverySteps.astro';
+import PlantVisit from '@/components/sections/PlantVisit.astro';
+import Faq from '@/components/sections/Faq.astro';
+import FinalCta from '@/components/sections/FinalCta.astro';
+import { business } from '@/data/business';
+import { communes } from '@/data/coverage';
+import { faqByTags } from '@/data/faq';
+import { joinList } from '@/lib/format';
+
+const faqItems = faqByTags('reparto', 'pago');
+const timing = [
+  { label: `Pedido antes de las ${business.cutoffTime}`, value: 'Normalmente llega el mismo día' },
+  { label: `Pedido después de las ${business.cutoffTime}`, value: 'Llega al día hábil siguiente' },
+  { label: 'Pago', value: `Al recibir: ${joinList(business.payment)}` },
+];
+---
+
+<BaseLayout
+  title={`Reparto de agua en ${communes.length} comunas de Santiago · Aqua Life`}
+  description={`Reparto de agua purificada a domicilio en ${joinList(communes)}. Pide antes de las ${business.cutoffTime} y normalmente llega el mismo día.`}
+  faq={faqItems}
+>
+  <PageHero
+    eyebrow="Reparto a domicilio"
+    title={`Reparto en ${communes.length} comunas de Santiago`}
+    lead="Revisa si llegamos a tu comuna, cuándo llega tu pedido y dónde está nuestra planta."
+  />
+
+  <section aria-labelledby="comunas-titulo" class="py-16 md:py-24">
+    <Container class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-7">
+        <SectionHeader id="comunas-titulo" eyebrow="Cobertura" title="¿Llegamos a tu comuna?" />
+        <CoverageList class="mt-8" />
+      </div>
+      <div class="lg:col-span-5">
+        <h2 class="font-display text-label font-semibold uppercase text-brand font-wide">Plazos y pago</h2>
+        <dl class="mt-6 border-t border-line">
+          {
+            timing.map((row) => (
+              <div class="border-b border-line py-4">
+                <dt class="font-display text-label font-semibold uppercase text-fg-muted font-wide">{row.label}</dt>
+                <dd class="mt-1 text-lg font-medium">{row.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </Container>
+  </section>
+
+  <section aria-labelledby="pasos-titulo" class="bg-surface py-16 md:py-24">
+    <Container>
+      <SectionHeader id="pasos-titulo" eyebrow="Cómo funciona" title="Del chat a tu puerta" />
+      <DeliverySteps withPhotos class="mt-12" />
+    </Container>
+  </section>
+
+  <PlantVisit id="planta" />
+  <Faq items={faqItems} title="Preguntas sobre el reparto" class="bg-surface" />
+  <FinalCta />
+</BaseLayout>

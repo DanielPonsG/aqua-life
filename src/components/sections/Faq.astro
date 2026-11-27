@@ -1,0 +1,69 @@
+---
+/** Preguntas frecuentes con <details> nativo (sin JS). name="faq" abre una a la vez. */
+import { Icon } from 'astro-icon/components';
+import Container from '@/components/ui/Container.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Photo from '@/components/ui/Photo.astro';
+import type { FaqItem } from '@/data/types';
+import { business } from '@/data/business';
+import llenadoAlto from '@/assets/images/ambiente/llenado-alto.webp';
+
+interface Props {
+  items: FaqItem[];
+  number?: string;
+  title?: string;
+  withPhoto?: boolean;
+  class?: string;
+}
+
+const {
+  items,
+  number,
+  title = 'Preguntas frecuentes sobre el agua',
+  withPhoto = false,
+  class: className,
+} = Astro.props;
+---
+
+<section aria-labelledby="faq-titulo" class:list={['py-16 md:py-24', className]}>
+  <Container class:list={['grid gap-12', withPhoto && 'lg:grid-cols-12 lg:gap-16']}>
+    <div class:list={[withPhoto ? 'lg:col-span-7' : 'max-w-3xl']}>
+      <SectionHeader id="faq-titulo" number={number} eyebrow="Preguntas" title={title}>
+        <p class="mt-4 text-fg-muted">
+          ¿Tienes otra duda? Llámanos al{' '}<a href={`tel:${business.phone}`} class="font-semibold text-brand underline underline-offset-4"
+            >{business.phoneDisplay}</a
+          >.
+        </p>
+      </SectionHeader>
+
+      <div class="mt-10 border-t border-line">
+        {
+          items.map((item) => (
+            <details name="faq" class="group border-b border-line">
+              <summary class="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 font-display text-lg font-semibold [&::-webkit-details-marker]:hidden">
+                {item.question}
+                <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-label border border-line text-brand transition-colors group-open:border-ink group-open:bg-ink group-open:text-white">
+                  <Icon name="lucide:plus" class="size-5 transition-transform group-open:rotate-45" aria-hidden="true" />
+                </span>
+              </summary>
+              <p class="max-w-[60ch] pr-12 pb-6 text-fg-muted">{item.answer}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+
+    {
+      withPhoto && (
+        <div class="hidden lg:col-span-5 lg:block" data-reveal>
+          <Photo
+            photo={{ src: llenadoAlto, alt: 'Agua que cae de una llave de cocina y salpica dentro de un vaso' }}
+            widths={[480, 720, 960]}
+            sizes="420px"
+            class="aspect-[3/4] w-full rounded-label object-cover"
+          />
+        </div>
+      )
+    }
+  </Container>
+</section>

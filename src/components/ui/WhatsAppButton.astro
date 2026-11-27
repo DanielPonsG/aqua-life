@@ -1,0 +1,24 @@
+---
+/** Botón verde que abre WhatsApp con un mensaje ya escrito. */
+import Button from './Button.astro';
+import { waLink } from '@/lib/whatsapp';
+
+interface Props {
+  /** Mensaje prellenado; por defecto el mensaje general del negocio. */
+  message?: string;
+  /** Enlace ya armado (p. ej. productWaLink). Tiene prioridad sobre `message`. */
+  href?: string;
+  size?: 'md' | 'sm';
+  block?: boolean;
+  class?: string;
+  /** Texto accesible extra cuando el botón visible es genérico (p. ej. "Pedir"). */
+  'aria-label'?: string;
+}
+
+const { message, href, size, block, class: className, 'aria-label': ariaLabel } = Astro.props;
+const url = href ?? waLink(message);
+---
+
+<Button href={url} variant="whatsapp" external size={size} block={block} class={className} aria-label={ariaLabel}>
+  <slot>Pedir por WhatsApp</slot>
+</Button>

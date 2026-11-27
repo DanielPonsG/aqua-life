@@ -1,0 +1,67 @@
+---
+/**
+ * Botón-enlace del sistema. Regla de color: el verde (variant="whatsapp")
+ * se usa SOLO para acciones de WhatsApp.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import { Icon } from 'astro-icon/components';
+
+type Variant = 'whatsapp' | 'primary' | 'ghost' | 'ghost-inverse';
+
+interface Props extends HTMLAttributes<'a'> {
+  href: string;
+  variant?: Variant;
+  size?: 'md' | 'sm';
+  /** Ícono a la izquierda (nombre de astro-icon). */
+  icon?: string;
+  /** Ícono a la derecha (p. ej. una flecha). */
+  iconRight?: string;
+  /** Abre en otra pestaña con rel="noopener". */
+  external?: boolean;
+  block?: boolean;
+}
+
+const {
+  href,
+  variant = 'primary',
+  size = 'md',
+  icon,
+  iconRight,
+  external = false,
+  block = false,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const variants: Record<Variant, string> = {
+  whatsapp: 'bg-wa text-white hover:bg-wa-strong',
+  primary: 'bg-brand text-white hover:bg-brand-strong',
+  ghost: 'border border-ink text-ink hover:bg-surface',
+  'ghost-inverse': 'border border-white/50 text-white hover:border-white hover:bg-ink-soft',
+};
+
+const sizes = {
+  md: 'min-h-12 px-5 text-base gap-2.5',
+  sm: 'min-h-11 px-4 text-[0.9375rem] gap-2',
+};
+
+const leading = icon ?? (variant === 'whatsapp' ? 'whatsapp' : undefined);
+---
+
+<a
+  href={href}
+  class:list={[
+    'inline-flex items-center justify-center rounded-label font-semibold leading-tight whitespace-nowrap',
+    'transition-colors duration-150 focus-visible:outline-offset-3',
+    variants[variant],
+    sizes[size],
+    block && 'w-full',
+    className,
+  ]}
+  {...external && { target: '_blank', rel: 'noopener' }}
+  {...rest}
+>
+  {leading && <Icon name={leading} class="size-5 shrink-0" aria-hidden="true" />}
+  <span><slot /></span>
+  {iconRight && <Icon name={iconRight} class="size-5 shrink-0" aria-hidden="true" />}
+</a>

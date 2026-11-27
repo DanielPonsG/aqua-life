@@ -1,0 +1,152 @@
+---
+/**
+ * Header fijo. Menú móvil con la Popover API nativa: funciona sin JavaScript,
+ * se cierra con Escape y queda en la capa superior (top layer).
+ */
+import { url } from '@/lib/url';
+import { Icon } from 'astro-icon/components';
+import Container from '@/components/ui/Container.astro';
+import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
+import { mainNav } from '@/data/navigation';
+import { business } from '@/data/business';
+
+const normalize = (p: string) => p.replace(/\/$/, '') || '/';
+const path = normalize(Astro.url.pathname);
+const isCurrent = (href: string) => path === normalize(href);
+---
+
+<header class="sticky top-0 z-40 border-b border-line bg-white">
+  <Container class="flex h-16 items-center justify-between gap-6 md:h-[4.5rem]">
+    <a href={url('/')} class="-ml-1 flex items-center gap-2 rounded-label p-1" aria-label={`${business.name}, inicio`}>
+      <Icon name="logo" class="size-8 text-ink" aria-hidden="true" />
+      <span class="font-display text-xl font-bold tracking-tight font-wide">{business.name}</span>
+    </a>
+
+    <nav aria-label="Principal" class="hidden md:block">
+      <ul class="flex items-center gap-1">
+        {
+          mainNav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+                class:list={[
+                  'relative inline-flex min-h-11 items-center rounded-label px-3 font-medium text-ink transition-colors hover:text-brand',
+                  'aria-[current=page]:text-brand aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-3 aria-[current=page]:after:-bottom-[0.9rem] aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-brand',
+                ]}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="hidden md:block">
+      <WhatsAppButton size="sm" />
+    </div>
+
+    <button
+      type="button"
+      popovertarget="menu-movil"
+      class="-mr-2 inline-flex size-11 items-center justify-center rounded-label text-ink md:hidden"
+      aria-label="Abrir menú"
+    >
+      <Icon name="lucide:menu" class="size-6" aria-hidden="true" />
+    </button>
+  </Container>
+</header>
+
+<div
+  id="menu-movil"
+  popover
+  role="dialog"
+  aria-modal="true"
+  aria-label="Menú"
+  class="m-0 h-dvh max-h-none w-full max-w-none border-0 bg-white p-0 text-ink md:hidden"
+>
+  <div class="flex h-full flex-col">
+    <Container class="flex h-16 shrink-0 items-center justify-between border-b border-line">
+      <span class="flex items-center gap-2">
+        <Icon name="logo" class="size-8 text-ink" aria-hidden="true" />
+        <span class="font-display text-xl font-bold tracking-tight font-wide">{business.name}</span>
+      </span>
+      <button
+        type="button"
+        popovertarget="menu-movil"
+        popovertargetaction="hide"
+        class="-mr-2 inline-flex size-11 items-center justify-center rounded-label"
+        aria-label="Cerrar menú"
+      >
+        <Icon name="lucide:x" class="size-6" aria-hidden="true" />
+      </button>
+    </Container>
+
+    <Container class="flex flex-1 flex-col justify-between overflow-y-auto py-8">
+      <nav aria-label="Principal (móvil)">
+        <ul class="divide-y divide-line border-y border-line">
+          <li>
+            <a href={url('/')} class="flex min-h-16 items-center justify-between font-display text-2xl font-semibold">
+              Inicio<Icon name="lucide:arrow-right" class="size-5 text-brand" aria-hidden="true" />
+            </a>
+          </li>
+          {
+            mainNav.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  aria-current={isCurrent(item.href) ? 'page' : undefined}
+                  class="flex min-h-16 items-center justify-between font-display text-2xl font-semibold aria-[current=page]:text-brand"
+                >
+                  {item.label}
+                  <Icon name="lucide:arrow-right" class="size-5 text-brand" aria-hidden="true" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="mt-10 space-y-4">
+        <WhatsAppButton block />
+        <p class="text-center text-sm text-fg-muted">
+          O llámanos al <a href={`tel:${business.phone}`} class="font-semibold text-brand underline underline-offset-4"
+            >{business.phoneDisplay}</a
+          >
+        </p>
+      </div>
+    </Container>
+  </div>
+</div>
+
+<script>
+  /*
+   * Mejora del menú (el popover funciona sin JS): mientras está abierto, el resto de la
+   * página queda `inert`, así el foco del teclado no puede salir del menú (WCAG 2.4.11).
+   */
+  const menu = document.getElementById('menu-movil');
+  menu?.addEventListener('toggle', (event) => {
+    const open = (event as ToggleEvent).newState === 'open';
+    for (const el of document.body.children) {
+      if (el !== menu && el.tagName !== 'SCRIPT') (el as HTMLElement).inert = open;
+    }
+    if (open) menu.querySelector<HTMLElement>('a[href]')?.focus();
+  });
+</script>
+
+<style>
+  /* Sin JS: bloquea el scroll de la página mientras el menú está abierto. */
+  :global(html:has(#menu-movil:popover-open)) {
+    overflow: hidden;
+  }
+  #menu-movil:popover-open {
+    animation: menu-in 180ms ease-out;
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.5rem);
+    }
+  }
+</style>
