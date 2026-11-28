@@ -20,3 +20,7 @@ Consult these guides before working on related tasks:
 - [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
 - [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
 - [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
+
+## Estado del proyecto
+
+Antes de seguir con el desarrollo, lee `DESARROLLO.md` (estado, convenciones y pendientes) y `PRODUCT.md`.

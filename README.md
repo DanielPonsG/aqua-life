@@ -4,6 +4,8 @@ Sitio web de **Aqua Life**, planta purificadora con reparto en Santiago. Los ped
 
 **Sitio publicado:** https://danielponsg.github.io/aqua-life/
 
+Estado, convenciones y pendientes para seguir el desarrollo: [`DESARROLLO.md`](DESARROLLO.md).
+
 > ⚠️ **Datos de ejemplo.** WhatsApp, teléfono, dirección, precios, comunas, horario y etapas del proceso son de ejemplo. Las fotos son temporales de Unsplash. El sitio va con `noindex` hasta tener los datos reales.
 
 ## Stack
@@ -22,6 +24,7 @@ npx astro dev --background   # http://localhost:4321/aqua-life/
 npx astro dev stop
 npm run build                # genera dist/
 npx astro check              # tipos y diagnósticos
+npm test                     # tests (Vitest) de src/lib
 ```
 
 ## Dónde se edita cada cosa
