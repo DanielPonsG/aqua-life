@@ -1,6 +1,6 @@
 # AquaLife · Estado y guía para seguir el desarrollo
 
-Última actualización: 28-11-2026. Léelo antes de retomar el trabajo, junto con `PRODUCT.md` (qué es el producto) y `README.md` (stack, comandos, dónde se edita cada dato).
+Última actualización: 29-11-2026. Léelo antes de retomar el trabajo, junto con `PRODUCT.md` (qué es el producto) y `README.md` (stack, comandos, dónde se edita cada dato).
 
 ## Estado actual
 
@@ -8,9 +8,10 @@
 - **Publicado:** https://danielponsg.github.io/aqua-life/ (repo público `DanielPonsG/aqua-life`, rama `main`).
 - **Despliegue:** cada push a `main` corre `.github/workflows/deploy.yml` (`npm ci` → `astro check` → `npm test` → `build` → GitHub Pages).
 - **Páginas:** `/`, `/productos/` (con formulario «Arma tu pedido»), `/proceso/`, `/reparto/` y `404`.
-- **Hero cinematográfico:** `Hero.astro` + `src/scripts/hero-scrub.ts` sobre fondo `#061D2F` (`--color-hero`) con recorrido sticky (`220vh` móvil / `320vh` desktop), `<canvas>` 2D a 60 fps y 3 bloques sincronizados (`0–28 %`, `34–66 %`, `72–100 %`). Funciona en **Modo Dual**:
-  - *Modo procedural (activo ahora):* anima el fotograma inicial LCP (`hero-bidones.webp`) con dolly-in hacia el sello azul `#2BB3E6`, cáusticas y microburbujas confinadas al bidón.
-  - *Modo secuencia de video Google Veo:* al guardar el `.mp4` de 5 s en `src/assets/video/hero-bidon.mp4` y correr `npm run video:frames` (`scripts/extract-frames.mjs`), se extraen ~90 fotogramas `.webp` (desktop y móvil) en `public/assets/hero-frames/` y se actualiza `src/data/hero-frames.json` (`hasSequence: true`) para activar el scrubbing fotograma a fotograma automáticamente.
+- **Hero cinematográfico y preloader:** `Hero.astro` + `Preloader.astro` + `src/scripts/motion/` (`core.ts`, `preloader.ts`, `hero.ts`, `sections.ts`) sobre fondo `#061D2F` (`--color-hero`) con recorrido estable en `svh`/`dvh` (`210svh` móvil / `300svh` desktop), GSAP + ScrollTrigger (`ignoreMobileResize: true`, `scrub: 0.85–1.0`) y 3 bloques sincronizados (`0–28 %`, `34–66 %`, `72–100 %`). Funciona en **Modo Híbrido 60 fps**:
+  - *Modo procedural (activo ahora):* en desktop (`>= 1024 px`) renderiza en `<canvas>` 2D con sprites radiales cacheados (dolly-in hacia el sello `#2BB3E6`, cáusticas y microburbujas); en móvil (`< 1024 px`) desactiva el `<canvas>` 2D y anima el `<Picture>` LCP + halo radial únicamente en GPU (`transform`/`opacity`) para garantizar 60 fps.
+  - *Modo secuencia de video Google Veo:* al guardar el `.mp4` de 5 s en `src/assets/video/hero-bidon.mp4` y correr `npm run video:frames` (`scripts/extract-frames.mjs`), se extraen ~90 fotogramas `.webp` (desktop y móvil) en `public/assets/hero-frames/` y se actualiza `src/data/hero-frames.json` (`hasSequence: true`) para activar el scrubbing fotograma a fotograma automáticamente (con `dpr <= 1.5` y `createImageBitmap` en móvil).
+  - *Preloader «Etiqueta de planta»:* solo en la portada (`/`) en la primera visita de sesión (`sessionStorage`), vinculado a `document.fonts.ready` + decodificación de la imagen LCP (timeout de seguridad `2000 ms`) y encadenado a la entrada del Bloque 1 del Hero.
 - **Imágenes de ejemplo:** 12 fotografías de ejemplo en alta resolución generadas con IA de Google (Nano Banana) + 3 de apoyo de Unsplash (detalle en `src/assets/images/CREDITOS.md`). `src/assets/video/keyframes/01-start-frame.png` y `src/assets/video/PROMPTS-VEO.md` contienen el fotograma inicial y los prompts listos para Google Flow / Veo.
 - **Tests:** Vitest en `src/lib/*.test.ts` (`format` y `whatsapp`, incluido `communeWaLink` — **22 tests**).
 - **Sin indexar:** `src/data/site.ts` → `indexable: false`. Todo el sitio lleva `noindex` mientras los datos sean de ejemplo.
@@ -52,9 +53,10 @@ Toma el lenguaje de la etiqueta del bidón y del informe sanitario: tinta azul m
   - Ambas son autoalojadas con la Fonts API de Astro y el provider local, porque el remoto no trae el eje `wdth`.
 - **Forma:** radio de 6 px (`rounded-label`), botones de al menos 48 px de alto y bordes de 1 px `line`.
 - **Pieza firma:** la ficha de producto tipo etiqueta, con volumen grande, divisor perforado (`rule-perforated`) y filas tabuladas.
-- **Animación:**
-  - Hero: `<canvas>` 2D controlado por scroll (`src/scripts/hero-scrub.ts`) con máscara radial de bordes, pausa automática fuera del viewport y fallback estático limpio con `<noscript>` y `prefers-reduced-motion: reduce`.
-  - Resto de la landing: `tailwind-animations` + `src/scripts/reveal.ts`, animaciones CSS puras ligadas al scroll (`animation-timeline: view()` en `QualityBand` y `ProcessRoute`), micro-zoom suave en `ProductCard` y acordeón progresivo `<details>` (`interpolate-size: allow-keywords`).
+- **Animación y scroll suave:**
+  - Stack: **GSAP + ScrollTrigger** (`ignoreMobileResize: true`, `gsap.matchMedia()`) y **Lenis** cargado dinámicamente **solo en desktop** (`(min-width: 1024px) and (pointer: fine)`) sincronizado con `gsap.ticker` y `lagSmoothing(0)`. Móvil conserva el scroll táctil nativo sin descargar Lenis.
+  - Hero: motor híbrido en `src/scripts/motion/hero.ts` (canvas 2D con sprites cacheados en desktop, GPU puro en móvil procedural, secuencia WebP automática al agregar video Veo), fallback estático `<noscript>` y `prefers-reduced-motion: reduce`.
+  - Módulos (`src/scripts/motion/sections.ts`): coreografía declarativa GPU (`transform`, `opacity`, `clip-path`) con `header-cascade`, `stagger-group`, `clip-media` (con parallax sutil solo desktop), `scrub-line` cross-browser en `QualityBand` y `ProcessRoute`, `Header` adaptativo y `WhatsAppFloat` con `ScrollTrigger` + acordeón progresivo `<details>` (`interpolate-size: allow-keywords` + refresco automático de triggers).
 
 ## Convenciones técnicas (fáciles de romper)
 
@@ -67,7 +69,7 @@ Toma el lenguaje de la etiqueta del bidón y del informe sanitario: tinta azul m
 - **Mejora progresiva / Zero-JS por defecto:**
   - el menú móvil usa la Popover API (el JS solo agrega `inert`);
   - la FAQ usa `<details name="faq">`;
-  - la barra móvil de WhatsApp aparece con una animación por scroll en CSS (retrasada en la portada para no tapar el Hero);
+  - la barra móvil de WhatsApp aparece con GSAP ScrollTrigger al salir del Hero (con fallback visible por defecto sin JS o con movimiento reducido);
   - el formulario funciona sin JS (GET a `wa.me`), y el JS reescribe el `text` y marca la comuna como `required`;
   - el Hero funciona sin JS mostrando el Bloque 1 y la imagen LCP estática.
 - **Espacios en Astro:** un salto de línea antes de una etiqueta inline se pierde («se sellaantes»). Usa `{' '}`.

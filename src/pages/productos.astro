@@ -40,10 +40,10 @@ const faqItems = faqByTags('pedido', 'pago', 'recarga');
   <section aria-labelledby="catalogo-titulo" class="py-16 md:py-20">
     <Container>
       <h2 id="catalogo-titulo" class="sr-only">Catálogo</h2>
-      <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <ul data-motion="stagger-group" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {
           withPhoto.map((product, i) => (
-            <li data-reveal={i > 0 ? '' : undefined}>
+            <li data-motion-item={i > 0 ? '' : undefined}>
               <ProductCard product={product} priority={i === 0} />
             </li>
           ))

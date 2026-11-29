@@ -14,10 +14,14 @@ const otherCommuneLink = waLink(`Hola ${business.name}, ¿reparten en mi comuna?
 ---
 
 <div class={className}>
-  <ul class="grid grid-cols-2 border-t border-line sm:grid-cols-3 lg:grid-cols-2" aria-label="Comunas con reparto">
+  <ul
+    data-motion="stagger-group"
+    class="grid grid-cols-2 border-t border-line sm:grid-cols-3 lg:grid-cols-2"
+    aria-label="Comunas con reparto"
+  >
     {
       communes.map((commune) => (
-        <li class="border-b border-line">
+        <li data-motion-item class="border-b border-line">
           <a
             href={communeWaLink(commune)}
             target="_blank"
@@ -31,7 +35,7 @@ const otherCommuneLink = waLink(`Hola ${business.name}, ¿reparten en mi comuna?
             </span>
             <Icon
               name="lucide:arrow-up-right"
-              class="size-4 shrink-0 text-fg-muted opacity-50 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-wa group-hover:opacity-100"
+              class="size-4 shrink-0 text-fg-muted opacity-50 transition-[transform,opacity,color] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-wa group-hover:opacity-100"
               aria-hidden="true"
             />
           </a>

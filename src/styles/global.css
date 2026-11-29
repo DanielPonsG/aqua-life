@@ -1,10 +1,9 @@
 @import "tailwindcss";
-@import "tailwind-animations";
 
 /* =====================================================================
    AquaLife · Sistema de diseño «Etiqueta de planta»
    Tinta azul marino, azul de tapa y blanco clínico. El verde se usa
-   SOLO en acciones de WhatsApp. Sin gradientes ni sombras pesadas.
+   SOLO en acciones de WhatsApp. Sin glassmorphism ni sombras pesadas.
    ===================================================================== */
 
 @theme {
@@ -121,40 +120,70 @@
   }
 }
 
-/* Entradas al hacer scroll (src/scripts/reveal.ts): oculto solo mientras espera entrar. */
-.reveal-pending {
-  opacity: 0;
+/* Lenis (solo desktop): evita conflicto con scroll-behavior: smooth nativo. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+html.lenis {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+html.is-scroll-locked {
+  overflow: hidden;
+}
+
+/* Preloader: oculto por defecto (zero-JS / recargas / reduced-motion); visible solo al activarse en <head>. */
+.preloader-overlay {
+  display: none;
+}
+html[data-preloader='active'] .preloader-overlay {
+  display: flex;
 }
 @media print {
-  .reveal-pending {
-    opacity: 1;
+  .preloader-overlay {
+    display: none !important;
   }
 }
 
-/* Línea de progreso por scroll (solo CSS) para QualityBand y trazo de etapas. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .scroll-progress-bar {
-      transform-origin: left center;
-      animation: scale-x-in linear both;
-      animation-timeline: view();
-      animation-range: entry 15% cover 55%;
-    }
-    .process-line-draw {
-      transform-origin: left center;
-      animation: scale-x-in linear both;
-      animation-timeline: view();
-      animation-range: entry 10% cover 45%;
-    }
-  }
+/* Transiciones tonales discretas en bordes de sección para continuidad narrativa sin cortes bruscos. */
+.section-seam-from-bg {
+  position: relative;
 }
-@keyframes scale-x-in {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
+.section-seam-from-bg::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2.75rem;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--color-bg) 0%, transparent 100%);
+}
+.section-seam-from-surface {
+  position: relative;
+}
+.section-seam-from-surface::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2.75rem;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--color-surface) 0%, transparent 100%);
+}
+.section-seam-to-ink {
+  position: relative;
+}
+.section-seam-to-ink::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2.5rem;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, rgba(10, 31, 46, 0.06) 100%);
 }
 
 /* Apertura suave progresiva para acordeones <details> en navegadores modernos (zero-JS). */

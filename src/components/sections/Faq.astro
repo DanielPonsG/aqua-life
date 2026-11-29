@@ -36,10 +36,10 @@ const {
         </p>
       </SectionHeader>
 
-      <div class="mt-10 border-t border-line">
+      <div data-motion="stagger-group" class="mt-10 border-t border-line">
         {
           items.map((item) => (
-            <details name="faq" class="faq-item group border-b border-line">
+            <details name="faq" data-motion-item class="faq-item group border-b border-line">
               <summary class="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 font-display text-lg font-semibold [&::-webkit-details-marker]:hidden">
                 {item.question}
                 <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-label border border-line text-brand transition-colors group-open:border-ink group-open:bg-ink group-open:text-white">
@@ -55,12 +55,16 @@ const {
 
     {
       withPhoto && (
-        <div class="hidden lg:col-span-5 lg:block" data-reveal>
+        <div
+          data-motion="clip-media"
+          data-parallax="true"
+          class="hidden overflow-hidden rounded-label bg-white lg:col-span-5 lg:block"
+        >
           <Photo
             photo={{ src: llenadoAlto, alt: 'Chorro cristalino de agua purificada llenando un vaso iluminado con luz azul' }}
             widths={[480, 720, 900]}
             sizes="420px"
-            class="aspect-[3/4] w-full rounded-label object-cover"
+            class="aspect-[3/4] w-full object-cover"
           />
         </div>
       )

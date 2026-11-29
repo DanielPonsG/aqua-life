@@ -18,6 +18,7 @@ import { communes } from '@/data/coverage';
   description={`Recarga de bidones de 20 L, bidones nuevos y botellas de agua purificada. Pides por WhatsApp y te la llevamos en Graneros y ${communes.length - 1} comunas cercanas.`}
   faq={faq}
   headerTheme="dark-over-hero"
+  showPreloader
 >
   <Hero />
   <FactsStrip />
@@ -25,7 +26,7 @@ import { communes } from '@/data/coverage';
   <QualityBand />
   <ProcessRoute />
   <DeliveryOverview />
-  <PlantVisit />
-  <Faq items={faq} withPhoto class="bg-surface" />
+  <PlantVisit class="section-seam-from-surface" />
+  <Faq items={faq} withPhoto class="section-seam-from-bg bg-surface" />
   <FinalCta />
 </BaseLayout>

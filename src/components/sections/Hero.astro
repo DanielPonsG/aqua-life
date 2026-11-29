@@ -1,12 +1,17 @@
 ---
 /**
- * Hero cinematográfico de AquaLife controlado por scroll (Scroll-Scrubbing en <canvas> 2D).
+ * Hero cinematográfico de AquaLife controlado por GSAP + ScrollTrigger.
  *
- * - Fondo unificado #061D2F (coincide pixel a pixel con el fotograma de estudio generado con IA de Google)
- *   + máscara radial en los bordes para una fusión invisible incluso al integrar video de Google Veo.
- * - Imagen LCP estática (<Picture priority>) visible desde el primer pintado (CLS = 0, funciona sin JS).
- * - Tres bloques minimalistas sincronizados en 0-28 %, 34-66 % y 72-100 % del recorrido.
- * - Respeta `prefers-reduced-motion: reduce` (colapsa a hero estático limpio sin bloquear el scroll).
+ * - Fondo unificado #061D2F (coincide pixel a pixel con el fotograma de estudio) + máscara
+ *   radial de bordes para una fusión limpia tanto en modo procedural como con video Veo.
+ * - Alturas estables en `svh` / `dvh` (`h-[210svh] lg:h-[300svh]` + `min-h-svh h-dvh`)
+ *   para evitar saltos al retraerse la barra del navegador móvil.
+ * - Modo híbrido 60 fps (`gsap.matchMedia()`):
+ *   - Desktop: `<canvas>` 2D optimizado con sprites radiales cacheados.
+ *   - Móvil (modo procedural): GPU puro sobre `<Picture>` LCP + halo radial ligero (sin canvas).
+ *   - Móvil (modo secuencia Veo): `<canvas>` 2D con `dpr <= 1.5` y frames 720×405.
+ * - Imagen LCP estática (<Picture priority>) visible desde el primer pintado (funciona sin JS
+ *   y respeta `prefers-reduced-motion: reduce`).
  */
 import { Icon } from 'astro-icon/components';
 import { url } from '@/lib/url';
@@ -33,11 +38,14 @@ const stagePills = processSteps.map((s) => ({ number: s.number, short: s.title.s
   data-frame-count={String(heroFrames.count)}
   data-desktop-dir={url(heroFrames.desktopDir)}
   data-mobile-dir={url(heroFrames.mobileDir)}
-  class="hero-scrub relative h-[220vh] bg-hero text-white lg:h-[320vh]"
+  class="hero-scrub relative h-[210svh] bg-hero text-white lg:h-[300svh]"
 >
-  <div class="hero-sticky sticky top-0 flex h-dvh w-full flex-col justify-between overflow-hidden">
-    <!-- Escenario visual: foto LCP estática + <canvas> 2D con máscara radial invisible -->
-    <div class="hero-stage-mask pointer-events-none absolute inset-0" aria-hidden="true">
+  <div
+    data-hero-sticky
+    class="hero-sticky sticky top-0 flex h-dvh min-h-svh w-full flex-col justify-between overflow-hidden"
+  >
+    <!-- Escenario visual: foto LCP estática + halo GPU móvil + <canvas> 2D -->
+    <div data-hero-stage class="hero-stage-mask pointer-events-none absolute inset-0" aria-hidden="true">
       <div data-hero-poster class="absolute inset-0">
         <Photo
           photo={{ src: heroImage, alt: '' }}
@@ -45,18 +53,24 @@ const stagePills = processSteps.map((s) => ({ number: s.number, short: s.title.s
           sizes="100vw"
           priority
           pictureClass="block size-full"
-          class="size-full object-cover object-[72%_50%] opacity-90 lg:opacity-100"
+          class="size-full object-cover object-[72%_54%] opacity-90 lg:object-[72%_50%] lg:opacity-100"
         />
+      </div>
+      <!-- Halo acuático ligero acelerado por GPU para modo procedural en móvil -->
+      <div
+        data-hero-glow
+        class="hero-mobile-glow pointer-events-none absolute inset-x-[-10%] bottom-[-8%] h-[68%] opacity-0 lg:hidden"
+      >
       </div>
       <canvas
         data-hero-canvas
-        class="absolute inset-0 block size-full opacity-0 transition-opacity duration-300 data-[ready=true]:opacity-100"
+        class="absolute inset-0 block size-full opacity-0 transition-opacity duration-300 data-[ready=true]:opacity-100 data-[ready=false]:hidden"
       ></canvas>
     </div>
 
     <!-- Velo sutil de contraste para lectura impecable en móvil (arriba) y desktop (izquierda) -->
     <div
-      class="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(6,29,47,0.92)_0%,rgba(6,29,47,0.72)_38%,rgba(6,29,47,0.08)_64%,rgba(6,29,47,0.55)_100%)] lg:bg-[linear-gradient(90deg,rgba(6,29,47,0.95)_0%,rgba(6,29,47,0.82)_44%,rgba(6,29,47,0.05)_74%)]"
+      class="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(6,29,47,0.94)_0%,rgba(6,29,47,0.82)_48%,rgba(6,29,47,0.18)_72%,rgba(6,29,47,0.62)_100%)] lg:bg-[linear-gradient(90deg,rgba(6,29,47,0.95)_0%,rgba(6,29,47,0.82)_44%,rgba(6,29,47,0.05)_74%)]"
       aria-hidden="true"
     >
     </div>
@@ -64,27 +78,27 @@ const stagePills = processSteps.map((s) => ({ number: s.number, short: s.title.s
     <!-- Espaciador superior para compensar el header fijo -->
     <div class="h-16 shrink-0 md:h-[4.5rem]" aria-hidden="true"></div>
 
-    <!-- Tres bloques de texto sincronizados al progreso del scroll -->
+    <!-- Tres bloques de texto sincronizados al progreso amortiguado del scroll -->
     <Container class="relative z-10 flex flex-1 items-start pt-5 sm:pt-8 lg:items-center lg:pt-0">
       <div class="relative w-full max-w-[35rem]">
-        <!-- Bloque 1 · 0 % – 28 % (visible inmediatamente al cargar) -->
+        <!-- Bloque 1 · 0 % – 28 % (visible inmediatamente al cargar; encadenado al preloader) -->
         <div data-hero-beat="0" class="hero-beat will-change-[opacity,transform]">
-          <p class="font-display text-label font-semibold uppercase text-cap font-wide">
+          <p data-hero-intro class="font-display text-label font-semibold uppercase text-cap font-wide">
             Planta purificadora · {business.address.commune}, Chile
           </p>
-          <h1 id="hero-titulo" class="mt-3 text-display text-white">
+          <h1 id="hero-titulo" data-hero-intro class="mt-3 text-display text-white">
             Agua purificada a domicilio en {business.address.commune}
           </h1>
-          <p class="mt-4 max-w-[32rem] text-base text-fg-inverse-muted sm:mt-5 sm:text-lg lg:text-xl">
+          <p data-hero-intro class="mt-4 max-w-[32rem] text-base text-fg-inverse-muted sm:mt-5 sm:text-lg lg:text-xl">
             Lavamos, sanitizamos y llenamos tu bidón de 20&nbsp;L en planta propia, y te lo llevamos sellado a la puerta.
           </p>
-          <div class="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row">
+          <div data-hero-intro class="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row">
             <WhatsAppButton />
             <Button href={url('/productos/')} variant="ghost-inverse" iconRight="lucide:arrow-right">
               Ver productos
             </Button>
           </div>
-          <p class="mt-5 flex items-center gap-2 text-sm text-fg-inverse-muted">
+          <p data-hero-intro class="mt-5 flex items-center gap-2 text-sm text-fg-inverse-muted">
             <span class="inline-block size-2 shrink-0 rounded-full bg-cap" aria-hidden="true"></span>
             Pagas al recibir · Pide antes de las {business.cutoffTime} y normalmente llega hoy
           </p>
@@ -141,7 +155,7 @@ const stagePills = processSteps.map((s) => ({ number: s.number, short: s.title.s
     </Container>
 
     <!-- Barra inferior: indicador de progreso 01/02/03 + acceso directo al catálogo -->
-    <div class="relative z-10 border-t border-white/10 bg-hero/75">
+    <div data-hero-dock class="relative z-10 border-t border-white/10 bg-hero/80">
       <Container class="flex h-14 items-center justify-between gap-4 text-xs">
         <div class="flex items-center gap-3">
           <div class="flex items-center gap-1" role="group" aria-label="Etapas de la presentación">
@@ -182,8 +196,8 @@ const stagePills = processSteps.map((s) => ({ number: s.number, short: s.title.s
     </div>
   </div>
 
-  <!-- Centinela al final del Hero para alternar el Header de oscuro a blanco -->
-  <div data-hero-sentinel class="pointer-events-none absolute inset-x-0 bottom-0 h-px" aria-hidden="true"></div>
+  <!-- Filete inferior sutil de entrega hacia FactsStrip -->
+  <div class="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-cap/25" aria-hidden="true"></div>
 </section>
 
 <noscript>
@@ -216,6 +230,16 @@ const stagePills = processSteps.map((s) => ({ number: s.number, short: s.title.s
     }
   }
 
+  /* Halo radial GPU ligero para móvil (reemplaza screen-blending en canvas 2D). */
+  .hero-mobile-glow {
+    background: radial-gradient(
+      ellipse 52% 48% at 64% 58%,
+      rgba(43, 179, 230, 0.28) 0%,
+      rgba(43, 179, 230, 0.08) 48%,
+      rgba(6, 29, 47, 0) 76%
+    );
+  }
+
   /* Respeto estricto a prefers-reduced-motion: sin scroll fijado ni animaciones. */
   @media (prefers-reduced-motion: reduce) {
     .hero-scrub {
@@ -234,7 +258,14 @@ const stagePills = processSteps.map((s) => ({ number: s.number, short: s.title.s
 </style>
 
 <script>
-  import { initHeroScrub } from '@/scripts/hero-scrub';
+  import { initMotionCore } from '@/scripts/motion/core';
+  import { initHeroMotion, playHeroIntro, prepareHeroForPreloader } from '@/scripts/motion/hero';
+  import { initPreloader } from '@/scripts/motion/preloader';
 
-  initHeroScrub();
+  initMotionCore();
+  initHeroMotion();
+  initPreloader({
+    onPrepareHero: prepareHeroForPreloader,
+    onRevealHero: playHeroIntro,
+  });
 </script>

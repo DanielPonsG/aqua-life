@@ -17,7 +17,7 @@ interface Props {
 const { number } = Astro.props;
 ---
 
-<section aria-labelledby="reparto-titulo" class="bg-surface py-16 md:py-24">
+<section aria-labelledby="reparto-titulo" class="section-seam-from-bg bg-surface py-16 md:py-24">
   <Container>
     <SectionHeader
       id="reparto-titulo"
@@ -36,6 +36,7 @@ const { number } = Astro.props;
         <DeliverySteps />
         <a
           href={url('/reparto/')}
+          data-motion="fade-up"
           class="group mt-6 inline-flex items-center gap-2 font-semibold text-brand underline-offset-4 hover:underline"
         >
           Horarios, planta y contacto

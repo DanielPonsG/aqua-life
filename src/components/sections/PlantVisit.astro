@@ -30,6 +30,7 @@ const formatHours = (opens: string | null, closes: string | null) =>
         href={mapsUrl}
         target="_blank"
         rel="noopener"
+        data-motion="fade-up"
         class="group mt-6 inline-flex items-start gap-3 font-display text-2xl font-bold font-wide sm:text-3xl"
       >
         <Icon name="lucide:map-pin" class="mt-1 size-7 shrink-0 text-brand" aria-hidden="true" />
@@ -38,8 +39,8 @@ const formatHours = (opens: string | null, closes: string | null) =>
         </span>
       </a>
 
-      <dl class="mt-8 border-t border-line">
-        <div class="grid gap-1 border-b border-line py-4 sm:grid-cols-[10rem_1fr]">
+      <dl data-motion="stagger-group" class="mt-8 border-t border-line">
+        <div data-motion-item class="grid gap-1 border-b border-line py-4 sm:grid-cols-[10rem_1fr]">
           <dt class="font-display text-label font-semibold uppercase text-fg-muted font-wide sm:pt-1">Horario</dt>
           <dd>
             <ul class="space-y-1">
@@ -54,15 +55,15 @@ const formatHours = (opens: string | null, closes: string | null) =>
             </ul>
           </dd>
         </div>
-        <div class="grid gap-1 border-b border-line py-4 sm:grid-cols-[10rem_1fr]">
+        <div data-motion-item class="grid gap-1 border-b border-line py-4 sm:grid-cols-[10rem_1fr]">
           <dt class="font-display text-label font-semibold uppercase text-fg-muted font-wide sm:pt-1">En la planta</dt>
           <dd>Traes tu bidón vacío y te lo devolvemos lleno.</dd>
         </div>
-        <div class="grid gap-1 border-b border-line py-4 sm:grid-cols-[10rem_1fr]">
+        <div data-motion-item class="grid gap-1 border-b border-line py-4 sm:grid-cols-[10rem_1fr]">
           <dt class="font-display text-label font-semibold uppercase text-fg-muted font-wide sm:pt-1">Pago</dt>
           <dd>{capitalize(joinList(business.payment))}.</dd>
         </div>
-        <div class="grid gap-1 border-b border-line py-4 sm:grid-cols-[10rem_1fr]">
+        <div data-motion-item class="grid gap-1 border-b border-line py-4 sm:grid-cols-[10rem_1fr]">
           <dt class="font-display text-label font-semibold uppercase text-fg-muted font-wide sm:pt-1">Contacto</dt>
           <dd class="flex flex-col gap-1">
             <a href={`tel:${business.phone}`} class="font-medium text-brand underline-offset-4 hover:underline"
@@ -75,12 +76,12 @@ const formatHours = (opens: string | null, closes: string | null) =>
         </div>
       </dl>
 
-      <div class="mt-8">
+      <div data-motion="fade-up" class="mt-8">
         <Button href={mapsUrl} variant="ghost" icon="lucide:map-pin" external>Cómo llegar a la planta</Button>
       </div>
     </div>
 
-    <div class="lg:col-span-6" data-reveal>
+    <div data-motion="clip-media" data-parallax="true" class="overflow-hidden rounded-label bg-surface lg:col-span-6">
       <Photo
         photo={{
           src: planta,
@@ -88,7 +89,7 @@ const formatHours = (opens: string | null, closes: string | null) =>
         }}
         widths={[480, 720, 960, 1200]}
         sizes="(min-width: 1024px) 560px, 100vw"
-        class="aspect-[4/3] w-full rounded-label object-cover"
+        class="aspect-[4/3] w-full object-cover"
       />
     </div>
   </Container>

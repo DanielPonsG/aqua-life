@@ -1,0 +1,137 @@
+/**
+ * Núcleo compartido de animación y scroll suave de AquaLife.
+ *
+ * - Registra GSAP ScrollTrigger una sola vez y configura `ignoreMobileResize: true`
+ *   para evitar saltos cuando la barra del navegador móvil se oculta o reaparece.
+ * - Usa `gsap.matchMedia()` + importación dinámica de Lenis SOLO en desktop con
+ *   puntero fino (`(min-width: 1024px) and (pointer: fine)`), sincronizado con
+ *   `gsap.ticker` y `lagSmoothing(0)`. En móvil/touch se conserva 100 % el scroll
+ *   táctil nativo sin descargar ni ejecutar Lenis.
+ * - Gestiona bloqueos de scroll coordinados (preloader, menú móvil) y refrescos
+ *   automáticos tras la carga de fuentes y apertura/cierre de acordeones FAQ.
+ */
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import type Lenis from 'lenis';
+
+gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({
+  ignoreMobileResize: true,
+});
+
+const DESKTOP_SMOOTH_QUERY = '(min-width: 1024px) and (pointer: fine)';
+
+let initialized = false;
+let activeLenis: Lenis | null = null;
+const scrollLocks = new Set<string>();
+
+export const prefersReducedMotion = (): boolean =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export function lockScroll(reason: string): void {
+  scrollLocks.add(reason);
+  document.documentElement.classList.add('is-scroll-locked');
+  activeLenis?.stop();
+}
+
+export function unlockScroll(reason: string): void {
+  scrollLocks.delete(reason);
+  if (scrollLocks.size === 0) {
+    document.documentElement.classList.remove('is-scroll-locked');
+    activeLenis?.start();
+  }
+}
+
+export function scrollToPosition(top: number, immediate = false): void {
+  const reduced = prefersReducedMotion();
+  if (activeLenis) {
+    activeLenis.scrollTo(top, {
+      immediate: immediate || reduced,
+      duration: immediate || reduced ? 0 : 1.05,
+    });
+    return;
+  }
+  window.scrollTo({
+    top,
+    behavior: immediate || reduced ? 'auto' : 'smooth',
+  });
+}
+
+export function refreshMotion(): void {
+  activeLenis?.resize();
+  ScrollTrigger.refresh();
+}
+
+export function initMotionCore(): void {
+  if (initialized) return;
+  initialized = true;
+
+  if (prefersReducedMotion()) return;
+
+  const mm = gsap.matchMedia();
+
+  // Lenis exclusivamente en desktop con mouse/trackpad; móvil conserva scroll táctil nativo.
+  mm.add(DESKTOP_SMOOTH_QUERY, () => {
+    let disposed = false;
+    let instance: Lenis | null = null;
+    let onTick: ((time: number) => void) | null = null;
+
+    void import('lenis').then(({ default: LenisCtor }) => {
+      if (disposed || prefersReducedMotion()) return;
+
+      instance = new LenisCtor({
+        lerp: 0.095,
+        smoothWheel: true,
+        syncTouch: false,
+        autoRaf: false,
+        anchors: { offset: -76 },
+        stopInertiaOnNavigate: true,
+        respectReducedMotion: true,
+      });
+
+      activeLenis = instance;
+      instance.on('scroll', ScrollTrigger.update);
+
+      onTick = (time: number) => {
+        instance?.raf(time * 1000);
+      };
+      gsap.ticker.add(onTick);
+      gsap.ticker.lagSmoothing(0);
+
+      if (scrollLocks.size > 0) {
+        instance.stop();
+      }
+    });
+
+    return () => {
+      disposed = true;
+      if (onTick) {
+        gsap.ticker.remove(onTick);
+        onTick = null;
+      }
+      gsap.ticker.lagSmoothing(500, 33);
+      if (instance) {
+        instance.destroy();
+        if (activeLenis === instance) activeLenis = null;
+        instance = null;
+      }
+    };
+  });
+
+  // Recalibrar ScrollTrigger una vez que las fuentes locales (Archivo + Onest) terminen de medirse.
+  if (document.fonts?.ready) {
+    void document.fonts.ready.then(() => {
+      requestAnimationFrame(() => refreshMotion());
+    });
+  }
+
+  // Recalibrar al abrir/cerrar acordeones FAQ (<details>) tras la transición CSS de 260 ms.
+  let faqRefreshTimer = 0;
+  const faqItems = document.querySelectorAll<HTMLDetailsElement>('details.faq-item');
+  faqItems.forEach((details) => {
+    details.addEventListener('toggle', () => {
+      window.clearTimeout(faqRefreshTimer);
+      faqRefreshTimer = window.setTimeout(() => refreshMotion(), 300);
+    });
+  });
+}

@@ -1,0 +1,60 @@
+---
+/**
+ * Preloader minimalista «Etiqueta de planta» para la primera visita de sesión en portada.
+ *
+ * - Oculto por defecto (display: none): sin JS, con `prefers-reduced-motion` o en recargas
+ *   de la misma sesión (`sessionStorage`) jamás bloquea ni cubre el Hero.
+ * - Solo aparece cuando el micro-script inline en <head> activa `html[data-preloader="active"]`.
+ * - SVG inline del bidón AquaLife que se llena verticalmente mediante `clip-path` (100 % GPU),
+ *   sincronizado con la carga real de fuentes y fotograma LCP del Hero.
+ */
+import { business } from '@/data/business';
+---
+
+<div
+  data-preloader-overlay
+  role="status"
+  aria-live="polite"
+  aria-label={`Cargando ${business.name}`}
+  class="preloader-overlay fixed inset-0 z-50 items-center justify-center bg-hero px-6 text-white"
+>
+  <div data-preloader-lockup class="flex flex-col items-center text-center">
+    <!-- Emblema del bidón: capa estructural tenue + capa de llenado progresivo con clip-path -->
+    <div class="relative size-14" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="size-full text-white/20">
+        <rect x="9" y="1.5" width="6" height="3" rx="1" fill="currentColor" />
+        <path d="M10 4.5h4V7h-4z" fill="currentColor" />
+        <path d="M8 7h8a2 2 0 0 1 2 2v11a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 6 20V9a2 2 0 0 1 2-2Z" fill="currentColor" />
+      </svg>
+      <div
+        data-preloader-fill
+        class="absolute inset-0"
+        style="clip-path: inset(100% 0% 0% 0%);"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="size-full text-white">
+          <rect x="9" y="1.5" width="6" height="3" rx="1" fill="#2BB3E6" />
+          <path d="M10 4.5h4V7h-4z" fill="currentColor" />
+          <path d="M8 7h8a2 2 0 0 1 2 2v11a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 6 20V9a2 2 0 0 1 2-2Z" fill="currentColor" />
+          <path d="M6 12.5h12V17H6z" fill="#2BB3E6" />
+        </svg>
+      </div>
+    </div>
+
+    <p class="mt-4 font-display text-2xl font-bold tracking-tight text-white font-wide">
+      {business.name}
+    </p>
+    <p class="mt-1 font-display text-label font-semibold uppercase text-cap font-wide">
+      Planta purificadora · {business.address.commune}
+    </p>
+
+    <div class="mt-7 flex w-48 flex-col gap-2.5">
+      <div class="h-0.5 w-full overflow-hidden rounded-full bg-white/15" aria-hidden="true">
+        <div data-preloader-bar class="h-full origin-left scale-x-[0.02] bg-cap"></div>
+      </div>
+      <div class="flex items-center justify-between font-display text-xs font-semibold tabular-nums">
+        <span class="uppercase tracking-[0.08em] text-fg-inverse-muted">Preparando</span>
+        <span data-preloader-percent class="text-white font-expanded">00%</span>
+      </div>
+    </div>
+  </div>
+</div>

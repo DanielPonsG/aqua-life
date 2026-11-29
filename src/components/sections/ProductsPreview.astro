@@ -14,7 +14,7 @@ const featured = products.filter((p) => p.featured);
 const others = products.filter((p) => !p.featured);
 ---
 
-<section aria-labelledby="productos-titulo" class="bg-surface py-16 md:py-24">
+<section aria-labelledby="productos-titulo" class="section-seam-from-bg section-seam-to-ink bg-surface py-16 md:py-24">
   <Container>
     <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
       <SectionHeader
@@ -25,6 +25,7 @@ const others = products.filter((p) => !p.featured);
       />
       <a
         href={url('/productos/#pedido')}
+        data-motion="fade-up"
         class="group inline-flex shrink-0 items-center gap-2 font-semibold text-brand underline-offset-4 hover:underline"
       >
         Arma tu pedido con cantidad y comuna
@@ -32,10 +33,10 @@ const others = products.filter((p) => !p.featured);
       </a>
     </div>
 
-    <ul class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <ul data-motion="stagger-group" class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {
         featured.map((product) => (
-          <li data-reveal>
+          <li data-motion-item>
             <ProductCard product={product} />
           </li>
         ))
@@ -44,7 +45,7 @@ const others = products.filter((p) => !p.featured);
 
     {
       others.length > 0 && (
-        <ul class="mt-5 divide-y divide-line rounded-label border border-line bg-white">
+        <ul data-motion="fade-up" class="mt-5 divide-y divide-line rounded-label border border-line bg-white">
           {others.map((product) => (
             <li class="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
               <div>

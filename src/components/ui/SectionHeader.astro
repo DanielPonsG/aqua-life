@@ -18,7 +18,7 @@ const { id, title, eyebrow, number, lead, inverse = false, level = 'h2', class: 
 const Heading = level;
 ---
 
-<header class:list={['max-w-3xl', className]}>
+<header data-motion="header-cascade" class:list={['max-w-3xl', className]}>
   {
     eyebrow && (
       <p

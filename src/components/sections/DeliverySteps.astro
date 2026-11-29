@@ -14,15 +14,17 @@ const { withPhotos = false, class: className } = Astro.props;
 
 {
   withPhotos ? (
-    <ol class:list={['grid gap-10 md:grid-cols-3 md:gap-6', className]}>
+    <ol data-motion="stagger-group" class:list={['grid gap-10 md:grid-cols-3 md:gap-6', className]}>
       {deliverySteps.map((step, i) => (
-        <li data-reveal>
-          <Photo
-            photo={step.photo}
-            widths={[360, 540, 800]}
-            sizes="(min-width: 768px) 33vw, 100vw"
-            class="aspect-square w-full rounded-label object-cover"
-          />
+        <li data-motion-item>
+          <div data-motion="clip-media" class="overflow-hidden rounded-label bg-surface">
+            <Photo
+              photo={step.photo}
+              widths={[360, 540, 800]}
+              sizes="(min-width: 768px) 33vw, 100vw"
+              class="aspect-square w-full object-cover"
+            />
+          </div>
           <p class="mt-6 flex items-center gap-3 font-display text-label font-semibold uppercase text-brand font-wide">
             <span class="inline-flex size-9 items-center justify-center rounded-label bg-surface">
               <Icon name={step.icon} class="size-5" aria-hidden="true" />
@@ -35,9 +37,9 @@ const { withPhotos = false, class: className } = Astro.props;
       ))}
     </ol>
   ) : (
-    <ol class:list={['border-t border-line', className]}>
+    <ol data-motion="stagger-group" class:list={['border-t border-line', className]}>
       {deliverySteps.map((step, i) => (
-        <li class="flex gap-4 border-b border-line py-5">
+        <li data-motion-item class="flex gap-4 border-b border-line py-5">
           <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-label bg-white text-brand">
             <Icon name={step.icon} class="size-5" aria-hidden="true" />
           </span>

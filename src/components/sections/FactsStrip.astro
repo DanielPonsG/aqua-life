@@ -23,13 +23,13 @@ const cellClasses = [
 ];
 ---
 
-<div id="resumen-rapido" class="border-y border-line bg-white">
+<div id="resumen-rapido" class="border-b border-line bg-white">
   <Container>
-    <dl class="grid grid-cols-2 lg:grid-cols-4">
+    <dl data-motion="stagger-group" class="grid grid-cols-2 lg:grid-cols-4">
       {
         facts.map((fact, i) => (
           <div
-            data-reveal
+            data-motion-item
             class:list={['flex flex-col gap-1 border-line py-6 lg:py-8', cellClasses[i]]}
           >
             <dt class="flex items-center gap-2 font-display text-label font-semibold uppercase text-fg-muted font-wide">

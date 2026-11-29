@@ -136,9 +136,13 @@ const isCurrent = (href: string) => path === normalize(href);
 </div>
 
 <script>
+  import { lockScroll, unlockScroll } from '@/scripts/motion/core';
+
   /*
    * Mejora del menú (el popover funciona sin JS): mientras está abierto, el resto de la
-   * página queda `inert`, así el foco del teclado no puede salir del menú (WCAG 2.4.11).
+   * página queda `inert` (WCAG 2.4.11) y se pausa el scroll coordinado con Lenis.
+   * El cambio de superficie oscuro/claro al salir del Hero lo gestiona ScrollTrigger
+   * en `src/scripts/motion/sections.ts`.
    */
   const menu = document.getElementById('menu-movil');
   menu?.addEventListener('toggle', (event) => {
@@ -146,22 +150,13 @@ const isCurrent = (href: string) => path === normalize(href);
     for (const el of document.body.children) {
       if (el !== menu && el.tagName !== 'SCRIPT') (el as HTMLElement).inert = open;
     }
-    if (open) menu.querySelector<HTMLElement>('a[href]')?.focus();
+    if (open) {
+      lockScroll('menu');
+      menu.querySelector<HTMLElement>('a[href]')?.focus();
+    } else {
+      unlockScroll('menu');
+    }
   });
-
-  /* Alterna el tema del header de oscuro a blanco al salir del Hero cinematográfico. */
-  const header = document.querySelector<HTMLElement>('[data-site-header][data-over-hero="true"]');
-  const hero = document.querySelector<HTMLElement>('[data-hero-scrub]');
-  if (header && hero) {
-    const syncHeader = () => {
-      const headerHeight = header.offsetHeight || 72;
-      const pastHero = hero.getBoundingClientRect().bottom <= headerHeight + 8;
-      header.dataset.surface = pastHero ? 'light' : 'dark';
-    };
-    syncHeader();
-    window.addEventListener('scroll', syncHeader, { passive: true });
-    window.addEventListener('resize', syncHeader, { passive: true });
-  }
 </script>
 
 <style>
