@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { business } from '@/data/business';
 import { products } from '@/data/products';
-import { orderMessage, productWaLink, waBase, waLink } from './whatsapp';
+import { communeWaLink, orderMessage, productWaLink, waBase, waLink } from './whatsapp';
 
 const recarga = { name: 'Recarga de bidón', volume: '20 L', price: 2500 };
 const dispensador = { name: 'Dispensador de piso', volume: 'Frío o natural', price: null };
@@ -26,7 +26,7 @@ describe('waLink', () => {
   });
 
   it('codifica tildes, ñ, saltos de línea, × y •', () => {
-    const message = 'Hola, quiero pedir:\n• 2 × Recarga\nComuna: Ñuñoa\nDirección: Pasaje #12 & Co.';
+    const message = 'Hola, quiero pedir:\n• 2 × Recarga\nComuna: Doñihue\nDirección: Pasaje #12 & Co.';
     const link = waLink(message);
 
     expect(link.startsWith(`${waBase}?text=`)).toBe(true);
@@ -37,12 +37,12 @@ describe('waLink', () => {
 
 describe('orderMessage', () => {
   it('arma el pedido completo con total por cantidad', () => {
-    expect(orderMessage({ product: recarga, quantity: 2, commune: 'Ñuñoa', address: 'Irarrázaval 1234' })).toBe(
+    expect(orderMessage({ product: recarga, quantity: 2, commune: 'Graneros', address: 'Av. Compañía 1234' })).toBe(
       [
         `Hola ${business.name}, quiero pedir:`,
         '• 2 × Recarga de bidón (20 L)',
-        'Comuna: Ñuñoa',
-        'Dirección: Irarrázaval 1234',
+        'Comuna: Graneros',
+        'Dirección: Av. Compañía 1234',
         'Total referencial: $5.000',
       ].join('\n'),
     );
@@ -82,5 +82,14 @@ describe('productWaLink', () => {
 
     expect(link.startsWith(`${waBase}?text=`)).toBe(true);
     expect(textOf(link)).toBe(orderMessage({ product, quantity: 1 }));
+  });
+});
+
+describe('communeWaLink', () => {
+  it('abre WhatsApp con la comuna prellenada', () => {
+    const link = communeWaLink('Graneros');
+
+    expect(link.startsWith(`${waBase}?text=`)).toBe(true);
+    expect(textOf(link)).toBe(`Hola ${business.name}, quiero pedir agua purificada con reparto en Graneros.`);
   });
 });

@@ -42,17 +42,20 @@ const { variant = 'summary', number } = Astro.props;
 
         <ol class="mt-12 grid gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
           {processSteps.map((step) => (
-            <li data-reveal>
+            <li data-reveal class="group">
               <div class="sm:pr-6">
-                <Photo
-                  photo={step.photo}
-                  widths={[320, 480, 640]}
-                  sizes="(min-width: 1024px) 260px, (min-width: 640px) 45vw, 100vw"
-                  class="aspect-[4/5] w-full rounded-label object-cover"
-                />
+                <div class="overflow-hidden rounded-label bg-surface">
+                  <Photo
+                    photo={step.photo}
+                    widths={[320, 480, 640, 960]}
+                    sizes="(min-width: 1024px) 260px, (min-width: 640px) 45vw, 100vw"
+                    class="aspect-[4/5] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                  />
+                </div>
               </div>
-              <div class="relative mt-6 border-t border-ink" aria-hidden="true">
-                <span class="absolute -top-[5px] left-0 size-[9px] rounded-full bg-brand" />
+              <div class="relative mt-6" aria-hidden="true">
+                <div class="process-line-draw h-px bg-ink"></div>
+                <span class="absolute -top-[4px] left-0 size-[9px] rounded-full bg-brand" />
               </div>
               <div class="pt-5 sm:pr-6">
                 <p class="font-display text-3xl font-extrabold tabular-nums text-brand font-expanded">{step.number}</p>

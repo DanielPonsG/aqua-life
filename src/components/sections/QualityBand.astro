@@ -13,7 +13,10 @@ interface Props {
 const { showLink = true } = Astro.props;
 ---
 
-<section aria-labelledby="garantia-titulo" class="bg-ink py-16 text-white md:py-24">
+<section aria-labelledby="garantia-titulo" class="relative bg-ink py-16 text-white md:py-24">
+  <div class="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-ink-soft" aria-hidden="true">
+    <div class="scroll-progress-bar h-full bg-cap"></div>
+  </div>
   <Container>
     <h2 id="garantia-titulo" class="font-display text-label font-semibold uppercase text-cap font-wide">
       Cómo sale cada bidón
@@ -25,7 +28,7 @@ const { showLink = true } = Astro.props;
     <ol class="mt-12 grid grid-cols-2 border-t border-ink-soft sm:grid-cols-3 lg:grid-cols-5">
       {
         guarantee.sequence.map((step, i) => (
-          <li class="flex items-baseline gap-3 border-b border-ink-soft py-5 pr-4 lg:border-b-0">
+          <li data-reveal class="flex items-baseline gap-3 border-b border-ink-soft py-5 pr-4 lg:border-b-0">
             <span class="font-display text-sm font-semibold tabular-nums text-cap">{String(i + 1).padStart(2, '0')}</span>
             <span class="font-display text-xl font-bold uppercase font-expanded">{step}</span>
           </li>

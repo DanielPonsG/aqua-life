@@ -1,9 +1,9 @@
 ---
-/** Lista de comunas de reparto, más la consulta por otra comuna. */
+/** Lista interactiva de comunas de reparto: tocar una comuna abre WhatsApp con ella prellenada. */
 import { Icon } from 'astro-icon/components';
 import { communes } from '@/data/coverage';
 import { business } from '@/data/business';
-import { waLink } from '@/lib/whatsapp';
+import { communeWaLink, waLink } from '@/lib/whatsapp';
 
 interface Props {
   class?: string;
@@ -17,19 +17,34 @@ const otherCommuneLink = waLink(`Hola ${business.name}, ¿reparten en mi comuna?
   <ul class="grid grid-cols-2 border-t border-line sm:grid-cols-3 lg:grid-cols-2" aria-label="Comunas con reparto">
     {
       communes.map((commune) => (
-        <li class="flex min-h-14 items-center gap-2.5 border-b border-line pr-3 font-medium">
-          <Icon name="lucide:map-pin" class="size-4 shrink-0 text-brand" aria-hidden="true" />
-          {commune}
+        <li class="border-b border-line">
+          <a
+            href={communeWaLink(commune)}
+            target="_blank"
+            rel="noopener"
+            aria-label={`Pedir agua con reparto en ${commune} por WhatsApp`}
+            class="group flex min-h-14 items-center justify-between gap-2 rounded-label pr-3 font-medium text-ink transition-colors hover:text-wa"
+          >
+            <span class="flex items-center gap-2.5">
+              <Icon name="lucide:map-pin" class="size-4 shrink-0 text-brand transition-colors group-hover:text-wa" aria-hidden="true" />
+              <span>{commune}</span>
+            </span>
+            <Icon
+              name="lucide:arrow-up-right"
+              class="size-4 shrink-0 text-fg-muted opacity-50 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-wa group-hover:opacity-100"
+              aria-hidden="true"
+            />
+          </a>
         </li>
       ))
     }
   </ul>
-  <p class="mt-5 text-fg-muted">
-    ¿Otra comuna?{' '}<a
+  <p class="mt-4 text-sm text-fg-muted">
+    Toca tu comuna para pedir directo por WhatsApp. ¿Otra comuna?{' '}<a
       href={otherCommuneLink}
       target="_blank"
       rel="noopener"
-      class="font-semibold text-wa underline underline-offset-4 hover:text-wa-strong">Consúltanos por WhatsApp</a
+      class="font-semibold text-wa underline underline-offset-4 hover:text-wa-strong">Consúltanos aquí</a
     >.
   </p>
 </div>

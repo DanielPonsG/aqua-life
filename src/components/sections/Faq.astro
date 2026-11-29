@@ -39,7 +39,7 @@ const {
       <div class="mt-10 border-t border-line">
         {
           items.map((item) => (
-            <details name="faq" class="group border-b border-line">
+            <details name="faq" class="faq-item group border-b border-line">
               <summary class="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 font-display text-lg font-semibold [&::-webkit-details-marker]:hidden">
                 {item.question}
                 <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-label border border-line text-brand transition-colors group-open:border-ink group-open:bg-ink group-open:text-white">
@@ -57,8 +57,8 @@ const {
       withPhoto && (
         <div class="hidden lg:col-span-5 lg:block" data-reveal>
           <Photo
-            photo={{ src: llenadoAlto, alt: 'Agua que cae de una llave de cocina y salpica dentro de un vaso' }}
-            widths={[480, 720, 960]}
+            photo={{ src: llenadoAlto, alt: 'Chorro cristalino de agua purificada llenando un vaso iluminado con luz azul' }}
+            widths={[480, 720, 900]}
             sizes="420px"
             class="aspect-[3/4] w-full rounded-label object-cover"
           />

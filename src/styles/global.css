@@ -2,7 +2,7 @@
 @import "tailwind-animations";
 
 /* =====================================================================
-   Aqua Life · Sistema de diseño «Etiqueta de planta»
+   AquaLife · Sistema de diseño «Etiqueta de planta»
    Tinta azul marino, azul de tapa y blanco clínico. El verde se usa
    SOLO en acciones de WhatsApp. Sin gradientes ni sombras pesadas.
    ===================================================================== */
@@ -17,6 +17,7 @@
   --color-bg: #ffffff;            /* fondo base */
   --color-surface: #eef6fb;       /* secciones alternas */
   --color-line: #d3e3ee;          /* bordes 1 px y divisores de etiqueta */
+  --color-hero: #061d2f;          /* estudio oscuro del Hero (coincide con el fotograma inicial) */
   --color-ink: #0a1f2e;           /* texto principal, bandas invertidas (16.6:1 sobre blanco) */
   --color-ink-soft: #1d3647;      /* superficies sobre ink */
   --color-fg-muted: #4a5b68;      /* texto secundario (7.0:1 sobre blanco) */
@@ -106,8 +107,9 @@
     outline-offset: 2px;
   }
 
-  /* Sobre tinta el azul de marca no llega a 3:1; el azul tapa sí (≈7:1). */
-  .bg-ink :focus-visible {
+  /* Sobre tinta o fondo hero el azul de marca no llega a 3:1; el azul tapa sí (≈7:1). */
+  .bg-ink :focus-visible,
+  .bg-hero :focus-visible {
     outline-color: var(--color-cap);
   }
 
@@ -126,6 +128,54 @@
 @media print {
   .reveal-pending {
     opacity: 1;
+  }
+}
+
+/* Línea de progreso por scroll (solo CSS) para QualityBand y trazo de etapas. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-progress-bar {
+      transform-origin: left center;
+      animation: scale-x-in linear both;
+      animation-timeline: view();
+      animation-range: entry 15% cover 55%;
+    }
+    .process-line-draw {
+      transform-origin: left center;
+      animation: scale-x-in linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 45%;
+    }
+  }
+}
+@keyframes scale-x-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Apertura suave progresiva para acordeones <details> en navegadores modernos (zero-JS). */
+@supports (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    details.faq-item {
+      interpolate-size: allow-keywords;
+    }
+    details.faq-item::details-content {
+      opacity: 0;
+      block-size: 0;
+      overflow-y: clip;
+      transition:
+        opacity 220ms ease-out,
+        block-size 260ms ease-out,
+        content-visibility 260ms allow-discrete;
+    }
+    details.faq-item[open]::details-content {
+      opacity: 1;
+      block-size: auto;
+    }
   }
 }
 

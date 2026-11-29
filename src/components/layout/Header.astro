@@ -1,7 +1,10 @@
 ---
 /**
- * Header fijo. Menú móvil con la Popover API nativa: funciona sin JavaScript,
- * se cierra con Escape y queda en la capa superior (top layer).
+ * Header fijo. En páginas internas se mantiene blanco y pegado arriba (`sticky`).
+ * En la portada con Hero cinematográfico (`theme="dark-over-hero"`) flota en #061D2F
+ * y cambia limpiamente a blanco en cuanto el usuario sale del Hero.
+ * Menú móvil con la Popover API nativa: funciona sin JavaScript, se cierra con Escape
+ * y queda en la capa superior (top layer).
  */
 import { url } from '@/lib/url';
 import { Icon } from 'astro-icon/components';
@@ -10,15 +13,30 @@ import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
 import { mainNav } from '@/data/navigation';
 import { business } from '@/data/business';
 
+interface Props {
+  theme?: 'light' | 'dark-over-hero';
+}
+
+const { theme = 'light' } = Astro.props;
+const overHero = theme === 'dark-over-hero';
+
 const normalize = (p: string) => p.replace(/\/$/, '') || '/';
 const path = normalize(Astro.url.pathname);
 const isCurrent = (href: string) => path === normalize(href);
 ---
 
-<header class="sticky top-0 z-40 border-b border-line bg-white">
+<header
+  data-site-header
+  data-over-hero={overHero ? 'true' : 'false'}
+  data-surface={overHero ? 'dark' : 'light'}
+  class:list={[
+    'site-header top-0 z-40 border-b transition-colors duration-200',
+    overHero ? 'fixed inset-x-0' : 'sticky',
+  ]}
+>
   <Container class="flex h-16 items-center justify-between gap-6 md:h-[4.5rem]">
     <a href={url('/')} class="-ml-1 flex items-center gap-2 rounded-label p-1" aria-label={`${business.name}, inicio`}>
-      <Icon name="logo" class="size-8 text-ink" aria-hidden="true" />
+      <Icon name="logo" class="size-8 text-current" aria-hidden="true" />
       <span class="font-display text-xl font-bold tracking-tight font-wide">{business.name}</span>
     </a>
 
@@ -30,10 +48,7 @@ const isCurrent = (href: string) => path === normalize(href);
               <a
                 href={item.href}
                 aria-current={isCurrent(item.href) ? 'page' : undefined}
-                class:list={[
-                  'relative inline-flex min-h-11 items-center rounded-label px-3 font-medium text-ink transition-colors hover:text-brand',
-                  'aria-[current=page]:text-brand aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-3 aria-[current=page]:after:-bottom-[0.9rem] aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-brand',
-                ]}
+                class="header-nav-link relative inline-flex min-h-11 items-center rounded-label px-3 font-medium transition-colors"
               >
                 {item.label}
               </a>
@@ -50,7 +65,7 @@ const isCurrent = (href: string) => path === normalize(href);
     <button
       type="button"
       popovertarget="menu-movil"
-      class="-mr-2 inline-flex size-11 items-center justify-center rounded-label text-ink md:hidden"
+      class="-mr-2 inline-flex size-11 items-center justify-center rounded-label text-current md:hidden"
       aria-label="Abrir menú"
     >
       <Icon name="lucide:menu" class="size-6" aria-hidden="true" />
@@ -133,9 +148,62 @@ const isCurrent = (href: string) => path === normalize(href);
     }
     if (open) menu.querySelector<HTMLElement>('a[href]')?.focus();
   });
+
+  /* Alterna el tema del header de oscuro a blanco al salir del Hero cinematográfico. */
+  const header = document.querySelector<HTMLElement>('[data-site-header][data-over-hero="true"]');
+  const hero = document.querySelector<HTMLElement>('[data-hero-scrub]');
+  if (header && hero) {
+    const syncHeader = () => {
+      const headerHeight = header.offsetHeight || 72;
+      const pastHero = hero.getBoundingClientRect().bottom <= headerHeight + 8;
+      header.dataset.surface = pastHero ? 'light' : 'dark';
+    };
+    syncHeader();
+    window.addEventListener('scroll', syncHeader, { passive: true });
+    window.addEventListener('resize', syncHeader, { passive: true });
+  }
 </script>
 
 <style>
+  /* Superficie clara (por defecto y al pasar el Hero). */
+  .site-header[data-surface='light'] {
+    background-color: var(--color-white);
+    border-color: var(--color-line);
+    color: var(--color-ink);
+  }
+  .site-header[data-surface='light'] .header-nav-link {
+    color: var(--color-ink);
+  }
+  .site-header[data-surface='light'] .header-nav-link:hover,
+  .site-header[data-surface='light'] .header-nav-link[aria-current='page'] {
+    color: var(--color-brand);
+  }
+  .site-header[data-surface='light'] .header-nav-link[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0.75rem;
+    bottom: -0.9rem;
+    height: 2px;
+    background-color: var(--color-brand);
+  }
+
+  /* Superficie oscura sobre el Hero cinematográfico (#061D2F). */
+  .site-header[data-surface='dark'] {
+    background-color: rgba(6, 29, 47, 0.88);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: var(--color-white);
+  }
+  .site-header[data-surface='dark'] :focus-visible {
+    outline-color: var(--color-cap);
+  }
+  .site-header[data-surface='dark'] .header-nav-link {
+    color: rgba(255, 255, 255, 0.88);
+  }
+  .site-header[data-surface='dark'] .header-nav-link:hover,
+  .site-header[data-surface='dark'] .header-nav-link[aria-current='page'] {
+    color: var(--color-cap);
+  }
+
   /* Sin JS: bloquea el scroll de la página mientras el menú está abierto. */
   :global(html:has(#menu-movil:popover-open)) {
     overflow: hidden;

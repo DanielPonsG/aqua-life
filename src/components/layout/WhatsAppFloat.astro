@@ -22,6 +22,10 @@ import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
         animation-timeline: scroll(root);
         animation-range: 0 400px;
       }
+      /* En la portada con Hero cinematográfico aparece al entrar al catálogo para no tapar controles del Hero. */
+      :global(body[data-dark-hero='true']) .wa-float {
+        animation-range: 170vh 220vh;
+      }
     }
   }
   @keyframes wa-float-in {

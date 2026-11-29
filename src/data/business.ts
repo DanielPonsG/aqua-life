@@ -1,25 +1,24 @@
 /* =====================================================================
-   Aqua Life · DATOS DEL NEGOCIO
-   ⚠️  TODOS LOS DATOS SON DE EJEMPLO. Confirmar con el dueño antes de publicar:
-   número de WhatsApp, teléfono, correo, dirección (con número), horario,
-   hora de corte y formas de pago.
+   AquaLife · DATOS DEL NEGOCIO
+   ⚠️  WhatsApp y teléfono confirmados. Confirmar antes de indexar:
+   correo, dirección (con número), horario, hora de corte y formas de pago.
    ===================================================================== */
 import type { Business } from './types';
 
 export const business: Business = {
-  name: 'Aqua Life',
-  whatsapp: '56912345678',
-  defaultMessage: 'Hola Aqua Life, quiero hacer un pedido de agua.',
-  phone: '+56912345678',
-  phoneDisplay: '+56 9 1234 5678',
+  name: 'AquaLife',
+  whatsapp: '56972029505',
+  defaultMessage: 'Hola AquaLife, quiero hacer un pedido de agua.',
+  phone: '+56972029505',
+  phoneDisplay: '+56 9 7202 9505',
   email: 'contacto@aqualife.cl',
   address: {
     // Ejemplo sin número a propósito, para no mostrar una puerta que no existe.
     street: 'Av. Ejemplo',
-    commune: 'Santiago',
-    region: 'Región Metropolitana',
+    commune: 'Graneros',
+    region: "Región de O'Higgins",
     country: 'CL',
-    mapsQuery: 'Plaza de Armas, Santiago, Chile',
+    mapsQuery: "Plaza de Armas, Graneros, O'Higgins, Chile",
   },
   cutoffTime: '13:00',
   hours: [

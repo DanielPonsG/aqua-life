@@ -12,7 +12,7 @@ export const processSteps: ProcessStep[] = [
     summary: 'Retienen arena, óxido, cloro y olores del agua de la red.',
     detail:
       'El agua de la red pasa primero por filtros de sedimentos, que retienen arena y óxido, y luego por carbón activado, que quita el cloro, los olores y el sabor a cañería.',
-    photo: { src: grifoTuberia, alt: 'Llave metálica sobre una cañería negra con un chorro de agua' },
+    photo: { src: grifoTuberia, alt: 'Carcasas de acero inoxidable de filtros de sedimentos y carbón con manómetros sanitarios' },
   },
   {
     number: '02',
@@ -20,7 +20,7 @@ export const processSteps: ProcessStep[] = [
     summary: 'Una membrana muy fina separa las sales y los metales disueltos.',
     detail:
       'Una membrana semipermeable separa las sales, los metales y las partículas disueltas que los filtros no alcanzan a retener.',
-    photo: { src: grifoLaboratorio, alt: 'Llaves de laboratorio sobre un lavadero negro y un vaso de precipitado' },
+    photo: { src: grifoLaboratorio, alt: 'Vasos de presión de acero inoxidable para membranas de osmosis inversa y caudalímetros' },
   },
   {
     number: '03',
@@ -28,7 +28,7 @@ export const processSteps: ProcessStep[] = [
     summary: 'Desinfecta el agua sin agregarle químicos ni sabor.',
     detail:
       'El agua circula frente a una lámpara de luz ultravioleta que desinfecta sin agregar químicos, sin cambiar el sabor y sin dejar residuos.',
-    photo: { src: vasoAgua, alt: 'Vaso de agua con burbujas iluminado con luz azul fría' },
+    photo: { src: vasoAgua, alt: 'Cámara sanitaria de desinfección por luz ultravioleta con agua cristalina iluminada en azul' },
   },
   {
     number: '04',
@@ -36,7 +36,7 @@ export const processSteps: ProcessStep[] = [
     summary: 'El bidón lavado se llena con agua ozonizada y se sella en la planta.',
     detail:
       'Cada bidón se revisa, se lava por dentro y por fuera y se sanitiza. Se llena con agua ozonizada y se sella en la planta antes de subir a la camioneta.',
-    photo: { src: selladoTapa, alt: 'Tapa azul sellada de una botella de agua, de cerca' },
+    photo: { src: selladoTapa, alt: 'Acercamiento del cuello de un bidón de 20 litros con sello de seguridad azul recién aplicado' },
   },
 ];
 

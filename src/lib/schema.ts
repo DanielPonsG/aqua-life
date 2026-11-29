@@ -10,7 +10,7 @@ export const localBusinessLd = (site: URL | undefined) => ({
   '@type': 'LocalBusiness',
   name: business.name,
   description:
-    'Agua purificada a domicilio en Santiago: recarga de bidones de 20 L, bidones nuevos y packs de botellas.',
+    `Agua purificada a domicilio en ${business.address.commune} y alrededores: recarga de bidones de 20 L, bidones nuevos y packs de botellas.`,
   url: site ? new URL(url('/'), site).href : undefined,
   image: site ? new URL(url('/share.jpg'), site).href : undefined,
   telephone: business.phone,

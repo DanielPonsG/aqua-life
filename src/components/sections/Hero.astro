@@ -1,54 +1,240 @@
 ---
 /**
- * Hero de la landing. Desktop: texto a la izquierda alineado al contenedor,
- * foto a sangre a la derecha (imagen LCP). Móvil: texto primero, foto debajo.
+ * Hero cinematográfico de AquaLife controlado por scroll (Scroll-Scrubbing en <canvas> 2D).
+ *
+ * - Fondo unificado #061D2F (coincide pixel a pixel con el fotograma de estudio generado con IA de Google)
+ *   + máscara radial en los bordes para una fusión invisible incluso al integrar video de Google Veo.
+ * - Imagen LCP estática (<Picture priority>) visible desde el primer pintado (CLS = 0, funciona sin JS).
+ * - Tres bloques minimalistas sincronizados en 0-28 %, 34-66 % y 72-100 % del recorrido.
+ * - Respeta `prefers-reduced-motion: reduce` (colapsa a hero estático limpio sin bloquear el scroll).
  */
+import { Icon } from 'astro-icon/components';
 import { url } from '@/lib/url';
+import { formatCLP, joinList } from '@/lib/format';
 import Photo from '@/components/ui/Photo.astro';
 import Button from '@/components/ui/Button.astro';
 import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
+import Container from '@/components/ui/Container.astro';
 import { business } from '@/data/business';
+import { communes } from '@/data/coverage';
+import { getProduct } from '@/data/products';
+import { processSteps } from '@/data/process';
+import heroFrames from '@/data/hero-frames.json';
 import heroImage from '@/assets/images/hero/hero-bidones.webp';
+
+const rechargePrice = formatCLP(getProduct('recarga-20')?.price ?? null);
+const stagePills = processSteps.map((s) => ({ number: s.number, short: s.title.split(' ')[0] }));
 ---
 
-<section aria-labelledby="hero-titulo" class="grid lg:grid-cols-[7fr_5fr]">
-  <div
-    class="px-4 pt-10 pb-12 sm:px-6 lg:py-20 lg:pr-12 lg:pl-[max(2rem,calc((100vw-72rem)/2+2rem))] xl:pr-16 flex flex-col justify-center"
-  >
-    <p class="font-display text-label font-semibold uppercase text-brand font-wide">
-      Planta purificadora · Santiago
-    </p>
-    <h1 id="hero-titulo" class="mt-4 text-display">Agua purificada a domicilio en Santiago</h1>
-    <p class="mt-6 max-w-[34rem] text-lg text-fg-muted sm:text-xl">
-      Lavamos, sanitizamos y llenamos tu bidón de 20&nbsp;L, y te lo llevamos a la puerta.
-    </p>
-    <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-      <WhatsAppButton />
-      <Button href={url('/productos/')} variant="ghost" iconRight="lucide:arrow-right">Ver productos</Button>
+<section
+  aria-labelledby="hero-titulo"
+  data-hero-scrub
+  data-has-sequence={String(heroFrames.hasSequence)}
+  data-frame-count={String(heroFrames.count)}
+  data-desktop-dir={url(heroFrames.desktopDir)}
+  data-mobile-dir={url(heroFrames.mobileDir)}
+  class="hero-scrub relative h-[220vh] bg-hero text-white lg:h-[320vh]"
+>
+  <div class="hero-sticky sticky top-0 flex h-dvh w-full flex-col justify-between overflow-hidden">
+    <!-- Escenario visual: foto LCP estática + <canvas> 2D con máscara radial invisible -->
+    <div class="hero-stage-mask pointer-events-none absolute inset-0" aria-hidden="true">
+      <div data-hero-poster class="absolute inset-0">
+        <Photo
+          photo={{ src: heroImage, alt: '' }}
+          widths={[480, 768, 1024, 1376]}
+          sizes="100vw"
+          priority
+          pictureClass="block size-full"
+          class="size-full object-cover object-[72%_50%] opacity-90 lg:opacity-100"
+        />
+      </div>
+      <canvas
+        data-hero-canvas
+        class="absolute inset-0 block size-full opacity-0 transition-opacity duration-300 data-[ready=true]:opacity-100"
+      ></canvas>
     </div>
-    <p class="mt-6 flex items-center gap-2 text-sm text-fg-muted">
-      <span class="inline-block size-2 rounded-full bg-wa" aria-hidden="true"></span>
-      Pagas al recibir · Pide antes de las {business.cutoffTime} y normalmente llega el mismo día
-    </p>
+
+    <!-- Velo sutil de contraste para lectura impecable en móvil (arriba) y desktop (izquierda) -->
+    <div
+      class="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(6,29,47,0.92)_0%,rgba(6,29,47,0.72)_38%,rgba(6,29,47,0.08)_64%,rgba(6,29,47,0.55)_100%)] lg:bg-[linear-gradient(90deg,rgba(6,29,47,0.95)_0%,rgba(6,29,47,0.82)_44%,rgba(6,29,47,0.05)_74%)]"
+      aria-hidden="true"
+    >
+    </div>
+
+    <!-- Espaciador superior para compensar el header fijo -->
+    <div class="h-16 shrink-0 md:h-[4.5rem]" aria-hidden="true"></div>
+
+    <!-- Tres bloques de texto sincronizados al progreso del scroll -->
+    <Container class="relative z-10 flex flex-1 items-start pt-5 sm:pt-8 lg:items-center lg:pt-0">
+      <div class="relative w-full max-w-[35rem]">
+        <!-- Bloque 1 · 0 % – 28 % (visible inmediatamente al cargar) -->
+        <div data-hero-beat="0" class="hero-beat will-change-[opacity,transform]">
+          <p class="font-display text-label font-semibold uppercase text-cap font-wide">
+            Planta purificadora · {business.address.commune}, Chile
+          </p>
+          <h1 id="hero-titulo" class="mt-3 text-display text-white">
+            Agua purificada a domicilio en {business.address.commune}
+          </h1>
+          <p class="mt-4 max-w-[32rem] text-base text-fg-inverse-muted sm:mt-5 sm:text-lg lg:text-xl">
+            Lavamos, sanitizamos y llenamos tu bidón de 20&nbsp;L en planta propia, y te lo llevamos sellado a la puerta.
+          </p>
+          <div class="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row">
+            <WhatsAppButton />
+            <Button href={url('/productos/')} variant="ghost-inverse" iconRight="lucide:arrow-right">
+              Ver productos
+            </Button>
+          </div>
+          <p class="mt-5 flex items-center gap-2 text-sm text-fg-inverse-muted">
+            <span class="inline-block size-2 shrink-0 rounded-full bg-cap" aria-hidden="true"></span>
+            Pagas al recibir · Pide antes de las {business.cutoffTime} y normalmente llega hoy
+          </p>
+        </div>
+
+        <!-- Bloque 2 · 34 % – 66 % (Proceso y sello higiénico) -->
+        <div
+          data-hero-beat="1"
+          aria-hidden="true"
+          class="hero-beat pointer-events-none absolute inset-x-0 top-0 opacity-0 will-change-[opacity,transform]"
+        >
+          <p class="font-display text-label font-semibold uppercase text-cap font-wide">
+            02 · Pureza y sello en planta
+          </p>
+          <h2 class="mt-3 text-h2 text-white">Cuatro etapas de purificación para cada litro</h2>
+          <p class="mt-4 max-w-[32rem] text-base text-fg-inverse-muted sm:text-lg">
+            Sedimentos, carbón activado, osmosis inversa, luz ultravioleta y ozono. Cada bidón sale higienizado por dentro
+            y con sello de seguridad intacto.
+          </p>
+          <ul class="mt-6 grid max-w-md grid-cols-2 gap-2.5 sm:grid-cols-4">
+            {
+              stagePills.map((stage) => (
+                <li class="rounded-label border border-white/15 bg-ink/80 px-3 py-2.5">
+                  <span class="block font-display text-xs font-semibold tabular-nums text-cap">{stage.number}</span>
+                  <span class="mt-0.5 block font-display text-sm font-semibold text-white">{stage.short}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <!-- Bloque 3 · 72 % – 100 % (Precio, reparto y CTA final) -->
+        <div
+          data-hero-beat="2"
+          aria-hidden="true"
+          class="hero-beat pointer-events-none absolute inset-x-0 top-0 opacity-0 will-change-[opacity,transform]"
+        >
+          <p class="font-display text-label font-semibold uppercase text-cap font-wide">
+            03 · Reparto mismo día
+          </p>
+          <h2 class="mt-3 text-h2 text-white">Recarga de 20&nbsp;L desde {rechargePrice}</h2>
+          <p class="mt-4 max-w-[32rem] text-base text-fg-inverse-muted sm:text-lg">
+            Reparto en {business.address.commune} y {communes.length - 1} comunas cercanas. Pides en un mensaje y pagas al
+            recibir con {joinList(business.payment)}.
+          </p>
+          <div class="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row">
+            <WhatsAppButton />
+            <Button href={url('/productos/#pedido')} variant="ghost-inverse" iconRight="lucide:arrow-right">
+              Armar mi pedido
+            </Button>
+          </div>
+        </div>
+      </div>
+    </Container>
+
+    <!-- Barra inferior: indicador de progreso 01/02/03 + acceso directo al catálogo -->
+    <div class="relative z-10 border-t border-white/10 bg-hero/75">
+      <Container class="flex h-14 items-center justify-between gap-4 text-xs">
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-1" role="group" aria-label="Etapas de la presentación">
+            {
+              ['01', '02', '03'].map((num, idx) => (
+                <button
+                  type="button"
+                  data-hero-step={idx}
+                  data-active={idx === 0 ? 'true' : 'false'}
+                  aria-current={idx === 0 ? 'step' : 'false'}
+                  class="inline-flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-label px-2 font-display font-semibold tabular-nums text-fg-inverse-muted transition-colors hover:text-white data-[active=true]:bg-white/10 data-[active=true]:text-cap"
+                >
+                  {num}
+                </button>
+              ))
+            }
+          </div>
+          <div class="hidden h-0.5 w-28 overflow-hidden rounded-full bg-white/15 sm:block" aria-hidden="true">
+            <div data-hero-progress class="h-full origin-left scale-x-[0.06] bg-cap"></div>
+          </div>
+          <span
+            data-hero-hint
+            class="hidden items-center gap-1.5 text-fg-inverse-muted transition-opacity lg:inline-flex"
+          >
+            <Icon name="lucide:mouse" class="size-3.5 text-cap" aria-hidden="true" />
+            Desliza para explorar
+          </span>
+        </div>
+
+        <a
+          href="#resumen-rapido"
+          class="inline-flex min-h-10 items-center gap-1.5 font-display text-label font-semibold uppercase text-fg-inverse-muted transition-colors hover:text-white font-wide"
+        >
+          Ver precios
+          <Icon name="lucide:arrow-down" class="size-4 text-cap" aria-hidden="true" />
+        </a>
+      </Container>
+    </div>
   </div>
 
-  <div class="relative aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto lg:min-h-[min(42rem,calc(100dvh-4.5rem))]">
-    <Photo
-      photo={{ src: heroImage, alt: 'Filas de bidones azules de 20 litros, llenos y sellados' }}
-      widths={[480, 768, 1024, 1440, 1920]}
-      sizes="(min-width: 1024px) 42vw, 100vw"
-      priority
-      pictureClass="absolute inset-0"
-      class="size-full object-cover"
-    />
-    <!-- Sello tipo etiqueta sobre la foto -->
-    <div
-      class="absolute bottom-4 left-4 w-48 rounded-label border border-line bg-white p-3 text-ink sm:bottom-6 sm:left-6 sm:w-56 sm:p-4 lg:bottom-8 lg:left-8"
-    >
-      <p class="font-display text-label font-semibold uppercase text-fg-muted font-wide">Contenido neto</p>
-      <p class="font-display text-3xl leading-none font-extrabold font-expanded sm:text-4xl">20 L</p>
-      <div class="my-3 rule-perforated"></div>
-      <p class="font-display text-label font-semibold uppercase font-wide">Lavado · Sanitizado · Sellado</p>
-    </div>
-  </div>
+  <!-- Centinela al final del Hero para alternar el Header de oscuro a blanco -->
+  <div data-hero-sentinel class="pointer-events-none absolute inset-x-0 bottom-0 h-px" aria-hidden="true"></div>
 </section>
+
+<noscript>
+  <style>
+    .hero-scrub {
+      height: auto !important;
+    }
+    .hero-sticky {
+      position: relative !important;
+      height: auto !important;
+      min-height: 38rem;
+    }
+    .hero-beat[data-hero-beat='1'],
+    .hero-beat[data-hero-beat='2'] {
+      display: none !important;
+    }
+  </style>
+</noscript>
+
+<style>
+  /* Fusión suave de bordes del escenario visual contra el fondo sólido #061D2F. */
+  .hero-stage-mask {
+    mask-image: radial-gradient(ellipse 84% 78% at 52% 68%, #000 58%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 84% 78% at 52% 68%, #000 58%, transparent 100%);
+  }
+  @media (min-width: 1024px) {
+    .hero-stage-mask {
+      mask-image: radial-gradient(ellipse 76% 86% at 68% 50%, #000 56%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 76% 86% at 68% 50%, #000 56%, transparent 100%);
+    }
+  }
+
+  /* Respeto estricto a prefers-reduced-motion: sin scroll fijado ni animaciones. */
+  @media (prefers-reduced-motion: reduce) {
+    .hero-scrub {
+      height: auto !important;
+    }
+    .hero-sticky {
+      position: relative !important;
+      height: auto !important;
+      min-height: 36rem;
+    }
+    .hero-beat[data-hero-beat='1'],
+    .hero-beat[data-hero-beat='2'] {
+      display: none !important;
+    }
+  }
+</style>
+
+<script>
+  import { initHeroScrub } from '@/scripts/hero-scrub';
+
+  initHeroScrub();
+</script>

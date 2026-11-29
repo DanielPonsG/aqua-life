@@ -12,15 +12,15 @@ Astro 7 + Tailwind CSS 4 (`@tailwindcss/vite`), sitio estático, zero-JS por def
 
 ## Users
 
-Hogares y oficinas pequeñas de Santiago que consumen agua en bidones de 20 L y necesitan reponerla sin salir de casa. Entran casi siempre desde el celular (búsqueda local, enlace compartido por WhatsApp) con una pregunta concreta: ¿cuánto cuesta, llegan a mi comuna, cuándo llega y cómo pido?
+Hogares y oficinas pequeñas de Graneros y comunas cercanas (Región de O'Higgins) que consumen agua en bidones de 20 L y necesitan reponerla sin salir de casa. Entran casi siempre desde el celular (búsqueda local, enlace compartido por WhatsApp) con una pregunta concreta: ¿cuánto cuesta, llegan a mi comuna, cuándo llega y cómo pido?
 
 ## Product Purpose
 
-Aqua Life es una planta purificadora de agua con reparto a domicilio. La web existe para que el visitante haga su pedido por WhatsApp. El éxito es un chat iniciado con el pedido ya escrito (producto, cantidad, comuna, dirección).
+AquaLife es una planta purificadora de agua con reparto a domicilio. La web existe para que el visitante haga su pedido por WhatsApp. El éxito es un chat iniciado con el pedido ya escrito (producto, cantidad, comuna, dirección).
 
 ## Positioning
 
-Planta propia en Santiago: el bidón del cliente se revisa, se lava por dentro y por fuera, se sanitiza, se llena con agua purificada y se sella antes de salir. Se puede ir a la planta a recargar o pedir reparto el mismo día (pedidos antes de la hora de corte).
+Planta propia en Graneros, Chile: el bidón del cliente se revisa, se lava por dentro y por fuera, se sanitiza, se llena con agua purificada y se sella antes de salir. Se puede ir a la planta a recargar o pedir reparto el mismo día (pedidos antes de la hora de corte).
 
 ## Operating Context
 
@@ -38,7 +38,7 @@ Planta propia en Santiago: el bidón del cliente se revisa, se lava por dentro y
 
 ## Brand Commitments
 
-- Nombre: Aqua Life (con espacio, también en los mensajes de WhatsApp; la web anterior usaba "AquaLife").
+- Nombre: AquaLife (junto, sin espacio, también en los mensajes de WhatsApp).
 - Voz: español de Chile, directo y concreto, tuteo ("Pide tu agua", "te lo llevamos"). Sin promesas vacías.
 - Dirección visual elegida por el dueño: «Etiqueta de planta» (ver la dirección del sitio en el plan aprobado).
 

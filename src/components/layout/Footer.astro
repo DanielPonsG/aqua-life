@@ -23,7 +23,9 @@ const socials = [
         <Icon name="logo" class="size-9 text-white" aria-hidden="true" />
         <span class="font-display text-2xl font-bold tracking-tight font-wide">{business.name}</span>
       </a>
-      <p class="mt-4 max-w-xs text-fg-inverse-muted">Agua purificada para casas y oficinas de Santiago.</p>
+      <p class="mt-4 max-w-xs text-fg-inverse-muted">
+        Agua purificada para casas y oficinas de {business.address.commune} y alrededores.
+      </p>
       <WhatsAppButton class="mt-6" size="sm" />
     </div>
 
@@ -115,13 +117,12 @@ const socials = [
 
       <details class="group md:max-w-md md:text-right">
         <summary class="cursor-pointer list-none hover:text-white [&::-webkit-details-marker]:hidden">
-          Fotos de referencia: Unsplash
+          Imágenes de ejemplo
           <Icon name="lucide:chevron-down" class="inline size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>
         <p class="mt-2 text-left md:text-right">
-          Fotos temporales con la licencia gratuita de Unsplash, hasta tener las de {business.name}. Autores: Thilina
-          Alagiyawanna, Thomas Lohmann, Jude Wilson, rizal mustiko adji, Jonathan Chng, Anastase Maragos, Brendan Church y
-          otros autores de Unsplash.
+          Imágenes referenciales generadas con IA de Google y fotos de apoyo de Unsplash, mientras incorporamos las
+          fotografías reales de la planta y productos de {business.name}.
         </p>
       </details>
     </Container>

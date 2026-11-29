@@ -11,7 +11,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "video:frames": "node scripts/extract-frames.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",

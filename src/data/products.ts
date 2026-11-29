@@ -13,7 +13,7 @@ export const products: Product[] = [
     volume: '20 L',
     description: 'Tu bidón lavado, sanitizado y lleno de agua purificada.',
     price: 2500,
-    photo: { src: bidonesFila, alt: 'Bidones azules de 20 litros llenos de agua, en filas sobre la vereda' },
+    photo: { src: bidonesFila, alt: 'Dos bidones cristalinos de 20 litros recién higienizados y sellados con tapa azul' },
     featured: true,
   },
   {
@@ -23,7 +23,7 @@ export const products: Product[] = [
     volume: '20 L',
     description: 'Retornable, lleno y sellado. Para empezar o sumar uno más.',
     price: 7990,
-    photo: { src: bidon20, alt: 'Bidón azul de 20 litros apoyado junto a una pared con luz de tarde' },
+    photo: { src: bidon20, alt: 'Bidón retornable nuevo de 20 litros lleno de agua purificada con sello celeste' },
     featured: true,
   },
   {
@@ -33,7 +33,7 @@ export const products: Product[] = [
     volume: '6 L',
     description: 'Liviano, para el auto o una oficina pequeña.',
     price: 1990,
-    photo: { src: bidon6, alt: 'Bidones transparentes de agua con manilla y tapa naranja, vistos de cerca' },
+    photo: { src: bidon6, alt: 'Bidones transparentes de 6 litros con manilla ergonómica y tapa azul' },
     featured: true,
   },
   {
@@ -43,7 +43,7 @@ export const products: Product[] = [
     volume: '12 × 500 ml',
     description: 'Para reuniones, colaciones o la mochila.',
     price: 5490,
-    photo: { src: packBotellas, alt: 'Filas de botellas de agua con tapas blancas vistas desde arriba' },
+    photo: { src: packBotellas, alt: 'Pack ordenado de 12 botellas transparentes de 500 ml con tapas azules' },
     featured: true,
   },
   {

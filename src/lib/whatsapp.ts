@@ -23,10 +23,10 @@ export interface OrderInput {
 }
 
 /**
- * Mensaje de pedido (mismo formato que la web anterior):
- *   Hola Aqua Life, quiero pedir:
+ * Mensaje de pedido:
+ *   Hola AquaLife, quiero pedir:
  *   • 2 × Recarga de bidón (20 L)
- *   Comuna: Ñuñoa
+ *   Comuna: Graneros
  *   Dirección: …
  *   Total referencial: $5.000
  */
@@ -43,3 +43,7 @@ export const orderMessage = ({ product, quantity = 1, commune, address }: OrderI
 
 /** Enlace de pedido rápido para un producto (1 unidad). */
 export const productWaLink = (product: Product): string => waLink(orderMessage({ product }));
+
+/** Enlace rápido para pedir reparto indicando la comuna seleccionada. */
+export const communeWaLink = (commune: string): string =>
+  waLink(`Hola ${business.name}, quiero pedir agua purificada con reparto en ${commune}.`);
