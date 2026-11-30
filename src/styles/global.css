@@ -135,6 +135,22 @@ html.is-scroll-locked {
   overflow: hidden;
 }
 
+/* Astro ClientRouter View Transitions: cede control del root al motor híbrido GSAP y desliza el indicador activo. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(site-header) {
+  animation-duration: 220ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 40;
+}
+::view-transition-group(nav-active-bar) {
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 41;
+}
+
 /* Preloader: oculto por defecto (zero-JS / recargas / reduced-motion); visible solo al activarse en <head>. */
 .preloader-overlay {
   display: none;

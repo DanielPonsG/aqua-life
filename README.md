@@ -10,11 +10,12 @@ Estado, convenciones y pendientes para seguir el desarrollo: [`DESARROLLO.md`](D
 
 ## Stack
 
-- [Astro 7](https://astro.build): sitio estático, mejora progresiva y mínimo JS.
-- [Tailwind CSS 4](https://tailwindcss.com) con `@tailwindcss/vite`, más [tailwind-animations](https://github.com/midudev/tailwind-animations).
+- [Astro 7](https://astro.build) con `<ClientRouter />` (View Transitions + `prefetch`), sitio estático, mejora progresiva y code-splitting por ruta.
+- [Tailwind CSS 4](https://tailwindcss.com) con `@tailwindcss/vite`.
+- **GSAP 3.15** (`ScrollTrigger`, `DrawSVGPlugin`, `MotionPathPlugin`, `MorphSVGPlugin`) + **Lenis** dinámico solo en desktop (`(min-width: 1024px) and (pointer: fine)`).
 - Fuentes autoalojadas (Archivo y Onest) con la Fonts API de Astro.
 - Íconos con `astro-icon` (Lucide) y SVG propios en `src/icons/`.
-- Imágenes optimizadas con `astro:assets` (AVIF + WebP) y Hero scroll-scrubbing en `<canvas>` 2D compatible con secuencia WebP de Google Veo.
+- Imágenes optimizadas con `astro:assets` (AVIF + WebP), Hero híbrido 60 fps (GPU puro en móvil procedural / `<canvas>` 2D en desktop / secuencia WebP de Google Veo), Motion Graphics interactivo del proceso de purificación y mapa esquemático SVG de cobertura.
 
 ## Desarrollo
 
@@ -46,23 +47,28 @@ npm run video:frames         # convierte src/assets/video/hero-bidon.mp4 a frame
 ## Estructura
 
 ```
+.agents/skills/          skills de proyecto (aqualife-design-guard, astro-gsap-transitions)
+public/                  favicon.svg, share.jpg, manifest.webmanifest
 scripts/
-└─ extract-frames.mjs   convierte .mp4 de Google Veo en secuencia .webp (desktop + móvil)
+└─ extract-frames.mjs    convierte .mp4 de Google Veo en secuencia .webp (desktop + móvil)
 src/
 ├─ assets/
-│  ├─ images/           fotos de ejemplo (guía de reemplazo en CREDITOS.md)
-│  └─ video/            keyframes/01-start-frame.png + PROMPTS-VEO.md
+│  ├─ images/            fotos de ejemplo (guía de reemplazo en CREDITOS.md)
+│  └─ video/             keyframes/01-start-frame.png + PROMPTS-VEO.md
 ├─ components/
-│  ├─ layout/           Header (adaptativo), Footer, WhatsAppFloat
-│  ├─ sections/         Hero (Canvas 2D), ProductsPreview, ProcessRoute, Faq…
-│  ├─ products/         ProductCard, OrderForm
-│  └─ ui/               Button, WhatsAppButton, SectionHeader, Badge, Photo…
-├─ data/                datos del negocio (TypeScript tipado + hero-frames.json)
-├─ layouts/             BaseLayout (SEO, Open Graph, JSON-LD)
-├─ lib/                 whatsapp, format, schema, url
-├─ pages/               index, productos, proceso, reparto, 404, robots.txt
-├─ scripts/             hero-scrub, order-form, reveal
-└─ styles/              global.css
+│  ├─ layout/            Header (adaptativo), Footer, WhatsAppFloat, Preloader, PageTransition
+│  ├─ sections/          Hero, PurificationMotionGraphic, CoverageMap, ProcessRoute, Faq…
+│  ├─ products/          ProductCard, OrderForm (presets, localStorage, estimador)
+│  └─ ui/                Button, WhatsAppButton, SectionHeader, Badge, Photo…
+├─ data/                 datos del negocio (TypeScript tipado + hero-frames.json)
+├─ layouts/              BaseLayout (SEO, Open Graph, JSON-LD, ClientRouter)
+├─ lib/                  whatsapp, format, cutoff (horario Chile), schema, url
+├─ pages/                index, productos, proceso, reparto, 404, robots.txt
+├─ scripts/
+│  ├─ motion/            core, router, preloader, hero, sections, purification, coverage-map
+│  ├─ cutoff-badge.ts    reloj vivo de hora de corte (America/Santiago)
+│  └─ order-form.ts      lógica del formulario «Arma tu pedido» y estimador rápido
+└─ styles/               global.css
 ```
 
 ## Publicación

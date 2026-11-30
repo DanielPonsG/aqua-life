@@ -26,7 +26,11 @@ const { number } = Astro.props;
       title={`Reparto en Graneros y ${communes.length - 1} comunas cercanas`}
     >
       <div class="mt-5">
-        <Badge tone="outline" icon="lucide:clock">Antes de las {business.cutoffTime}: normalmente el mismo día</Badge>
+        <Badge tone="outline" icon="lucide:clock">
+          <span data-cutoff-live data-cutoff-time={business.cutoffTime}>
+            Antes de las {business.cutoffTime}: normalmente el mismo día
+          </span>
+        </Badge>
       </div>
     </SectionHeader>
 

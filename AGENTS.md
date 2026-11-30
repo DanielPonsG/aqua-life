@@ -1,12 +1,12 @@
-## Development
+## Development & Browser Verification (Windows)
 
-When starting the dev server, use background mode:
-
-```
-astro dev --background
-```
-
-Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
+- For manual CLI use, Astro supports `astro dev --background` (`astro dev stop`, `astro dev status`, `astro dev logs`).
+- **When auditing locally with Chrome DevTools MCP on Windows**, run `npx astro preview --port 4321 --host 127.0.0.1` (or `npx astro dev --port 4321 --host 127.0.0.1`) as a daemon process outside the sandbox (`IsDaemon: true`, `BypassSandbox: true`) so host Chrome can reach it reliably, and stop the daemon task when finished.
+- **Prevent Chrome DevTools hangs on animated pages (GSAP / Lenis):**
+  - Always pass `waitForStableDom: false` to `evaluate_script`.
+  - Keep `evaluate_script` callbacks **synchronous** (never `await` long `setTimeout` sleeps inside CDP; split scroll/click and DOM inspection into separate calls).
+  - Always pass an explicit `timeout` (`10000`–`12000` ms) to `new_page` and `navigate_page`.
+  - Call `list_pages` first and pass explicit `pageId` values; verify `390x844x2,mobile,touch`, `768x1024x2,mobile,touch`, and `1440x900x1`.
 
 ## Documentation
 

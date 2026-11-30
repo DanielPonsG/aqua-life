@@ -5,6 +5,7 @@ import Container from '@/components/ui/Container.astro';
 import SectionHeader from '@/components/ui/SectionHeader.astro';
 import Photo from '@/components/ui/Photo.astro';
 import PageHero from '@/components/sections/PageHero.astro';
+import PurificationMotionGraphic from '@/components/sections/PurificationMotionGraphic.astro';
 import ProcessRoute from '@/components/sections/ProcessRoute.astro';
 import QualityBand from '@/components/sections/QualityBand.astro';
 import Faq from '@/components/sections/Faq.astro';
@@ -32,6 +33,7 @@ const faqItems = faqByTags('agua', 'recarga');
     }}
   />
 
+  <PurificationMotionGraphic variant="full" />
   <ProcessRoute variant="detail" />
   <QualityBand showLink={false} />
 

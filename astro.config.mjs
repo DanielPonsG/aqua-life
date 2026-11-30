@@ -18,6 +18,12 @@ export default defineConfig({
   // URLs con barra final (/productos/): coinciden con canonical y sitemap, sin redirecciones 301.
   trailingSlash: 'always',
 
+  // Precarga automática de enlaces visibles para transiciones instantáneas entre páginas.
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'viewport',
+  },
+
   fonts: [
     {
       name: 'Archivo',

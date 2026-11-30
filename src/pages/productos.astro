@@ -32,7 +32,9 @@ const faqItems = faqByTags('pedido', 'pago', 'recarga');
     lead={`Elige tu producto y pídelo por WhatsApp. Pagas al recibir: ${joinList(business.payment)}.`}
   >
     <div class="mt-8 flex flex-wrap gap-2">
-      <Badge tone="outline" icon="lucide:clock">Mismo día antes de las {business.cutoffTime}</Badge>
+      <Badge tone="outline" icon="lucide:clock">
+        <span data-cutoff-live data-cutoff-time={business.cutoffTime}>Mismo día antes de las {business.cutoffTime}</span>
+      </Badge>
       <Badge tone="outline" icon="lucide:wallet">Pagas al recibir</Badge>
     </div>
   </PageHero>
@@ -81,25 +83,77 @@ const faqItems = faqByTags('pedido', 'pago', 'recarga');
       <div class="lg:col-span-7">
         <OrderForm />
       </div>
-      <aside class="lg:col-span-5" aria-labelledby="recarga-titulo">
-        <p class="font-display text-label font-semibold uppercase text-brand font-wide">Recarga de bidón</p>
-        <h2 id="recarga-titulo" class="mt-3 text-h2">Qué incluye la recarga</h2>
-        <ol class="mt-8 border-t border-line">
-          {
-            includes.map((step, i) => (
-              <li class="flex items-center gap-4 border-b border-line py-4">
-                <span class="font-display text-sm font-semibold tabular-nums text-brand">{String(i + 1).padStart(2, '0')}</span>
-                <span class="text-lg font-medium">{step}</span>
-              </li>
-            ))
-          }
-        </ol>
-        <p class="mt-6 text-fg-muted">
-          Si tu bidón está dañado, te avisamos antes de cobrar. <a
-            href={url('/proceso/')}
-            class="font-semibold text-brand underline underline-offset-4">Ver el proceso completo</a
-          >.
-        </p>
+      <aside class="space-y-10 lg:col-span-5" aria-labelledby="recarga-titulo">
+        <!-- Calculadora rápida de consumo (100 % progresiva) -->
+        <div
+          data-water-calc
+          class="rounded-label border border-line bg-white p-5 sm:p-6"
+          aria-labelledby="calc-titulo"
+        >
+          <p class="font-display text-label font-semibold uppercase text-brand font-wide">Estimador rápido</p>
+          <h2 id="calc-titulo" class="mt-2 text-h3">¿Cuántos bidones necesitas?</h2>
+          <p class="mt-1 text-sm text-fg-muted">Elige cuántas personas toman agua en tu casa u oficina:</p>
+
+          <div class="mt-4 grid grid-cols-4 gap-2" role="group" aria-label="Cantidad de personas">
+            {
+              [
+                { label: '1–2', monthly: '2 recargas / mes', qty: 1 },
+                { label: '3–4', monthly: '3–4 recargas / mes', qty: 2 },
+                { label: '5–6', monthly: '5–6 recargas / mes', qty: 3 },
+                { label: '7+', monthly: '8+ recargas / mes', qty: 5 },
+              ].map((opt, idx) => (
+                <button
+                  type="button"
+                  data-calc-people={opt.label}
+                  data-calc-monthly={opt.monthly}
+                  data-calc-order-qty={opt.qty}
+                  data-active={idx === 1 ? 'true' : 'false'}
+                  aria-pressed={idx === 1 ? 'true' : 'false'}
+                  class="min-h-11 cursor-pointer rounded-label border border-line font-display text-sm font-semibold tabular-nums text-ink transition-colors hover:border-ink data-[active=true]:border-ink data-[active=true]:bg-ink data-[active=true]:text-white"
+                >
+                  {opt.label}
+                </button>
+              ))
+            }
+          </div>
+
+          <div aria-live="polite" class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+            <div>
+              <p data-calc-monthly-out class="font-display text-lg font-bold text-ink font-wide">3–4 recargas / mes</p>
+              <p data-calc-order class="text-sm text-fg-muted">2 recargas de 20 L por pedido</p>
+            </div>
+            <button
+              type="button"
+              data-calc-apply
+              class="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-label border border-brand px-3.5 font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
+            >
+              Cargar en pedido
+              <Icon name="lucide:arrow-up-left" class="size-4" aria-hidden="true" />
+            </button>
+          </div>
+          <p class="mt-3 text-xs text-fg-muted">Estimación referencial (~1,5 L diarios por persona).</p>
+        </div>
+
+        <div>
+          <p class="font-display text-label font-semibold uppercase text-brand font-wide">Recarga de bidón</p>
+          <h2 id="recarga-titulo" class="mt-3 text-h2">Qué incluye la recarga</h2>
+          <ol class="mt-8 border-t border-line">
+            {
+              includes.map((step, i) => (
+                <li class="flex items-center gap-4 border-b border-line py-4">
+                  <span class="font-display text-sm font-semibold tabular-nums text-brand">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="text-lg font-medium">{step}</span>
+                </li>
+              ))
+            }
+          </ol>
+          <p class="mt-6 text-fg-muted">
+            Si tu bidón está dañado, te avisamos antes de cobrar. <a
+              href={url('/proceso/')}
+              class="font-semibold text-brand underline underline-offset-4">Ver el proceso completo</a
+            >.
+          </p>
+        </div>
       </aside>
     </Container>
   </section>

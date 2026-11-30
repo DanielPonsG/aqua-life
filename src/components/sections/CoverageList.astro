@@ -24,6 +24,7 @@ const otherCommuneLink = waLink(`Hola ${business.name}, ¿reparten en mi comuna?
         <li data-motion-item class="border-b border-line">
           <a
             href={communeWaLink(commune)}
+            data-commune-link={commune}
             target="_blank"
             rel="noopener"
             aria-label={`Pedir agua con reparto en ${commune} por WhatsApp`}

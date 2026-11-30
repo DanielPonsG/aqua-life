@@ -1,0 +1,42 @@
+---
+/**
+ * Transiciones fluidas de página a página para Astro `<ClientRouter />`.
+ *
+ * - Persistente entre navegaciones (`transition:persist="page-transition"`).
+ * - Modo híbrido:
+ *   1. Entre páginas claras (Productos ↔ Proceso ↔ Reparto): crossfade editorial
+ *      rápido (~240 ms) sin cortina opaca.
+ *   2. Al entrar o salir del Hero oscuro de `/` (Inicio ↔ internas): cortina fluida
+ *      `#061D2F` vía GPU `clip-path` (~380 ms) que absorbe el cambio claro ↔ oscuro.
+ *   3. Si la red demora > 200 ms, muestra una micro-barra superior `#2BB3E6` bajo el
+ *      borde superior de la pantalla.
+ * - Oculto y sin costo con `prefers-reduced-motion: reduce` o sin JS.
+ */
+---
+
+<div transition:persist="page-transition" aria-hidden="true">
+  <!-- Micro-barra de progreso para conexiones lentas (> 200 ms) -->
+  <div
+    data-nav-progress-track
+    class="pointer-events-none fixed inset-x-0 top-0 z-[70] h-0.5 opacity-0 transition-opacity duration-150"
+  >
+    <div data-nav-progress-bar class="h-full origin-left scale-x-0 bg-cap"></div>
+  </div>
+
+  <!-- Cortina fluida de marca solo al cruzar el umbral Hero oscuro <-> páginas claras -->
+  <div
+    data-nav-curtain
+    class="pointer-events-none fixed inset-0 z-[65] flex items-center justify-center bg-hero text-white"
+    style="clip-path: inset(100% 0% 0% 0%); visibility: hidden;"
+  >
+    <div data-nav-curtain-mark class="flex items-center gap-2.5 opacity-0">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="size-8 text-white">
+        <rect x="9" y="1.5" width="6" height="3" rx="1" fill="#2BB3E6" />
+        <path d="M10 4.5h4V7h-4z" fill="currentColor" />
+        <path d="M8 7h8a2 2 0 0 1 2 2v11a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 6 20V9a2 2 0 0 1 2-2Z" fill="currentColor" />
+        <path d="M6 12.5h12V17H6z" fill="#2BB3E6" />
+      </svg>
+      <span class="font-display text-xl font-bold tracking-tight text-white font-wide">AquaLife</span>
+    </div>
+  </div>
+</div>

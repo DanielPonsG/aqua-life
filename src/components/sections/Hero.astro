@@ -100,7 +100,13 @@ const stagePills = processSteps.map((s) => ({ number: s.number, short: s.title.s
           </div>
           <p data-hero-intro class="mt-5 flex items-center gap-2 text-sm text-fg-inverse-muted">
             <span class="inline-block size-2 shrink-0 rounded-full bg-cap" aria-hidden="true"></span>
-            Pagas al recibir · Pide antes de las {business.cutoffTime} y normalmente llega hoy
+            <span
+              data-cutoff-live
+              data-cutoff-time={business.cutoffTime}
+              data-cutoff-prefix="Pagas al recibir · "
+            >
+              Pagas al recibir · Pide antes de las {business.cutoffTime} y normalmente llega hoy
+            </span>
           </p>
         </div>
 
@@ -256,16 +262,3 @@ const stagePills = processSteps.map((s) => ({ number: s.number, short: s.title.s
     }
   }
 </style>
-
-<script>
-  import { initMotionCore } from '@/scripts/motion/core';
-  import { initHeroMotion, playHeroIntro, prepareHeroForPreloader } from '@/scripts/motion/hero';
-  import { initPreloader } from '@/scripts/motion/preloader';
-
-  initMotionCore();
-  initHeroMotion();
-  initPreloader({
-    onPrepareHero: prepareHeroForPreloader,
-    onRevealHero: playHeroIntro,
-  });
-</script>

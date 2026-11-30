@@ -91,6 +91,21 @@ const control =
           <Icon name="lucide:plus" class="size-5" aria-hidden="true" />
         </button>
       </div>
+      <div data-qty-presets hidden class="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Cantidades rápidas">
+        {
+          [1, 2, 3, 5].map((n) => (
+            <button
+              type="button"
+              data-qty-preset={n}
+              data-active={n === 1 ? 'true' : 'false'}
+              aria-pressed={n === 1 ? 'true' : 'false'}
+              class="inline-flex min-h-9 min-w-10 cursor-pointer items-center justify-center rounded-label border border-line px-2.5 font-display text-xs font-semibold tabular-nums text-fg-muted transition-colors hover:border-ink hover:text-ink data-[active=true]:border-ink data-[active=true]:bg-ink data-[active=true]:text-white"
+            >
+              ×{n}
+            </button>
+          ))
+        }
+      </div>
     </div>
 
     <div>
@@ -146,9 +161,3 @@ const control =
     </button>
   </div>
 </form>
-
-<script>
-  import { initOrderForm } from '@/scripts/order-form';
-
-  document.querySelectorAll<HTMLFormElement>('[data-order-form]').forEach(initOrderForm);
-</script>

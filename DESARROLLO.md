@@ -13,19 +13,26 @@
   - *Modo secuencia de video Google Veo:* al guardar el `.mp4` de 5 s en `src/assets/video/hero-bidon.mp4` y correr `npm run video:frames` (`scripts/extract-frames.mjs`), se extraen ~90 fotogramas `.webp` (desktop y móvil) en `public/assets/hero-frames/` y se actualiza `src/data/hero-frames.json` (`hasSequence: true`) para activar el scrubbing fotograma a fotograma automáticamente (con `dpr <= 1.5` y `createImageBitmap` en móvil).
   - *Preloader «Etiqueta de planta»:* solo en la portada (`/`) en la primera visita de sesión (`sessionStorage`), vinculado a `document.fonts.ready` + decodificación de la imagen LCP (timeout de seguridad `2000 ms`) y encadenado a la entrada del Bloque 1 del Hero.
 - **Imágenes de ejemplo:** 12 fotografías de ejemplo en alta resolución generadas con IA de Google (Nano Banana) + 3 de apoyo de Unsplash (detalle en `src/assets/images/CREDITOS.md`). `src/assets/video/keyframes/01-start-frame.png` y `src/assets/video/PROMPTS-VEO.md` contienen el fotograma inicial y los prompts listos para Google Flow / Veo.
-- **Tests:** Vitest en `src/lib/*.test.ts` (`format` y `whatsapp`, incluido `communeWaLink` — **22 tests**).
+- **Tests:** Vitest en `src/lib/*.test.ts` (`format`, `cutoff` horario Chile y `whatsapp`, incluido `communeWaLink` — **27 tests**).
+- **Skills y reglas locales:** `AGENTS.md` actualizado con pautas anti-bloqueo Chrome/Windows; skills de proyecto en `.agents/skills/` (`aqualife-design-guard`, `astro-gsap-transitions`) y skill global `chrome-devtools-windows-audit`.
 - **Sin indexar:** `src/data/site.ts` → `indexable: false`. Todo el sitio lleva `noindex` mientras los datos sean de ejemplo.
 - La web anterior (HTML plano) está en `Desktop/aqua-life`. Solo se rescataron el contenido y los datos; su CSS/JS **no** se reutiliza.
 
-## Último hito desplegado (29-11-2026 · commit `d623fa7`)
+## Último hito (29-11-2026 · v2 Motion Graphics, ClientRouter y Conversión)
 
-- **Completado y desplegado en `main` (GitHub Pages):**
-  - Migración del sistema de animación a **GSAP (`^3.15.1`) + ScrollTrigger** (`ignoreMobileResize: true`, `gsap.matchMedia()`) y **Lenis (`^1.3.29`)** cargado dinámicamente **solo en desktop** (`(min-width: 1024px) and (pointer: fine)`), sincronizado con `gsap.ticker` (`lagSmoothing(0)`). Se desinstaló `tailwind-animations` y se descartó Lottie.
-  - Nuevo motor modular en `src/scripts/motion/` (`core.ts`, `preloader.ts`, `hero.ts`, `sections.ts`) y nuevo componente `src/components/layout/Preloader.astro`.
-  - **Estabilidad móvil 60 fps:** pistas del Hero en `210svh` / `300svh` + `h-dvh min-h-svh`, modo procedural móvil en GPU puro (`<Picture>` + halo radial `[data-hero-glow]`, sin bucle `<canvas>` 2D), chunk `lenis` (`5.9 KB gzip`) no descargado en móvil, y `WhatsAppFloat` + `Header` adaptativo coordinados con `ScrollTrigger` (`end: 'max'`).
-  - **Preloader «Etiqueta de planta»:** activo solo en portada (`/`) en la primera visita de sesión (`sessionStorage['aqualife:preloaded']`), vinculado a `document.fonts.ready` + decodificación de imagen LCP (`2000 ms` timeout de seguridad) y encadenado al Bloque 1 del Hero.
-  - **Transiciones entre módulos:** coreografía GPU (`transform`, `opacity`, `clip-path`) con `header-cascade`, `stagger-group`, `clip-media` (parallax sutil solo desktop), `scrub-line` cross-browser y velos tonales discretos (`.section-seam-*`).
-  - **Verificado:** `npx astro check` (0 errores), `npm test` (22/22), `npm run build` y auditoría en Chrome a `390 px` (touch), `768 px`, `1440 px`, `prefers-reduced-motion: reduce` y páginas internas (`/productos/`, `/proceso/`, `/reparto/`) con 0 errores de consola.
+- **Transiciones fluidas entre páginas (`<ClientRouter />` + `prefetch`):**
+  - `astro.config.mjs` habilita `prefetch` automático en viewport; `BaseLayout.astro` integra `<ClientRouter />`, `PageTransition.astro` y `src/scripts/motion/router.ts`.
+  - Transición híbrida sin cortes: crossfade editorial rápido (~240 ms) entre páginas claras (`Productos` ↔ `Proceso` ↔ `Reparto`) con indicador activo deslizante en el `Header` (`transition:name="nav-active-bar"`), cortina fluida `#061D2F` vía `clip-path` al cruzar hacia/desde el Hero oscuro (`/`), y micro-barra `#2BB3E6` solo si la red supera 190 ms.
+  - Limpieza determinista en `astro:before-swap` (`ScrollTrigger.getAll().kill()`, teardown de contextos GSAP/observers/listeners) y code-splitting dinámico por ruta en `astro:page-load` (verificado estable en 4 MB de heap tras múltiples navegaciones).
+- **Motion Graphics interactivo del proceso de purificación:**
+  - `PurificationMotionGraphic.astro` + `src/scripts/motion/purification.ts` usando los plugins gratuitos incluidos en `gsap@3.15.1` (`DrawSVGPlugin`, `MotionPathPlugin`, `MorphSVGPlugin`) sobre plano sanitario SVG (0 dependencias nuevas).
+  - Montado en `/proceso/` (`variant="full"`) y en portada `/` (`variant="compact"`), con pestañas táctiles (`01 Filtros`, `02 Ósmosis`, `03 Luz UV`, `04 Ozono y sello`), pausa automática fuera del viewport (`IntersectionObserver`) y fallback estático para `prefers-reduced-motion`.
+- **Conversión y mejoras UX:**
+  - Reloj vivo de hora de corte para Chile (`America/Santiago`, 0 dependencias) en `src/lib/cutoff.ts` + `src/scripts/cutoff-badge.ts` (cubierto por `src/lib/cutoff.test.ts`).
+  - `OrderForm.astro` + `src/scripts/order-form.ts`: presets rápidos de cantidad (`×1`, `×2`, `×3`, `×5`), memoria de última comuna en `localStorage`, preselección por URL (`?producto=...&cantidad=...`), total animado con GSAP y estimador rápido de consumo mensual en `/productos/`.
+  - `CoverageMap.astro` + `src/scripts/motion/coverage-map.ts`: mapa esquemático SVG (< 5 KB) de Graneros y comunas cercanas con rutas animadas (`DrawSVGPlugin`) sincronizado con `CoverageList.astro`.
+  - `public/manifest.webmanifest` para acceso directo móvil tipo app.
+- **Verificado:** `npx astro check` (0 errores en 65 archivos), `npm test` (27/27), `npm run build` (1,24 s), traza Chrome en `/` (**LCP 246 ms**, **CLS 0.00**), auditoría móvil `390 px` / desktop `1440 px` y 0 errores de consola.
 
 ## Pendientes
 

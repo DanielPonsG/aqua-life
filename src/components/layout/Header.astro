@@ -29,6 +29,8 @@ const isCurrent = (href: string) => path === normalize(href);
   data-site-header
   data-over-hero={overHero ? 'true' : 'false'}
   data-surface={overHero ? 'dark' : 'light'}
+  transition:name="site-header"
+  transition:animate="none"
   class:list={[
     'site-header top-0 z-40 border-b transition-colors duration-200',
     overHero ? 'fixed inset-x-0' : 'sticky',
@@ -43,17 +45,27 @@ const isCurrent = (href: string) => path === normalize(href);
     <nav aria-label="Principal" class="hidden md:block">
       <ul class="flex items-center gap-1">
         {
-          mainNav.map((item) => (
-            <li>
-              <a
-                href={item.href}
-                aria-current={isCurrent(item.href) ? 'page' : undefined}
-                class="header-nav-link relative inline-flex min-h-11 items-center rounded-label px-3 font-medium transition-colors"
-              >
-                {item.label}
-              </a>
-            </li>
-          ))
+          mainNav.map((item) => {
+            const active = isCurrent(item.href);
+            return (
+              <li>
+                <a
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  class="header-nav-link relative inline-flex min-h-11 items-center rounded-label px-3 font-medium transition-colors"
+                >
+                  {item.label}
+                  {active && (
+                    <span
+                      transition:name="nav-active-bar"
+                      class="header-nav-indicator pointer-events-none absolute inset-x-3 -bottom-[0.9rem] h-0.5 rounded-full bg-brand"
+                      aria-hidden="true"
+                    />
+                  )}
+                </a>
+              </li>
+            );
+          })
         }
       </ul>
     </nav>
@@ -135,30 +147,6 @@ const isCurrent = (href: string) => path === normalize(href);
   </div>
 </div>
 
-<script>
-  import { lockScroll, unlockScroll } from '@/scripts/motion/core';
-
-  /*
-   * Mejora del menú (el popover funciona sin JS): mientras está abierto, el resto de la
-   * página queda `inert` (WCAG 2.4.11) y se pausa el scroll coordinado con Lenis.
-   * El cambio de superficie oscuro/claro al salir del Hero lo gestiona ScrollTrigger
-   * en `src/scripts/motion/sections.ts`.
-   */
-  const menu = document.getElementById('menu-movil');
-  menu?.addEventListener('toggle', (event) => {
-    const open = (event as ToggleEvent).newState === 'open';
-    for (const el of document.body.children) {
-      if (el !== menu && el.tagName !== 'SCRIPT') (el as HTMLElement).inert = open;
-    }
-    if (open) {
-      lockScroll('menu');
-      menu.querySelector<HTMLElement>('a[href]')?.focus();
-    } else {
-      unlockScroll('menu');
-    }
-  });
-</script>
-
 <style>
   /* Superficie clara (por defecto y al pasar el Hero). */
   .site-header[data-surface='light'] {
@@ -173,20 +161,15 @@ const isCurrent = (href: string) => path === normalize(href);
   .site-header[data-surface='light'] .header-nav-link[aria-current='page'] {
     color: var(--color-brand);
   }
-  .site-header[data-surface='light'] .header-nav-link[aria-current='page']::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0.75rem;
-    bottom: -0.9rem;
-    height: 2px;
-    background-color: var(--color-brand);
-  }
 
   /* Superficie oscura sobre el Hero cinematográfico (#061D2F). */
   .site-header[data-surface='dark'] {
     background-color: rgba(6, 29, 47, 0.88);
     border-color: rgba(255, 255, 255, 0.1);
     color: var(--color-white);
+  }
+  .site-header[data-surface='dark'] .header-nav-indicator {
+    background-color: var(--color-cap);
   }
   .site-header[data-surface='dark'] :focus-visible {
     outline-color: var(--color-cap);

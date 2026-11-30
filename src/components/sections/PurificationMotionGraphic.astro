@@ -1,0 +1,483 @@
+---
+/**
+ * Motion Graphics técnico interactivo del proceso de purificación (4 etapas reales de planta).
+ *
+ * - Estética «Etiqueta de planta» sobre `#061D2F`: plano sanitario vectorial con
+ *   `DrawSVGPlugin`, `MotionPathPlugin` y `MorphSVGPlugin` (sin dependencias extra).
+ * - Variante `full` (en `/proceso/`): experiencia protagonista completa.
+ * - Variante `compact` (en portada `/`): integrada con enlace directo a `/proceso/`.
+ * - 100 % accesible: controles de 48 px, `aria-live="polite"`, pausa fuera del viewport
+ *   y fallback estático limpio para `prefers-reduced-motion: reduce` y `<noscript>`.
+ */
+import { Icon } from 'astro-icon/components';
+import { url } from '@/lib/url';
+import Container from '@/components/ui/Container.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import { processSteps } from '@/data/process';
+
+interface Props {
+  variant?: 'full' | 'compact';
+  class?: string;
+}
+
+const { variant = 'full', class: className } = Astro.props;
+
+const stageTags = [
+  'Retiene: arena, óxido, cloro y olores',
+  'Separa: sales y metales disueltos',
+  'Desinfección: sin químicos ni sabor',
+  'Cierre: ozono + bidón higienizado y sellado',
+];
+
+const stageShortLabels = ['Filtros', 'Ósmosis', 'Luz UV', 'Ozono y sello'];
+
+const stagesPayload = processSteps.map((step, i) => ({
+  number: step.number,
+  title: step.title,
+  detail: step.detail,
+  tag: stageTags[i] ?? step.summary,
+}));
+
+const uid = variant === 'full' ? 'pmg-full' : 'pmg-home';
+---
+
+<section
+  aria-labelledby={`${uid}-titulo`}
+  class:list={['bg-hero py-16 text-white md:py-24', className]}
+>
+  <Container>
+    <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <SectionHeader
+        id={`${uid}-titulo`}
+        eyebrow="Diagrama vivo de planta"
+        title={variant === 'full' ? 'Así se purifica cada litro, paso a paso' : 'Mira cómo purificamos el agua en planta'}
+        lead="Toca cualquier etapa para inspeccionar el recorrido desde la entrada de red hasta el bidón sellado de 20 L."
+        inverse
+      />
+      {
+        variant === 'compact' && (
+          <a
+            href={url('/proceso/')}
+            data-motion="fade-up"
+            class="group inline-flex shrink-0 items-center gap-2 font-semibold text-cap underline-offset-4 hover:underline"
+          >
+            Ver detalle técnico del proceso
+            <Icon name="lucide:arrow-right" class="size-5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </a>
+        )
+      }
+    </div>
+
+    <!-- Tarjeta del esquema técnico animado -->
+    <div
+      data-purification-stage
+      data-stages={JSON.stringify(stagesPayload)}
+      class="mt-10 overflow-hidden rounded-label border border-white/15 bg-ink"
+    >
+      <!-- Barra superior de telemetría y control -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-hero/80 px-4 py-3 sm:px-6">
+        <div class="flex items-center gap-2.5 text-xs">
+          <span
+            data-pmg-live-dot
+            data-running="true"
+            class="pmg-live-dot inline-block size-2 rounded-full bg-cap"
+            aria-hidden="true"
+          ></span>
+          <span class="font-display font-semibold uppercase tracking-[0.08em] text-cap font-wide">
+            Línea sanitaria · 4 etapas
+          </span>
+          <span class="text-white/30" aria-hidden="true">·</span>
+          <span data-pmg-live-text class="text-fg-inverse-muted">Flujo en vivo</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            data-pmg-all
+            data-active="true"
+            aria-pressed="true"
+            class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-label border border-white/15 px-3 font-display text-xs font-semibold uppercase tracking-[0.06em] text-fg-inverse-muted transition-colors hover:border-white/35 hover:text-white data-[active=true]:border-cap/60 data-[active=true]:bg-cap/15 data-[active=true]:text-cap"
+          >
+            Flujo completo
+          </button>
+          <button
+            type="button"
+            data-pmg-toggle
+            aria-pressed="false"
+            class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-label border border-white/15 px-3 font-display text-xs font-semibold uppercase tracking-[0.06em] text-fg-inverse-muted transition-colors hover:border-white/35 hover:text-white"
+          >
+            <Icon name="lucide:play-circle" class="size-3.5 text-cap" aria-hidden="true" />
+            <span data-pmg-toggle-label>Pausar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Escenario SVG técnico (plano sanitario industrial) -->
+      <div class="pmg-blueprint relative overflow-hidden px-3 py-5 sm:px-6 sm:py-7">
+        <svg
+          viewBox="0 0 960 365"
+          role="img"
+          aria-label="Diagrama animado de 4 etapas de purificación de agua en AquaLife: filtros de sedimentos y carbón, ósmosis inversa, luz ultravioleta, ozono y sellado de bidón de 20 litros"
+          class="mx-auto block h-auto w-full max-w-5xl select-none"
+        >
+          <defs>
+            <!-- Recorte interior del bidón de 20 L para el llenado líquido -->
+            <clipPath id={`${uid}-bidon-clip`}>
+              <path d="M 806 176 C 806 160, 822 152, 834 148 L 834 134 L 856 134 L 856 148 C 868 152, 884 160, 884 176 L 884 282 C 884 290, 878 296, 870 296 L 820 296 C 812 296, 806 290, 806 282 Z" />
+            </clipPath>
+            <linearGradient id={`${uid}-water-grad`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#60D4FA" stop-opacity="0.92" />
+              <stop offset="100%" stop-color="#0757A8" stop-opacity="0.88" />
+            </linearGradient>
+            <linearGradient id={`${uid}-uv-glow`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2BB3E6" stop-opacity="0" />
+              <stop offset="50%" stop-color="#8CE6FF" stop-opacity="0.48" />
+              <stop offset="100%" stop-color="#2BB3E6" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+
+          <!-- Ruta maestra de entrada y conexiones entre cámaras -->
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Tubería de entrada desde red -->
+            <path d="M 18 182 H 86" stroke="rgba(169,188,203,0.35)" stroke-width="10" />
+            <path data-pmg-pipe-reveal d="M 18 182 H 86" stroke="#7A93A6" stroke-width="4" />
+            <path data-pmg-path="inlet" d="M 18 182 H 112" stroke="none" />
+
+            <!-- Tubería 01 -> 02 -->
+            <path d="M 244 182 H 304" stroke="rgba(43,179,230,0.22)" stroke-width="10" />
+            <path data-pmg-pipe-reveal d="M 244 182 H 304" stroke="#2BB3E6" stroke-width="3.5" />
+            <path data-pmg-stream d="M 244 182 H 304" stroke="#A6ECFF" stroke-width="2" stroke-dasharray="6 12" />
+            <path data-pmg-path="s1-out" d="M 206 182 H 306" stroke="none" />
+
+            <!-- Tubería 02 -> 03 -->
+            <path d="M 480 158 H 540" stroke="rgba(43,179,230,0.24)" stroke-width="10" />
+            <path data-pmg-pipe-reveal d="M 480 158 H 540" stroke="#2BB3E6" stroke-width="3.5" />
+            <path data-pmg-stream d="M 480 158 H 540" stroke="#C8F3FF" stroke-width="2" stroke-dasharray="6 12" />
+
+            <!-- Tubería 03 -> 04 (llegando a boquilla de llenado sobre el bidón) -->
+            <path d="M 704 182 H 752 V 104 H 845 V 126" stroke="rgba(43,179,230,0.24)" stroke-width="10" />
+            <path data-pmg-pipe-reveal d="M 704 182 H 752 V 104 H 845 V 126" stroke="#2BB3E6" stroke-width="3.5" />
+            <path
+              data-pmg-stream
+              d="M 704 182 H 752 V 104 H 845 V 126"
+              stroke="#C8F3FF"
+              stroke-width="2"
+              stroke-dasharray="6 12"
+            />
+          </g>
+
+          <!-- Etiqueta entrada red -->
+          <text x="18" y="160" fill="#A9BCCB" font-size="10" font-weight="600" letter-spacing="1.2">RED</text>
+
+          <!-- ===============================================================
+               ETAPA 01 · FILTROS DE SEDIMENTOS Y CARBÓN ACTIVADO
+               =============================================================== -->
+          <g data-pmg-chamber="0" data-focused="true">
+            <rect
+              x="76"
+              y="56"
+              width="174"
+              height="248"
+              rx="8"
+              fill="rgba(29,54,71,0.42)"
+              stroke="rgba(43,179,230,0.35)"
+              stroke-width="1.2"
+            />
+            <text x="90" y="78" fill="#2BB3E6" font-size="11" font-weight="700" letter-spacing="1">01 · FILTROS</text>
+
+            <!-- Carcasa 1A: Sedimentos -->
+            <rect x="92" y="102" width="58" height="162" rx="6" fill="#061D2F" stroke="#5A778C" stroke-width="1.5" />
+            <line x1="100" y1="132" x2="142" y2="132" stroke="#5A778C" stroke-width="1.2" stroke-dasharray="3 3" />
+            <line x1="100" y1="158" x2="142" y2="158" stroke="#5A778C" stroke-width="1.2" stroke-dasharray="3 3" />
+            <line x1="100" y1="184" x2="142" y2="184" stroke="#5A778C" stroke-width="1.2" stroke-dasharray="3 3" />
+            <line x1="100" y1="210" x2="142" y2="210" stroke="#5A778C" stroke-width="1.2" stroke-dasharray="3 3" />
+            <line x1="100" y1="236" x2="142" y2="236" stroke="#5A778C" stroke-width="1.2" stroke-dasharray="3 3" />
+            <text x="121" y="282" text-anchor="middle" fill="#A9BCCB" font-size="9.5" font-weight="600">SEDIMENTOS</text>
+
+            <!-- Puente interno 1A -> 1B -->
+            <path d="M 150 226 H 164 V 136 H 176" fill="none" stroke="#2BB3E6" stroke-width="2.5" />
+
+            <!-- Carcasa 1B: Carbón activado -->
+            <rect x="176" y="102" width="58" height="162" rx="6" fill="#061D2F" stroke="#2BB3E6" stroke-width="1.5" />
+            <!-- Lecho granulado de carbón -->
+            <g fill="#2BB3E6" opacity="0.28">
+              <circle cx="190" cy="134" r="3" />
+              <circle cx="205" cy="128" r="2.5" />
+              <circle cx="220" cy="136" r="3" />
+              <circle cx="196" cy="154" r="2.8" />
+              <circle cx="214" cy="152" r="3" />
+              <circle cx="189" cy="174" r="2.5" />
+              <circle cx="205" cy="176" r="3.2" />
+              <circle cx="221" cy="172" r="2.6" />
+              <circle cx="196" cy="196" r="3" />
+              <circle cx="215" cy="198" r="2.8" />
+              <circle cx="190" cy="218" r="2.6" />
+              <circle cx="208" cy="222" r="3" />
+              <circle cx="221" cy="216" r="2.5" />
+              <circle cx="202" cy="242" r="2.8" />
+            </g>
+            <text x="205" y="282" text-anchor="middle" fill="#A9BCCB" font-size="9.5" font-weight="600">CARBÓN</text>
+
+            <!-- Partículas de sedimento retenidas en 1A -->
+            <circle data-pmg-raw-particle cx="24" cy="182" r="3.4" fill="#B89F82" />
+            <circle data-pmg-raw-particle cx="24" cy="182" r="2.6" fill="#8EA5B8" />
+            <circle data-pmg-raw-particle cx="24" cy="182" r="3.1" fill="#A89378" />
+            <circle data-pmg-raw-particle cx="24" cy="182" r="2.4" fill="#8EA5B8" />
+
+            <!-- Gotas limpias saliendo de 1B -->
+            <circle data-pmg-clean-s1 cx="220" cy="182" r="3" fill="#60D4FA" />
+            <circle data-pmg-clean-s1 cx="220" cy="182" r="2.5" fill="#A6ECFF" />
+            <circle data-pmg-clean-s1 cx="220" cy="182" r="3" fill="#60D4FA" />
+          </g>
+
+          <!-- ===============================================================
+               ETAPA 02 · ÓSMOSIS INVERSA (MEMBRANA SEMIPERMEABLE)
+               =============================================================== -->
+          <g data-pmg-chamber="1" data-focused="false">
+            <rect
+              x="298"
+              y="56"
+              width="190"
+              height="248"
+              rx="8"
+              fill="rgba(29,54,71,0.42)"
+              stroke="rgba(43,179,230,0.35)"
+              stroke-width="1.2"
+            />
+            <text x="312" y="78" fill="#2BB3E6" font-size="11" font-weight="700" letter-spacing="1">02 · ÓSMOSIS</text>
+
+            <!-- Manómetro sanitario superior -->
+            <circle cx="456" cy="84" r="14" fill="#061D2F" stroke="#5A778C" stroke-width="1.4" />
+            <line data-pmg-gauge-needle x1="456" y1="86" x2="450" y2="75" stroke="#2BB3E6" stroke-width="1.8" stroke-linecap="round" />
+            <circle cx="456" cy="86" r="2" fill="#FFFFFF" />
+
+            <!-- Vaso de presión horizontal -->
+            <rect x="312" y="116" width="164" height="122" rx="14" fill="#061D2F" stroke="#2BB3E6" stroke-width="1.6" />
+            <!-- Zona permeado pura (arriba derecha) -->
+            <path d="M 332 232 L 456 122 H 462 C 470 122 476 128 476 136 V 224 C 476 232 470 238 462 238 H 332 Z" fill="rgba(43,179,230,0.11)" />
+            <!-- Membrana semipermeable diagonal -->
+            <line x1="332" y1="232" x2="456" y2="122" stroke="#2BB3E6" stroke-width="2.5" stroke-dasharray="5 4" />
+            <text x="394" y="110" text-anchor="middle" fill="#A9BCCB" font-size="9" font-weight="600" letter-spacing="0.8">
+              MEMBRANA SEMIPERMEABLE
+            </text>
+
+            <!-- Línea inferior de descarga de sales rechazadas -->
+            <path d="M 378 238 V 288" stroke="rgba(169,188,203,0.4)" stroke-width="6" stroke-linecap="round" />
+            <text x="392" y="284" fill="#A9BCCB" font-size="9" font-weight="600">RECHAZO SALES</text>
+
+            <!-- Rutas invisibles para MotionPathPlugin -->
+            <path data-pmg-path="osmosis-pure" d="M 308 182 C 352 182, 396 158, 480 158" fill="none" stroke="none" />
+            <path data-pmg-path="osmosis-reject" d="M 310 190 Q 368 192, 378 232 L 378 286" fill="none" stroke="none" />
+
+            <!-- Moléculas puras cruzando la membrana -->
+            <circle data-pmg-osmosis-pure cx="312" cy="182" r="3.2" fill="#8CE6FF" />
+            <circle data-pmg-osmosis-pure cx="312" cy="182" r="2.6" fill="#2BB3E6" />
+            <circle data-pmg-osmosis-pure cx="312" cy="182" r="3.2" fill="#C8F3FF" />
+            <circle data-pmg-osmosis-pure cx="312" cy="182" r="2.8" fill="#60D4FA" />
+
+            <!-- Sales/metales desviados al rechazo -->
+            <rect data-pmg-osmosis-reject x="308" y="188" width="5.5" height="5.5" transform="rotate(45 310 190)" fill="#8EA5B8" />
+            <rect data-pmg-osmosis-reject x="308" y="188" width="5" height="5" transform="rotate(45 310 190)" fill="#A9BCCB" />
+            <rect data-pmg-osmosis-reject x="308" y="188" width="5.5" height="5.5" transform="rotate(45 310 190)" fill="#7A93A6" />
+          </g>
+
+          <!-- ===============================================================
+               ETAPA 03 · CÁMARA DE LUZ ULTRAVIOLETA (UV-C)
+               =============================================================== -->
+          <g data-pmg-chamber="2" data-focused="false">
+            <rect
+              x="534"
+              y="56"
+              width="178"
+              height="248"
+              rx="8"
+              fill="rgba(29,54,71,0.42)"
+              stroke="rgba(43,179,230,0.35)"
+              stroke-width="1.2"
+            />
+            <text x="548" y="78" fill="#2BB3E6" font-size="11" font-weight="700" letter-spacing="1">03 · LUZ UV</text>
+
+            <!-- Tubo sanitario de cuarzo -->
+            <rect x="548" y="122" width="150" height="118" rx="18" fill="#061D2F" stroke="#2BB3E6" stroke-width="1.6" />
+            <rect x="556" y="130" width="134" height="102" rx="12" fill={`url(#${uid}-uv-glow)`} opacity="0.65" />
+
+            <!-- Ondas UV-C pulsantes (100 % GPU scaleY + opacity) -->
+            <g stroke="#8CE6FF" stroke-width="1.5" fill="none" opacity="0.32">
+              <ellipse data-pmg-uv-wave cx="585" cy="181" rx="14" ry="34" />
+              <ellipse data-pmg-uv-wave cx="623" cy="181" rx="16" ry="38" />
+              <ellipse data-pmg-uv-wave cx="661" cy="181" rx="14" ry="34" />
+            </g>
+
+            <!-- Lámpara central UV -->
+            <rect x="564" y="177" width="118" height="8" rx="4" fill="#C8F3FF" />
+            <rect x="558" y="173" width="8" height="16" rx="2" fill="#5A778C" />
+            <rect x="680" y="173" width="8" height="16" rx="2" fill="#5A778C" />
+            <text x="623" y="264" text-anchor="middle" fill="#A9BCCB" font-size="9.5" font-weight="600">
+              SIN QUÍMICOS NI RESIDUOS
+            </text>
+
+            <path data-pmg-path="uv-flow" d="M 544 158 H 704" fill="none" stroke="none" />
+            <circle data-pmg-uv-drop cx="550" cy="158" r="3" fill="#C8F3FF" />
+            <circle data-pmg-uv-drop cx="550" cy="158" r="2.6" fill="#FFFFFF" />
+            <circle data-pmg-uv-drop cx="550" cy="158" r="3" fill="#8CE6FF" />
+            <circle data-pmg-uv-drop cx="550" cy="158" r="2.6" fill="#C8F3FF" />
+          </g>
+
+          <!-- ===============================================================
+               ETAPA 04 · OZONO (O₃) Y SELLADO DEL BIDÓN DE 20 L
+               =============================================================== -->
+          <g data-pmg-chamber="3" data-focused="false">
+            <rect
+              x="756"
+              y="56"
+              width="186"
+              height="248"
+              rx="8"
+              fill="rgba(29,54,71,0.42)"
+              stroke="rgba(43,179,230,0.45)"
+              stroke-width="1.2"
+            />
+            <text x="770" y="78" fill="#2BB3E6" font-size="11" font-weight="700" letter-spacing="1">04 · OZONO Y SELLO</text>
+
+            <!-- Boquilla sanitaria de llenado -->
+            <rect x="837" y="122" width="16" height="10" rx="2" fill="#A9BCCB" />
+
+            <!-- Agua purificada dentro del bidón (con onda MorphSVG) -->
+            <g clip-path={`url(#${uid}-bidon-clip)`}>
+              <g data-pmg-liquid-level>
+                <path
+                  data-pmg-wave-path
+                  d="M 796 164 Q 820 156, 845 164 T 894 164 V 304 H 796 Z"
+                  fill={`url(#${uid}-water-grad)`}
+                />
+                <!-- Forma alternativa oculta para MorphSVGPlugin -->
+                <path
+                  data-pmg-wave-alt
+                  d="M 796 164 Q 820 172, 845 164 T 894 164 V 304 H 796 Z"
+                  fill="none"
+                  opacity="0"
+                />
+                <!-- Microburbujas de ozono O₃ -->
+                <circle data-pmg-o3-bubble cx="826" cy="264" r="2.4" fill="#FFFFFF" opacity="0.7" />
+                <circle data-pmg-o3-bubble cx="842" cy="272" r="3" fill="#C8F3FF" opacity="0.7" />
+                <circle data-pmg-o3-bubble cx="858" cy="260" r="2.2" fill="#FFFFFF" opacity="0.7" />
+                <circle data-pmg-o3-bubble cx="835" cy="252" r="2" fill="#C8F3FF" opacity="0.7" />
+                <circle data-pmg-o3-bubble cx="852" cy="278" r="2.6" fill="#FFFFFF" opacity="0.7" />
+              </g>
+            </g>
+
+            <!-- Silueta técnica del bidón retornable de 20 L -->
+            <path
+              d="M 806 176 C 806 160, 822 152, 834 148 L 834 134 L 856 134 L 856 148 C 868 152, 884 160, 884 176 L 884 282 C 884 290, 878 296, 870 296 L 820 296 C 812 296, 806 290, 806 282 Z"
+              fill="none"
+              stroke="#E2F4FC"
+              stroke-width="2"
+            />
+            <!-- Costillas estructurales del bidón -->
+            <line x1="808" y1="204" x2="882" y2="204" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" />
+            <line x1="808" y1="248" x2="882" y2="248" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" />
+            <text x="845" y="232" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800" letter-spacing="0.5">
+              20 L
+            </text>
+
+            <!-- Onda de confirmación al sellar -->
+            <circle data-pmg-seal-ring cx="845" cy="134" r="16" fill="none" stroke="#2BB3E6" stroke-width="2" opacity="0" />
+
+            <!-- Tapa + sello termoencogible azul #2BB3E6 que encaja al terminar el llenado -->
+            <g data-pmg-seal-cap>
+              <rect x="831" y="124" width="28" height="14" rx="3" fill="#2BB3E6" />
+              <line x1="834" y1="131" x2="856" y2="131" stroke="#061D2F" stroke-width="1.5" stroke-dasharray="3 2" />
+            </g>
+
+            <!-- Indicador de sello aplicado (azul tapa sobre tinta; verde reservado solo para WhatsApp) -->
+            <g data-pmg-seal-badge opacity="0">
+              <rect x="874" y="114" width="58" height="20" rx="4" fill="#2BB3E6" />
+              <text x="903" y="128" text-anchor="middle" fill="#061D2F" font-size="9" font-weight="800" letter-spacing="0.8">
+                SELLADO
+              </text>
+            </g>
+            <text x="780" y="276" fill="#8CE6FF" font-size="10" font-weight="700">O₃</text>
+          </g>
+
+          <!-- Línea base técnica con marcas de etapa -->
+          <line x1="18" y1="330" x2="942" y2="330" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+          <text x="163" y="348" text-anchor="middle" fill="#A9BCCB" font-size="10" font-weight="600">01 · FILTRACIÓN</text>
+          <text x="393" y="348" text-anchor="middle" fill="#A9BCCB" font-size="10" font-weight="600">02 · ÓSMOSIS INVERSA</text>
+          <text x="623" y="348" text-anchor="middle" fill="#A9BCCB" font-size="10" font-weight="600">03 · DESINFECCIÓN UV</text>
+          <text x="849" y="348" text-anchor="middle" fill="#A9BCCB" font-size="10" font-weight="600">04 · OZONO Y SELLADO</text>
+        </svg>
+      </div>
+
+      <!-- Selectores táctiles de etapa (48 px mínimo) + panel sincronizado -->
+      <div class="border-t border-white/10 bg-hero/90 p-4 sm:p-6">
+        <div role="tablist" aria-label="Etapas del proceso de purificación" class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {
+            processSteps.map((step, idx) => (
+              <button
+                type="button"
+                role="tab"
+                data-pmg-tab={idx}
+                data-active={idx === 0 ? 'true' : 'false'}
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                class="flex min-h-12 cursor-pointer flex-col items-start justify-center rounded-label border border-white/15 bg-ink/70 px-3.5 py-2.5 text-left transition-colors hover:border-white/35 data-[active=true]:border-cap data-[active=true]:bg-cap/15"
+              >
+                <span class="font-display text-xs font-semibold tabular-nums text-cap">{step.number}</span>
+                <span class="mt-0.5 font-display text-sm font-semibold text-white">
+                  {stageShortLabels[idx] ?? step.title}
+                </span>
+              </button>
+            ))
+          }
+        </div>
+
+        <div
+          aria-live="polite"
+          class="mt-5 grid gap-4 border-t border-white/10 pt-5 md:grid-cols-[auto_1fr_auto] md:items-center md:gap-8"
+        >
+          <span data-pmg-num class="font-display text-3xl font-extrabold tabular-nums text-cap font-expanded">
+            {stagesPayload[0].number}
+          </span>
+          <div>
+            <h3 data-pmg-title class="font-display text-lg font-semibold text-white sm:text-xl">
+              {stagesPayload[0].title}
+            </h3>
+            <p data-pmg-detail class="mt-1 max-w-[62ch] text-sm text-fg-inverse-muted sm:text-base">
+              {stagesPayload[0].detail}
+            </p>
+          </div>
+          <p
+            data-pmg-tag
+            class="inline-flex items-center self-start rounded-label border border-cap/35 bg-cap/10 px-3 py-1.5 font-display text-xs font-semibold text-cap md:self-center"
+          >
+            {stagesPayload[0].tag}
+          </p>
+        </div>
+      </div>
+    </div>
+  </Container>
+</section>
+
+<style>
+  .pmg-blueprint {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  .pmg-live-dot[data-running='true'] {
+    animation: pmg-pulse 1.8s ease-in-out infinite;
+  }
+
+  @keyframes pmg-pulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.4;
+      transform: scale(0.8);
+    }
+  }
+</style>

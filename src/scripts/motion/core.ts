@@ -3,12 +3,13 @@
  *
  * - Registra GSAP ScrollTrigger una sola vez y configura `ignoreMobileResize: true`
  *   para evitar saltos cuando la barra del navegador móvil se oculta o reaparece.
- * - Usa `gsap.matchMedia()` + importación dinámica de Lenis SOLO en desktop con
- *   puntero fino (`(min-width: 1024px) and (pointer: fine)`), sincronizado con
- *   `gsap.ticker` y `lagSmoothing(0)`. En móvil/touch se conserva 100 % el scroll
- *   táctil nativo sin descargar ni ejecutar Lenis.
- * - Gestiona bloqueos de scroll coordinados (preloader, menú móvil) y refrescos
- *   automáticos tras la carga de fuentes y apertura/cierre de acordeones FAQ.
+ * - Instancia Lenis como singleton global SOLO en desktop con puntero fino
+ *   (`(min-width: 1024px) and (pointer: fine)`), sincronizado con `gsap.ticker` y
+ *   `lagSmoothing(0)`. En móvil/touch se conserva 100 % el scroll táctil nativo sin
+ *   descargar ni ejecutar Lenis.
+ * - Compatible con Astro `<ClientRouter />`: mantiene Lenis vivo entre rutas, ofrece
+ *   `resetScrollForNavigation()`, `lockScroll()` / `unlockScroll()` y refresco limpio
+ *   de `ScrollTrigger` al cambiar de página o abrir acordeones FAQ.
  */
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -21,7 +22,7 @@ ScrollTrigger.config({
 
 const DESKTOP_SMOOTH_QUERY = '(min-width: 1024px) and (pointer: fine)';
 
-let initialized = false;
+let coreInitialized = false;
 let activeLenis: Lenis | null = null;
 const scrollLocks = new Set<string>();
 
@@ -42,6 +43,12 @@ export function unlockScroll(reason: string): void {
   }
 }
 
+export function clearAllScrollLocks(): void {
+  scrollLocks.clear();
+  document.documentElement.classList.remove('is-scroll-locked');
+  activeLenis?.start();
+}
+
 export function scrollToPosition(top: number, immediate = false): void {
   const reduced = prefersReducedMotion();
   if (activeLenis) {
@@ -57,14 +64,60 @@ export function scrollToPosition(top: number, immediate = false): void {
   });
 }
 
+export function scrollToElement(el: Element, offset = -80): void {
+  const reduced = prefersReducedMotion();
+  if (activeLenis) {
+    activeLenis.scrollTo(el, {
+      offset,
+      immediate: reduced,
+      duration: reduced ? 0 : 1.0,
+    });
+    return;
+  }
+  const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY + offset);
+  window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
+}
+
+export function resetScrollForNavigation(preserveHash = true): void {
+  if (preserveHash && window.location.hash) {
+    const target = document.getElementById(window.location.hash.slice(1));
+    if (target) {
+      const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 80);
+      if (activeLenis) activeLenis.scrollTo(top, { immediate: true, force: true });
+      else window.scrollTo({ top, behavior: 'instant' });
+      return;
+    }
+  }
+  if (activeLenis) {
+    activeLenis.scrollTo(0, { immediate: true, force: true });
+  } else {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+}
+
 export function refreshMotion(): void {
   activeLenis?.resize();
   ScrollTrigger.refresh();
 }
 
+/** Enlaza listeners de acordeones FAQ en la página actual y devuelve su función de limpieza. */
+export function bindFaqRefresh(): () => void {
+  let faqRefreshTimer = 0;
+  const faqItems = Array.from(document.querySelectorAll<HTMLDetailsElement>('details.faq-item'));
+  const onToggle = () => {
+    window.clearTimeout(faqRefreshTimer);
+    faqRefreshTimer = window.setTimeout(() => refreshMotion(), 300);
+  };
+  faqItems.forEach((details) => details.addEventListener('toggle', onToggle));
+  return () => {
+    window.clearTimeout(faqRefreshTimer);
+    faqItems.forEach((details) => details.removeEventListener('toggle', onToggle));
+  };
+}
+
 export function initMotionCore(): void {
-  if (initialized) return;
-  initialized = true;
+  if (coreInitialized) return;
+  coreInitialized = true;
 
   if (prefersReducedMotion()) return;
 
@@ -118,20 +171,9 @@ export function initMotionCore(): void {
     };
   });
 
-  // Recalibrar ScrollTrigger una vez que las fuentes locales (Archivo + Onest) terminen de medirse.
   if (document.fonts?.ready) {
     void document.fonts.ready.then(() => {
       requestAnimationFrame(() => refreshMotion());
     });
   }
-
-  // Recalibrar al abrir/cerrar acordeones FAQ (<details>) tras la transición CSS de 260 ms.
-  let faqRefreshTimer = 0;
-  const faqItems = document.querySelectorAll<HTMLDetailsElement>('details.faq-item');
-  faqItems.forEach((details) => {
-    details.addEventListener('toggle', () => {
-      window.clearTimeout(faqRefreshTimer);
-      faqRefreshTimer = window.setTimeout(() => refreshMotion(), 300);
-    });
-  });
 }

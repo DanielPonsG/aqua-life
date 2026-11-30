@@ -170,10 +170,10 @@ export function playHeroIntro(): gsap.core.Timeline | void {
   return tl;
 }
 
-export function initHeroMotion(): void {
+export function initHeroMotion(): () => void {
   const section = document.querySelector<HTMLElement>('[data-hero-scrub]');
-  if (!section) return;
-  if (prefersReducedMotion()) return;
+  if (!section) return () => undefined;
+  if (prefersReducedMotion()) return () => undefined;
 
   const stickyEl = section.querySelector<HTMLElement>('[data-hero-sticky]');
   const canvas = section.querySelector<HTMLCanvasElement>('[data-hero-canvas]');
@@ -185,9 +185,11 @@ export function initHeroMotion(): void {
   const progressBar = section.querySelector<HTMLElement>('[data-hero-progress]');
   const scrollHint = section.querySelector<HTMLElement>('[data-hero-hint]');
 
-  if (!canvas || !posterImg || !posterWrap || beatEls.length < 3) return;
+  if (!canvas || !posterImg || !posterWrap || beatEls.length < 3) return () => undefined;
   const ctx = canvas.getContext('2d', { alpha: false });
-  if (!ctx) return;
+  if (!ctx) return () => undefined;
+
+  let disposed = false;
 
   const config: FrameConfig = {
     hasSequence: section.dataset.hasSequence === 'true',
@@ -310,11 +312,13 @@ export function initHeroMotion(): void {
     const batchSize = isDesktop ? 6 : 4;
     const runBatches = async (indices: number[]): Promise<void> => {
       for (let i = 0; i < indices.length; i += batchSize) {
+        if (disposed) return;
         await Promise.all(indices.slice(i, i + batchSize).map(loadIndex));
       }
     };
 
     const launch = () => {
+      if (disposed) return;
       void runBatches(firstPass).then(() => runBatches(secondPass));
     };
 
@@ -327,8 +331,9 @@ export function initHeroMotion(): void {
 
   // Navegación directa desde los botones 01 / 02 / 03 usando el rango real de ScrollTrigger.
   const stepTargets = [0, 0.5, 0.96];
+  const stepHandlers: Array<{ btn: HTMLButtonElement; handler: () => void }> = [];
   stepButtons.forEach((btn, i) => {
-    btn.addEventListener('click', () => {
+    const handler = () => {
       if (activeTrigger) {
         const y = activeTrigger.start + (activeTrigger.end - activeTrigger.start) * stepTargets[i];
         scrollToPosition(y);
@@ -336,7 +341,9 @@ export function initHeroMotion(): void {
         const scrollable = Math.max(0, section.offsetHeight - window.innerHeight);
         scrollToPosition(section.offsetTop + scrollable * stepTargets[i]);
       }
-    });
+    };
+    btn.addEventListener('click', handler);
+    stepHandlers.push({ btn, handler });
   });
 
   const mm = gsap.matchMedia();
@@ -661,4 +668,20 @@ export function initHeroMotion(): void {
       activeTrigger = null;
     };
   });
+
+  return () => {
+    disposed = true;
+    heroPreparedForIntro = false;
+    stepHandlers.forEach(({ btn, handler }) => btn.removeEventListener('click', handler));
+    mm.revert();
+    frames.forEach((f) => {
+      if (f && 'close' in f && typeof f.close === 'function') {
+        try {
+          f.close();
+        } catch {
+          // Ignorar si ya estaba liberado.
+        }
+      }
+    });
+  };
 }

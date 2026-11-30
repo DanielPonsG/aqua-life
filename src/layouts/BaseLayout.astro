@@ -4,11 +4,13 @@
  * Header, Footer y barra de WhatsApp móvil.
  */
 import { Font } from 'astro:assets';
+import { ClientRouter } from 'astro:transitions';
 import '@/styles/global.css';
 import Header from '@/components/layout/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
 import WhatsAppFloat from '@/components/layout/WhatsAppFloat.astro';
 import Preloader from '@/components/layout/Preloader.astro';
+import PageTransition from '@/components/layout/PageTransition.astro';
 import { business } from '@/data/business';
 import type { FaqItem } from '@/data/types';
 import { faqLd, localBusinessLd } from '@/lib/schema';
@@ -76,9 +78,12 @@ const toJsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c'
     <meta name="twitter:card" content="summary_large_image" />
 
     <meta name="theme-color" content="#061D2F" />
+    <link rel="manifest" href={url('/manifest.webmanifest')} />
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
     <link rel="sitemap" href={url('/sitemap-index.xml')} />
     <meta name="generator" content={Astro.generator} />
+
+    <ClientRouter />
 
     <Font cssVariable="--font-archivo" preload />
     <Font cssVariable="--font-onest" preload />
@@ -106,26 +111,25 @@ const toJsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c'
     data-dark-hero={headerTheme === 'dark-over-hero' ? 'true' : undefined}
     class="pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0"
   >
+    <PageTransition />
     {showPreloader && <Preloader />}
     <a
       href="#contenido"
-      class="sr-only z-[60] rounded-label bg-ink px-4 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      class="sr-only z-[80] rounded-label bg-ink px-4 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
     >
       Ir al contenido
     </a>
     <Header theme={headerTheme} />
-    <main id="contenido" tabindex="-1" class="outline-none">
+    <main id="contenido" tabindex="-1" transition:animate="none" class="outline-none">
       <slot />
     </main>
     <Footer />
     <WhatsAppFloat />
 
     <script>
-      import { initMotionCore } from '@/scripts/motion/core';
-      import { initSectionMotion } from '@/scripts/motion/sections';
+      import { initClientMotionRouter } from '@/scripts/motion/router';
 
-      initMotionCore();
-      initSectionMotion();
+      initClientMotionRouter();
     </script>
   </body>
 </html>
