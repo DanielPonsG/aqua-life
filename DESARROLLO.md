@@ -17,6 +17,16 @@
 - **Sin indexar:** `src/data/site.ts` → `indexable: false`. Todo el sitio lleva `noindex` mientras los datos sean de ejemplo.
 - La web anterior (HTML plano) está en `Desktop/aqua-life`. Solo se rescataron el contenido y los datos; su CSS/JS **no** se reutiliza.
 
+## Último hito desplegado (29-11-2026 · commit `d623fa7`)
+
+- **Completado y desplegado en `main` (GitHub Pages):**
+  - Migración del sistema de animación a **GSAP (`^3.15.1`) + ScrollTrigger** (`ignoreMobileResize: true`, `gsap.matchMedia()`) y **Lenis (`^1.3.29`)** cargado dinámicamente **solo en desktop** (`(min-width: 1024px) and (pointer: fine)`), sincronizado con `gsap.ticker` (`lagSmoothing(0)`). Se desinstaló `tailwind-animations` y se descartó Lottie.
+  - Nuevo motor modular en `src/scripts/motion/` (`core.ts`, `preloader.ts`, `hero.ts`, `sections.ts`) y nuevo componente `src/components/layout/Preloader.astro`.
+  - **Estabilidad móvil 60 fps:** pistas del Hero en `210svh` / `300svh` + `h-dvh min-h-svh`, modo procedural móvil en GPU puro (`<Picture>` + halo radial `[data-hero-glow]`, sin bucle `<canvas>` 2D), chunk `lenis` (`5.9 KB gzip`) no descargado en móvil, y `WhatsAppFloat` + `Header` adaptativo coordinados con `ScrollTrigger` (`end: 'max'`).
+  - **Preloader «Etiqueta de planta»:** activo solo en portada (`/`) en la primera visita de sesión (`sessionStorage['aqualife:preloaded']`), vinculado a `document.fonts.ready` + decodificación de imagen LCP (`2000 ms` timeout de seguridad) y encadenado al Bloque 1 del Hero.
+  - **Transiciones entre módulos:** coreografía GPU (`transform`, `opacity`, `clip-path`) con `header-cascade`, `stagger-group`, `clip-media` (parallax sutil solo desktop), `scrub-line` cross-browser y velos tonales discretos (`.section-seam-*`).
+  - **Verificado:** `npx astro check` (0 errores), `npm test` (22/22), `npm run build` y auditoría en Chrome a `390 px` (touch), `768 px`, `1440 px`, `prefers-reduced-motion: reduce` y páginas internas (`/productos/`, `/proceso/`, `/reparto/`) con 0 errores de consola.
+
 ## Pendientes
 
 ### Del dueño (bloquean indexar el sitio)
@@ -30,8 +40,9 @@
 7. **Dominio propio**, si se compra: en `astro.config.mjs`, `site` pasa a ser el dominio y `base` pasa a `'/'`. Luego se configura en *Settings → Pages*.
 8. Con todo lo anterior listo: `indexable: true` en `src/data/site.ts`, y validar el JSON-LD en el Rich Results Test de Google.
 
-### Técnicos (opcionales)
+### Técnicos (opcionales / limpieza rápida)
 
+- **Limpieza pendiente:** eliminar los dos scripts heredados ya sin referencias (`git rm src/scripts/reveal.ts src/scripts/hero-scrub.ts`).
 - `DESIGN.md` con el sistema de diseño (hoy vive en `src/styles/global.css` y en este archivo).
 - Más tests: `schema.ts` (JSON-LD) y la lógica de `src/scripts/order-form.ts`.
 - Si se agregan redes sociales en `business.social`, revisar el footer y el `sameAs` del JSON-LD.
@@ -74,7 +85,8 @@ Toma el lenguaje de la etiqueta del bidón y del informe sanitario: tinta azul m
   - el Hero funciona sin JS mostrando el Bloque 1 y la imagen LCP estática.
 - **Espacios en Astro:** un salto de línea antes de una etiqueta inline se pierde («se sellaantes»). Usa `{' '}`.
 - **JSON-LD:** se genera desde `src/lib/schema.ts` y se escapa `<` en `BaseLayout`.
-- **Dev server:** `npx astro dev --background` (ver `AGENTS.md`). La URL local es http://localhost:4321/aqua-life/.
+- **Triggers globales (`ScrollTrigger`):** cualquier toggle persistente tras pasar el Hero (`Header` adaptativo, `WhatsAppFloat`) debe llevar `end: 'max'` para no perder `onEnter` en saltos rápidos o anclas; no activar `limitCallbacks: true`.
+- **Dev server y auditoría Chrome en Windows:** para pruebas locales con Chrome DevTools MCP, levantar `npx astro preview --port 4321 --host 127.0.0.1` (o `npm run dev`) como daemon fuera del sandbox; pasar siempre `waitForStableDom: false` y callbacks síncronos en `evaluate_script` (sin `setTimeout` largos) para evitar bloqueos sobre páginas animadas. La URL local es http://localhost:4321/aqua-life/.
 
 ## Verificación antes de dar algo por terminado
 
