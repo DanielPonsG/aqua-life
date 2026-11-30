@@ -1,10 +1,11 @@
 ---
-/** Cierre de página: el pedido por WhatsApp, con la hora de corte. */
+/** Cierre de página: armar el pedido (o escribir por WhatsApp), con la hora de corte. */
 import Container from '@/components/ui/Container.astro';
 import Button from '@/components/ui/Button.astro';
 import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
 import Photo from '@/components/ui/Photo.astro';
 import { business } from '@/data/business';
+import { orderFormHref } from '@/lib/order';
 import cierreVaso from '@/assets/images/ambiente/cierre-vaso.webp';
 
 interface Props {
@@ -23,11 +24,16 @@ const { title = 'Pide tu agua por WhatsApp', class: className } = Astro.props;
         Lo que pides antes de las {business.cutoffTime} normalmente llega el mismo día. Pagas al recibir.
       </p>
       <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+        <Button href={orderFormHref()} iconRight="lucide:arrow-right">Armar mi pedido</Button>
         <WhatsAppButton />
-        <Button href={`tel:${business.phone}`} variant="ghost" icon="lucide:phone">
-          Llamar al {business.phoneDisplay}
-        </Button>
       </div>
+      <p class="mt-5 text-fg-muted">
+        ¿Prefieres llamar?{' '}<a
+          href={`tel:${business.phone}`}
+          class="inline-flex min-h-12 items-center font-semibold text-brand underline underline-offset-4 hover:text-brand-strong"
+          >{business.phoneDisplay}</a
+        >
+      </p>
     </div>
     <div data-motion="clip-media" data-parallax="true" class="overflow-hidden rounded-label bg-surface md:col-span-5">
       <Photo

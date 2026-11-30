@@ -4,7 +4,7 @@
  * Usa los plugins profesionales incluidos en GSAP 3.15 (`DrawSVGPlugin`,
  * `MotionPathPlugin`, `MorphSVGPlugin`) sobre un esquema técnico SVG ligero:
  * - 01 Filtros: partículas de sedimento retenidas + cambio de flujo a agua clara.
- * - 02 Ósmosis inversa: membrana semipermeable separando agua pura y rechazo de sales.
+ * - 02 Osmosis inversa: membrana semipermeable separando agua pura y rechazo de sales.
  * - 03 Luz ultravioleta: pulsos UV-C limpios (GPU scale/opacity) sin filtros blur pesados.
  * - 04 Ozono y sellado: llenado del bidón 20 L con onda `MorphSVG`, microburbujas O₃
  *   y descenso hermético del sello azul `#2BB3E6`.
@@ -48,6 +48,9 @@ export function initPurificationMotion(): () => void {
     const readoutTitle = root.querySelector<HTMLElement>('[data-pmg-title]');
     const readoutDetail = root.querySelector<HTMLElement>('[data-pmg-detail]');
     const readoutTag = root.querySelector<HTMLElement>('[data-pmg-tag]');
+    const readout = root.querySelector<HTMLElement>('[data-pmg-readout]');
+    // El panel se anuncia solo cuando la persona elige una etapa, no en cada avance automático.
+    const setAnnounce = (on: boolean) => readout?.setAttribute('aria-live', on ? 'polite' : 'off');
 
     let activeStage = 0; // 0..3
     let autoCycle = true;
@@ -62,7 +65,7 @@ export function initPurificationMotion(): () => void {
       stageBtns.forEach((btn, i) => {
         const selected = i === index;
         btn.dataset.active = selected ? 'true' : 'false';
-        btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+        btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
       });
 
       if (allBtn) {
@@ -98,7 +101,10 @@ export function initPurificationMotion(): () => void {
 
       const handlers: Array<{ el: HTMLButtonElement; fn: () => void }> = [];
       stageBtns.forEach((btn, idx) => {
-        const fn = () => applyStageUI(idx, true);
+        const fn = () => {
+          setAnnounce(true);
+          applyStageUI(idx, true);
+        };
         btn.addEventListener('click', fn);
         handlers.push({ el: btn, fn });
       });
@@ -190,7 +196,7 @@ export function initPurificationMotion(): () => void {
         });
       }
 
-      // 4. ETAPA 02 · Ósmosis inversa: agua pura atraviesa membrana; sales rebotan a rechazo
+      // 4. ETAPA 02 · Osmosis inversa: agua pura atraviesa membrana; sales rebotan a rechazo
       const pureOsmosis = gsap.utils.toArray<SVGElement>('[data-pmg-osmosis-pure]', root);
       const pathOsmPure = root.querySelector<SVGPathElement>('[data-pmg-path="osmosis-pure"]');
       if (pathOsmPure) {
@@ -350,7 +356,7 @@ export function initPurificationMotion(): () => void {
       setPlaybackState(running);
       if (toggleBtn) toggleBtn.setAttribute('aria-pressed', isPaused ? 'true' : 'false');
       if (toggleLabel) toggleLabel.textContent = isPaused ? 'Reanudar' : 'Pausar';
-      if (statusText) statusText.textContent = isPaused ? 'En pausa' : 'Flujo en vivo';
+      if (statusText) statusText.textContent = isPaused ? 'En pausa' : 'Reproduciendo';
     };
 
     const stopCycleTimer = (): void => {
@@ -373,6 +379,7 @@ export function initPurificationMotion(): () => void {
       const fn = () => {
         autoCycle = false;
         stopCycleTimer();
+        setAnnounce(true);
         applyStageUI(idx, true);
       };
       btn.addEventListener('click', fn);
@@ -381,6 +388,7 @@ export function initPurificationMotion(): () => void {
 
     const onAllClick = () => {
       autoCycle = true;
+      setAnnounce(false);
       applyStageUI(activeStage, false);
       startCycleTimer();
     };

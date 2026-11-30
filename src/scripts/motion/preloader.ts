@@ -58,6 +58,8 @@ export function initPreloader(callbacks: PreloaderCallbacks = {}): void {
   const progressBar = overlay.querySelector<HTMLElement>('[data-preloader-bar]');
   const percentEl = overlay.querySelector<HTMLElement>('[data-preloader-percent]');
 
+  // Marca que el módulo tomó el control: el respaldo inline de <head> ya no debe ocultarlo.
+  root.dataset.preloaderState = 'running';
   lockScroll('preloader');
   callbacks.onPrepareHero?.();
 
@@ -110,6 +112,7 @@ export function initPreloader(callbacks: PreloaderCallbacks = {}): void {
           // Navegación privada o storage deshabilitado: continuar sin error.
         }
         delete root.dataset.preloader;
+        delete root.dataset.preloaderState;
         overlay.hidden = true;
         overlay.setAttribute('aria-hidden', 'true');
         unlockScroll('preloader');

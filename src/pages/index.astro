@@ -5,7 +5,6 @@ import FactsStrip from '@/components/sections/FactsStrip.astro';
 import ProductsPreview from '@/components/sections/ProductsPreview.astro';
 import QualityBand from '@/components/sections/QualityBand.astro';
 import PurificationMotionGraphic from '@/components/sections/PurificationMotionGraphic.astro';
-import ProcessRoute from '@/components/sections/ProcessRoute.astro';
 import DeliveryOverview from '@/components/sections/DeliveryOverview.astro';
 import PlantVisit from '@/components/sections/PlantVisit.astro';
 import Faq from '@/components/sections/Faq.astro';
@@ -24,11 +23,12 @@ import { communes } from '@/data/coverage';
   <Hero />
   <FactsStrip />
   <ProductsPreview />
-  <QualityBand />
-  <PurificationMotionGraphic variant="compact" class="border-t border-ink-soft" />
-  <ProcessRoute />
+  <!-- Comuna y plazo justo después de los precios (principio 2 de PRODUCT.md). -->
   <DeliveryOverview />
-  <PlantVisit class="section-seam-from-surface" />
+  <QualityBand />
+  <!-- El detalle etapa por etapa (ProcessRoute) vive en /proceso/; aquí basta el diagrama compacto. -->
+  <PurificationMotionGraphic variant="compact" class="border-t border-ink-soft" />
+  <PlantVisit />
   <Faq items={faq} withPhoto class="section-seam-from-bg bg-surface" />
   <FinalCta />
 </BaseLayout>

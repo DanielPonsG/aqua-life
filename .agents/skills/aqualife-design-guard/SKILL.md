@@ -20,7 +20,7 @@ Follow this checklist whenever editing components, styles, or data in AquaLife.
 - Wrap every internal route and `/public` asset path with `url()` from `src/lib/url.ts` (site lives under `/aqua-life/`).
 - Keep trailing slashes (`url('/productos/')`, `trailingSlash: 'always'`).
 - Read all business data (prices, hours, cutoff, communes, steps) from `src/data/` — never hardcode prices or phone numbers in components.
-- Generate all WhatsApp URLs exclusively through `src/lib/whatsapp.ts` (`waLink`, `orderMessage`, `productWaLink`, `communeWaLink`).
+- Generate all WhatsApp URLs exclusively through `src/lib/whatsapp.ts` (`waLink`, `orderMessage`, `productInquiryWaLink`, `otherCommuneWaLink`); links to the order form via `orderFormHref()` in `src/lib/order.ts`.
 - Never claim certifications, sanitary resolutions, or customer counts not backed by `PRODUCT.md`.
 
 ## 3. Accessibility, Motion & Performance

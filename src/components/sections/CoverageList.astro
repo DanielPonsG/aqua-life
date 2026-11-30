@@ -1,16 +1,15 @@
 ---
-/** Lista interactiva de comunas de reparto: tocar una comuna abre WhatsApp con ella prellenada. */
+/** Lista de comunas de reparto: tocar una comuna abre «Arma tu pedido» con ella ya elegida. */
 import { Icon } from 'astro-icon/components';
 import { communes } from '@/data/coverage';
-import { business } from '@/data/business';
-import { communeWaLink, waLink } from '@/lib/whatsapp';
+import { orderFormHref } from '@/lib/order';
+import { otherCommuneWaLink } from '@/lib/whatsapp';
 
 interface Props {
   class?: string;
 }
 
 const { class: className } = Astro.props;
-const otherCommuneLink = waLink(`Hola ${business.name}, ¿reparten en mi comuna? Estoy en `);
 ---
 
 <div class={className}>
@@ -23,20 +22,18 @@ const otherCommuneLink = waLink(`Hola ${business.name}, ¿reparten en mi comuna?
       communes.map((commune) => (
         <li data-motion-item class="border-b border-line">
           <a
-            href={communeWaLink(commune)}
+            href={orderFormHref({ commune })}
             data-commune-link={commune}
-            target="_blank"
-            rel="noopener"
-            aria-label={`Pedir agua con reparto en ${commune} por WhatsApp`}
-            class="group flex min-h-14 items-center justify-between gap-2 rounded-label pr-3 font-medium text-ink transition-colors hover:text-wa"
+            aria-label={`${commune}: armar pedido con reparto`}
+            class="group flex min-h-14 items-center justify-between gap-2 rounded-label pr-3 font-medium text-ink transition-colors hover:text-brand"
           >
             <span class="flex items-center gap-2.5">
-              <Icon name="lucide:map-pin" class="size-4 shrink-0 text-brand transition-colors group-hover:text-wa" aria-hidden="true" />
+              <Icon name="lucide:map-pin" class="size-4 shrink-0 text-brand" aria-hidden="true" />
               <span>{commune}</span>
             </span>
             <Icon
-              name="lucide:arrow-up-right"
-              class="size-4 shrink-0 text-fg-muted opacity-50 transition-[transform,opacity,color] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-wa group-hover:opacity-100"
+              name="lucide:arrow-right"
+              class="size-4 shrink-0 text-fg-muted opacity-50 transition-[transform,opacity,color] group-hover:translate-x-0.5 group-hover:text-brand group-hover:opacity-100"
               aria-hidden="true"
             />
           </a>
@@ -45,11 +42,12 @@ const otherCommuneLink = waLink(`Hola ${business.name}, ¿reparten en mi comuna?
     }
   </ul>
   <p class="mt-4 text-sm text-fg-muted">
-    Toca tu comuna para pedir directo por WhatsApp. ¿Otra comuna?{' '}<a
-      href={otherCommuneLink}
+    Toca tu comuna para armar tu pedido. ¿Otra comuna?{' '}<a
+      href={otherCommuneWaLink()}
       target="_blank"
       rel="noopener"
-      class="font-semibold text-wa underline underline-offset-4 hover:text-wa-strong">Consúltanos aquí</a
-    >.
+      class="inline-flex min-h-12 items-center font-semibold text-wa underline underline-offset-4 hover:text-wa-strong"
+      >Consúltanos por WhatsApp</a
+    >
   </p>
 </div>

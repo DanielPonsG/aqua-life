@@ -1,12 +1,16 @@
 ---
-/** Botón verde que abre WhatsApp con un mensaje ya escrito. */
+/**
+ * Botón verde que abre WhatsApp con un mensaje ya escrito.
+ * La etiqueta genérica es «Escríbenos por WhatsApp»: «Pedir por WhatsApp» queda reservada para el
+ * envío del formulario, que es el único que manda el pedido completo.
+ */
 import Button from './Button.astro';
 import { waLink } from '@/lib/whatsapp';
 
 interface Props {
   /** Mensaje prellenado; por defecto el mensaje general del negocio. */
   message?: string;
-  /** Enlace ya armado (p. ej. productWaLink). Tiene prioridad sobre `message`. */
+  /** Enlace ya armado (p. ej. productInquiryWaLink). Tiene prioridad sobre `message`. */
   href?: string;
   size?: 'md' | 'sm';
   block?: boolean;
@@ -20,5 +24,5 @@ const url = href ?? waLink(message);
 ---
 
 <Button href={url} variant="whatsapp" external size={size} block={block} class={className} aria-label={ariaLabel}>
-  <slot>Pedir por WhatsApp</slot>
+  <slot>Escríbenos por WhatsApp</slot>
 </Button>

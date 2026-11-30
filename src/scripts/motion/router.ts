@@ -210,106 +210,212 @@ function bindMobileMenu(): CleanupFn {
   const menu = document.getElementById('menu-movil');
   if (!menu) return () => undefined;
 
-  const onToggle = (event: Event) => {
-    const open = (event as ToggleEvent).newState === 'open';
+  const popoverMenu = menu as HTMLElement & { hidePopover?: () => void };
+  const supportsPopover = 'popover' in HTMLElement.prototype;
+  const openers = Array.from(document.querySelectorAll<HTMLButtonElement>('[popovertarget="menu-movil"]'));
+  const mainOpener = openers.find((btn) => !btn.hasAttribute('popovertargetaction'));
+  let open = false;
+
+  const setInert = (on: boolean) => {
     for (const el of document.body.children) {
-      if (el !== menu && el.tagName !== 'SCRIPT') (el as HTMLElement).inert = open;
+      if (el !== menu && el.tagName !== 'SCRIPT') (el as HTMLElement).inert = on;
     }
-    if (open) {
-      lockScroll('menu');
-      menu.querySelector<HTMLElement>('a[href]')?.focus();
+  };
+  const onOpened = () => {
+    open = true;
+    setInert(true);
+    lockScroll('menu');
+    menu.querySelector<HTMLElement>('a[href]')?.focus();
+  };
+  // Se quita `inert` antes de cerrar para que el foco pueda volver al botón del menú.
+  const onClosing = () => {
+    open = false;
+    setInert(false);
+    unlockScroll('menu');
+  };
+
+  // Respaldo sin Popover API (p. ej. Safari de iOS 16): la clase `is-open` muestra el menú.
+  const setFallbackOpen = (next: boolean) => {
+    if (next === open) return;
+    if (next) {
+      menu.classList.add('is-open');
+      onOpened();
     } else {
-      unlockScroll('menu');
+      onClosing();
+      menu.classList.remove('is-open');
+      mainOpener?.focus();
     }
   };
 
-  menu.addEventListener('toggle', onToggle);
+  const close = () => {
+    if (!open) return;
+    if (supportsPopover) {
+      try {
+        popoverMenu.hidePopover?.();
+      } catch {
+        // Ignorar si el navegador ya desmontó el popover.
+      }
+    } else {
+      setFallbackOpen(false);
+    }
+  };
+
+  const onBeforeToggle = (event: Event) => {
+    if ((event as ToggleEvent).newState === 'closed') onClosing();
+  };
+  const onToggle = (event: Event) => {
+    if ((event as ToggleEvent).newState === 'open') onOpened();
+  };
+  const onOpenerClick = (event: Event) => {
+    const action = (event.currentTarget as HTMLElement).getAttribute('popovertargetaction');
+    setFallbackOpen(action === 'hide' ? false : action === 'show' ? true : !open);
+  };
+  const onKeydown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && open) setFallbackOpen(false);
+  };
+
+  // Si el menú queda abierto al pasar a tablet/desktop (rotación), se cierra: ahí está oculto.
+  const desktopQuery = window.matchMedia('(min-width: 768px)');
+  const onBreakpoint = (event: MediaQueryListEvent) => {
+    if (event.matches) close();
+  };
+
+  if (supportsPopover) {
+    menu.addEventListener('beforetoggle', onBeforeToggle);
+    menu.addEventListener('toggle', onToggle);
+  } else {
+    openers.forEach((btn) => btn.addEventListener('click', onOpenerClick));
+    document.addEventListener('keydown', onKeydown);
+  }
+  desktopQuery.addEventListener('change', onBreakpoint);
 
   return () => {
+    menu.removeEventListener('beforetoggle', onBeforeToggle);
     menu.removeEventListener('toggle', onToggle);
-    if (menu.matches(':popover-open')) {
+    openers.forEach((btn) => btn.removeEventListener('click', onOpenerClick));
+    document.removeEventListener('keydown', onKeydown);
+    desktopQuery.removeEventListener('change', onBreakpoint);
+    if (supportsPopover && menu.matches(':popover-open')) {
       try {
-        (menu as HTMLElement & { hidePopover?: () => void }).hidePopover?.();
+        popoverMenu.hidePopover?.();
       } catch {
         // Ignorar si el navegador ya desmontó el popover.
       }
     }
-    for (const el of document.body.children) {
-      if (el.tagName !== 'SCRIPT') (el as HTMLElement).inert = false;
-    }
+    menu.classList.remove('is-open');
+    setInert(false);
     unlockScroll('menu');
   };
 }
 
-async function mountCurrentPage(seq: number, coldInitialLoad: boolean): Promise<void> {
-  initMotionCore();
+function hidePreloaderOverlay(): void {
+  delete document.documentElement.dataset.preloader;
+  const overlay = document.querySelector<HTMLElement>('[data-preloader-overlay]');
+  if (overlay) {
+    overlay.hidden = true;
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+}
 
-  registerPageCleanup(bindMobileMenu());
-  registerPageCleanup(bindFaqRefresh());
+/**
+ * Monta un módulo aislado: si su import o su init fallan (red, bloqueador, despliegue nuevo),
+ * se registra el error y los módulos siguientes igual se montan.
+ */
+async function mountStep(name: string, step: () => Promise<void> | void): Promise<void> {
+  try {
+    await step();
+  } catch (error) {
+    console.error(`[AquaLife] No se pudo iniciar «${name}».`, error);
+  }
+}
+
+async function mountCurrentPage(seq: number, coldInitialLoad: boolean): Promise<void> {
+  const stale = () => seq !== navigationSeq;
+
+  await mountStep('motion-core', () => {
+    initMotionCore();
+    registerPageCleanup(bindMobileMenu());
+    registerPageCleanup(bindFaqRefresh());
+  });
 
   // 1. Hero + Preloader (solo en portada `/`)
-  const hasHero = !!document.querySelector('[data-hero-scrub]');
-  if (hasHero) {
-    const [{ initHeroMotion, playHeroIntro, prepareHeroForPreloader }, { initPreloader }] = await Promise.all([
-      import('./hero'),
-      import('./preloader'),
-    ]);
-    if (seq !== navigationSeq) return;
+  if (document.querySelector('[data-hero-scrub]')) {
+    await mountStep('hero', async () => {
+      try {
+        const [{ initHeroMotion, playHeroIntro, prepareHeroForPreloader }, { initPreloader }] = await Promise.all([
+          import('./hero'),
+          import('./preloader'),
+        ]);
+        if (stale()) return;
 
-    const cleanupHero = initHeroMotion();
-    registerPageCleanup(cleanupHero);
+        registerPageCleanup(initHeroMotion());
 
-    if (coldInitialLoad && document.documentElement.dataset.preloader === 'active') {
-      initPreloader({
-        onPrepareHero: prepareHeroForPreloader,
-        onRevealHero: playHeroIntro,
-      });
-    } else {
-      // Asegurar que el preloader nunca aparezca en navegaciones internas de ClientRouter.
-      delete document.documentElement.dataset.preloader;
-      const overlay = document.querySelector<HTMLElement>('[data-preloader-overlay]');
-      if (overlay) {
-        overlay.hidden = true;
-        overlay.setAttribute('aria-hidden', 'true');
+        if (coldInitialLoad && document.documentElement.dataset.preloader === 'active') {
+          initPreloader({
+            onPrepareHero: prepareHeroForPreloader,
+            onRevealHero: playHeroIntro,
+          });
+        } else {
+          // Asegurar que el preloader nunca aparezca en navegaciones internas de ClientRouter.
+          hidePreloaderOverlay();
+        }
+      } catch (error) {
+        // Sin el módulo del Hero no hay quien cierre el preloader: se oculta aquí.
+        hidePreloaderOverlay();
+        throw error;
       }
-    }
+    });
   }
+  if (stale()) return;
 
   // 2. Coreografía de secciones, Header adaptativo y barra WhatsApp móvil
-  const cleanupSections = initSectionMotion();
-  registerPageCleanup(cleanupSections);
+  await mountStep('sections', () => {
+    registerPageCleanup(initSectionMotion());
+  });
 
   // 3. Motion Graphics del proceso de purificación (code-split)
   if (document.querySelector('[data-purification-stage]')) {
-    const { initPurificationMotion } = await import('./purification');
-    if (seq !== navigationSeq) return;
-    registerPageCleanup(initPurificationMotion());
+    await mountStep('purification', async () => {
+      const { initPurificationMotion } = await import('./purification');
+      if (!stale()) registerPageCleanup(initPurificationMotion());
+    });
   }
+  if (stale()) return;
 
   // 4. Mapa esquemático interactivo de cobertura (code-split)
   if (document.querySelector('[data-coverage-map]')) {
-    const { initCoverageMap } = await import('./coverage-map');
-    if (seq !== navigationSeq) return;
-    registerPageCleanup(initCoverageMap());
+    await mountStep('coverage-map', async () => {
+      const { initCoverageMap } = await import('./coverage-map');
+      if (!stale()) registerPageCleanup(initCoverageMap());
+    });
   }
+  if (stale()) return;
 
   // 5. Formulario «Arma tu pedido» y calculadora de consumo (code-split)
   if (document.querySelector('[data-order-form], [data-water-calc]')) {
-    const { initOrderFormsOnPage } = await import('../order-form');
-    if (seq !== navigationSeq) return;
-    registerPageCleanup(initOrderFormsOnPage());
+    await mountStep('order-form', async () => {
+      const { initOrderFormsOnPage } = await import('../order-form');
+      if (!stale()) registerPageCleanup(initOrderFormsOnPage());
+    });
   }
+  if (stale()) return;
 
   // 6. Indicador vivo de hora de corte en horario de Chile (code-split)
   if (document.querySelector('[data-cutoff-live]')) {
-    const { initCutoffBadges } = await import('../cutoff-badge');
-    if (seq !== navigationSeq) return;
-    registerPageCleanup(initCutoffBadges());
+    await mountStep('cutoff-badge', async () => {
+      const { initCutoffBadges } = await import('../cutoff-badge');
+      if (!stale()) registerPageCleanup(initCutoffBadges());
+    });
   }
 
-  if (seq !== navigationSeq) return;
+  if (stale()) return;
   requestAnimationFrame(() => {
-    if (seq === navigationSeq) refreshMotion();
+    if (seq !== navigationSeq) return;
+    // Carga directa con ancla (p. ej. /productos/?producto=…#pedido abierto en otra pestaña):
+    // el salto nativo es suave (`scroll-behavior: smooth`) y Lenis lo corta al iniciarse,
+    // así que se repite aquí, ya con el contenido montado.
+    if (coldInitialLoad && window.location.hash) resetScrollForNavigation(true);
+    refreshMotion();
   });
 }
 

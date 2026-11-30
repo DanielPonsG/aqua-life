@@ -2,13 +2,15 @@
 /**
  * «Arma tu pedido»: abre WhatsApp con el pedido escrito.
  * Mejora progresiva: sin JS el formulario igual abre WhatsApp con un mensaje general;
- * con JS (src/scripts/order-form.ts) arma el mensaje y calcula el total referencial.
+ * con JS (src/scripts/order-form.ts) arma el mensaje, calcula el total referencial,
+ * muestra la vista previa y abre WhatsApp con `waLink()` (el mismo formato de los tests).
  */
 import { Icon } from 'astro-icon/components';
 import { products } from '@/data/products';
 import { communes, OTHER_COMMUNE } from '@/data/coverage';
 import { business } from '@/data/business';
 import { formatCLP } from '@/lib/format';
+import { MAX_QTY, MIN_QTY } from '@/lib/order';
 import { waBase } from '@/lib/whatsapp';
 
 // Solo los datos que necesita el script del navegador (sin imágenes).
@@ -23,7 +25,7 @@ const first = products[0];
 
 const fieldLabel = 'block font-display text-label font-semibold uppercase text-fg-muted font-wide';
 const control =
-  'block min-h-12 w-full rounded-label border border-ink/30 bg-white px-4 text-base text-ink placeholder:text-fg-muted focus:border-brand focus:outline-2 focus:outline-offset-0 focus:outline-brand';
+  'block min-h-12 w-full rounded-label border border-line-strong bg-white px-4 text-base text-ink placeholder:text-fg-muted focus:border-brand focus:outline-2 focus:outline-offset-0 focus:outline-brand';
 ---
 
 <form
@@ -33,6 +35,7 @@ const control =
   target="_blank"
   data-order-form
   data-products={JSON.stringify(clientProducts)}
+  data-other-commune-value={OTHER_COMMUNE}
   aria-labelledby="pedido-titulo"
   class="rounded-label border border-line bg-white p-5 sm:p-8"
 >
@@ -46,7 +49,7 @@ const control =
         products.map((p, i) => (
           <label class="relative cursor-pointer">
             <input type="radio" name="producto" value={p.id} checked={i === 0} class="peer sr-only" />
-            <span class="inline-flex min-h-11 items-center rounded-label border border-line px-4 font-medium transition-colors peer-checked:border-ink peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand hover:border-ink">
+            <span class="inline-flex min-h-12 items-center rounded-label border border-line px-4 font-medium transition-colors peer-checked:border-ink peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand hover:border-ink">
               {p.shortLabel}
             </span>
           </label>
@@ -64,7 +67,7 @@ const control =
           type="button"
           data-step="-1"
           hidden
-          class="inline-flex size-12 shrink-0 items-center justify-center rounded-l-label border border-r-0 border-ink/30 text-ink hover:bg-surface disabled:opacity-40"
+          class="inline-flex size-12 shrink-0 items-center justify-center rounded-l-label border border-r-0 border-line-strong text-ink hover:bg-surface disabled:opacity-40"
           aria-label="Uno menos"
         >
           <Icon name="lucide:minus" class="size-5" aria-hidden="true" />
@@ -73,19 +76,20 @@ const control =
           id="pedido-cantidad"
           type="number"
           inputmode="numeric"
-          min="1"
-          max="50"
+          min={MIN_QTY}
+          max={MAX_QTY}
           step="1"
           value="1"
           required
           data-order-qty
+          aria-describedby="pedido-cantidad-nota"
           class:list={[control, 'text-center tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none']}
         />
         <button
           type="button"
           data-step="1"
           hidden
-          class="inline-flex size-12 shrink-0 items-center justify-center rounded-r-label border border-l-0 border-ink/30 text-ink hover:bg-surface disabled:opacity-40"
+          class="inline-flex size-12 shrink-0 items-center justify-center rounded-r-label border border-l-0 border-line-strong text-ink hover:bg-surface disabled:opacity-40"
           aria-label="Uno más"
         >
           <Icon name="lucide:plus" class="size-5" aria-hidden="true" />
@@ -99,13 +103,16 @@ const control =
               data-qty-preset={n}
               data-active={n === 1 ? 'true' : 'false'}
               aria-pressed={n === 1 ? 'true' : 'false'}
-              class="inline-flex min-h-9 min-w-10 cursor-pointer items-center justify-center rounded-label border border-line px-2.5 font-display text-xs font-semibold tabular-nums text-fg-muted transition-colors hover:border-ink hover:text-ink data-[active=true]:border-ink data-[active=true]:bg-ink data-[active=true]:text-white"
+              class="inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-label border border-line px-3 font-display text-sm font-semibold tabular-nums text-fg-muted transition-colors hover:border-ink hover:text-ink data-[active=true]:border-ink data-[active=true]:bg-ink data-[active=true]:text-white"
             >
               ×{n}
             </button>
           ))
         }
       </div>
+      <p id="pedido-cantidad-nota" data-qty-note aria-live="polite" class="mt-2 text-sm text-fg-muted">
+        Hasta {MAX_QTY} por pedido.
+      </p>
     </div>
 
     <div>
@@ -122,12 +129,21 @@ const control =
           aria-hidden="true"
         />
       </div>
+      <div data-other-commune hidden class="mt-3">
+        <label for="pedido-otra-comuna" class={fieldLabel}>¿Qué comuna?</label>
+        <input
+          id="pedido-otra-comuna"
+          type="text"
+          autocomplete="address-level2"
+          placeholder="Escribe tu comuna"
+          data-order-other-commune
+          class:list={[control, 'mt-2']}
+        />
+      </div>
     </div>
 
     <div class="sm:col-span-2">
-      <label for="pedido-direccion" class={fieldLabel}>
-        Dirección <span class="font-sans font-normal normal-case tracking-normal">(opcional)</span>
-      </label>
+      <label for="pedido-direccion" class={fieldLabel}>Dirección</label>
       <input
         id="pedido-direccion"
         type="text"
@@ -142,15 +158,24 @@ const control =
   <input type="hidden" name="text" value={business.defaultMessage} data-order-text />
 
   <div class="mt-8 rule-perforated"></div>
+
+  <details data-order-preview hidden class="group mt-4">
+    <summary
+      class="inline-flex min-h-12 cursor-pointer list-none items-center gap-2 font-semibold text-brand underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden"
+    >
+      Ver el mensaje que se enviará
+      <Icon name="lucide:chevron-down" class="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+    </summary>
+    <p data-order-preview-text class="mt-1 text-[0.9375rem] whitespace-pre-line text-ink"></p>
+  </details>
+
   <div class="mt-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
     <p class="flex flex-col">
       <span class="font-display text-label font-semibold uppercase text-fg-muted font-wide">Total referencial</span>
-      <output
-        class="font-display text-3xl font-extrabold tabular-nums font-expanded"
-        data-order-total
-        aria-live="polite"
-        for="pedido-cantidad">{formatCLP(first.price)}</output
+      <span class="font-display text-3xl font-extrabold tabular-nums font-expanded" data-order-total aria-hidden="true"
+        >{formatCLP(first.price)}</span
       >
+      <output class="sr-only" data-order-total-sr for="pedido-cantidad">Total referencial: {formatCLP(first.price)}</output>
     </p>
     <button
       type="submit"
@@ -160,4 +185,9 @@ const control =
       Pedir por WhatsApp
     </button>
   </div>
+  <noscript>
+    <p class="mt-4 text-sm text-fg-muted">
+      Sin JavaScript se abre WhatsApp con un saludo: escribe ahí el producto, la cantidad, tu comuna y tu dirección.
+    </p>
+  </noscript>
 </form>

@@ -41,9 +41,10 @@ export const orderMessage = ({ product, quantity = 1, commune, address }: OrderI
   return lines.join('\n');
 };
 
-/** Enlace de pedido rápido para un producto (1 unidad). */
-export const productWaLink = (product: Product): string => waLink(orderMessage({ product }));
 
-/** Enlace rápido para pedir reparto indicando la comuna seleccionada. */
-export const communeWaLink = (commune: string): string =>
-  waLink(`Hola ${business.name}, quiero pedir agua purificada con reparto en ${commune}.`);
+/** Consulta por un producto sin precio fijo (p. ej. el dispensador). */
+export const productInquiryWaLink = (product: Pick<Product, 'name'>): string =>
+  waLink(`Hola ${business.name}, quiero consultar por el ${product.name.toLowerCase()}.`);
+
+/** Consulta de cobertura: la frase queda abierta para que el cliente escriba su comuna. */
+export const otherCommuneWaLink = (): string => waLink(`Hola ${business.name}, ¿reparten en mi comuna? Estoy en `);

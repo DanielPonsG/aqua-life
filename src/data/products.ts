@@ -58,3 +58,6 @@ export const products: Product[] = [
 ];
 
 export const getProduct = (id: string): Product | undefined => products.find((p) => p.id === id);
+
+/** Producto de recarga de 20 L: lo citan el Hero, la franja de datos y el estimador de consumo. */
+export const RECHARGE_PRODUCT_ID = 'recarga-20';

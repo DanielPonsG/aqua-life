@@ -36,6 +36,8 @@ export interface Business {
   /** Hora límite para entrega el mismo día ("13:00"). */
   cutoffTime: string;
   hours: OpeningHours[];
+  /** Festivos sin reparto, `YYYY-MM-DD` (fecha de Chile). Los usa el reloj de corte. */
+  holidays: string[];
   payment: string[];
   social: { instagram?: string; facebook?: string };
 }
@@ -57,6 +59,10 @@ export interface Product {
 export interface ProcessStep {
   number: string;
   title: string;
+  /** Nombre corto para pestañas y chips (Hero y diagrama). */
+  shortLabel: string;
+  /** Etiqueta breve del diagrama del proceso. */
+  tag: string;
   summary: string;
   detail: string;
   photo: Photo;

@@ -1,13 +1,14 @@
 ---
 /**
  * Ficha de producto con forma de etiqueta: volumen grande, nombre, troquel
- * y precio tabulado. El CTA abre WhatsApp con el pedido ya escrito.
+ * y precio tabulado. El CTA lleva al formulario «Arma tu pedido» con el producto
+ * ya elegido (en /productos/ el script lo preselecciona sin recargar la página).
  */
 import Photo from '@/components/ui/Photo.astro';
-import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
+import Button from '@/components/ui/Button.astro';
 import type { Product } from '@/data/types';
 import { formatCLP } from '@/lib/format';
-import { productWaLink } from '@/lib/whatsapp';
+import { orderFormHref } from '@/lib/order';
 
 interface Props {
   product: Product;
@@ -53,9 +54,16 @@ const Heading = headingLevel;
         <dt class="font-display text-label font-semibold uppercase text-fg-muted font-wide">Precio</dt>
         <dd class="font-display text-2xl font-bold tabular-nums font-wide">{formatCLP(product.price)}</dd>
       </dl>
-      <WhatsAppButton href={productWaLink(product)} size="sm" block aria-label={`Pedir ${product.name} por WhatsApp`}>
+      <Button
+        href={orderFormHref({ productId: product.id })}
+        size="sm"
+        block
+        iconRight="lucide:arrow-right"
+        data-prefill-product={product.id}
+        aria-label={`Pedir ${product.name}: armar el pedido`}
+      >
         Pedir
-      </WhatsAppButton>
+      </Button>
     </div>
   </div>
 </article>

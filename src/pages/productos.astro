@@ -9,16 +9,27 @@ import ProductCard from '@/components/products/ProductCard.astro';
 import OrderForm from '@/components/products/OrderForm.astro';
 import Faq from '@/components/sections/Faq.astro';
 import FinalCta from '@/components/sections/FinalCta.astro';
-import { products } from '@/data/products';
+import { products, RECHARGE_PRODUCT_ID } from '@/data/products';
 import { business } from '@/data/business';
 import { rechargeIncludes as includes } from '@/data/process';
 import { faqByTags } from '@/data/faq';
 import { formatCLP, joinList } from '@/lib/format';
-import { waLink } from '@/lib/whatsapp';
+import { productInquiryWaLink } from '@/lib/whatsapp';
+import { LITERS_PER_PERSON_DAY, monthlyRefillsLabel } from '@/lib/consumption';
 
 const withPhoto = products.filter((p) => p.photo);
 const withoutPhoto = products.filter((p) => !p.photo);
 const faqItems = faqByTags('pedido', 'pago', 'recarga');
+
+// Estimador de consumo: recargas al mes calculadas desde el supuesto de `src/lib/consumption.ts`.
+const calcOptions = [
+  { label: '1–2', monthly: monthlyRefillsLabel(1, 2), qty: 1 },
+  { label: '3–4', monthly: monthlyRefillsLabel(3, 4), qty: 2 },
+  { label: '5–6', monthly: monthlyRefillsLabel(5, 6), qty: 3 },
+  { label: '7+', monthly: monthlyRefillsLabel(7), qty: 5 },
+];
+const defaultCalc = calcOptions[1];
+const litersLabel = new Intl.NumberFormat('es-CL').format(LITERS_PER_PERSON_DAY);
 ---
 
 <BaseLayout
@@ -63,7 +74,7 @@ const faqItems = faqByTags('pedido', 'pago', 'recarga');
             <div class="flex items-center gap-6">
               <span class="font-display text-xl font-bold font-wide">{formatCLP(product.price)}</span>
               <a
-                href={waLink(`Hola ${business.name}, quiero consultar por el ${product.name.toLowerCase()}.`)}
+                href={productInquiryWaLink(product)}
                 target="_blank"
                 rel="noopener"
                 class="inline-flex min-h-11 items-center gap-2 font-semibold text-wa underline-offset-4 hover:underline"
@@ -87,6 +98,7 @@ const faqItems = faqByTags('pedido', 'pago', 'recarga');
         <!-- Calculadora rápida de consumo (100 % progresiva) -->
         <div
           data-water-calc
+          data-calc-product={RECHARGE_PRODUCT_ID}
           class="rounded-label border border-line bg-white p-5 sm:p-6"
           aria-labelledby="calc-titulo"
         >
@@ -96,12 +108,7 @@ const faqItems = faqByTags('pedido', 'pago', 'recarga');
 
           <div class="mt-4 grid grid-cols-4 gap-2" role="group" aria-label="Cantidad de personas">
             {
-              [
-                { label: '1–2', monthly: '2 recargas / mes', qty: 1 },
-                { label: '3–4', monthly: '3–4 recargas / mes', qty: 2 },
-                { label: '5–6', monthly: '5–6 recargas / mes', qty: 3 },
-                { label: '7+', monthly: '8+ recargas / mes', qty: 5 },
-              ].map((opt, idx) => (
+              calcOptions.map((opt, idx) => (
                 <button
                   type="button"
                   data-calc-people={opt.label}
@@ -119,8 +126,8 @@ const faqItems = faqByTags('pedido', 'pago', 'recarga');
 
           <div aria-live="polite" class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
             <div>
-              <p data-calc-monthly-out class="font-display text-lg font-bold text-ink font-wide">3–4 recargas / mes</p>
-              <p data-calc-order class="text-sm text-fg-muted">2 recargas de 20 L por pedido</p>
+              <p data-calc-monthly-out class="font-display text-lg font-bold text-ink font-wide">{defaultCalc.monthly}</p>
+              <p data-calc-order class="text-sm text-fg-muted">{defaultCalc.qty} recargas de 20 L por pedido</p>
             </div>
             <button
               type="button"
@@ -131,7 +138,7 @@ const faqItems = faqByTags('pedido', 'pago', 'recarga');
               <Icon name="lucide:arrow-up-left" class="size-4" aria-hidden="true" />
             </button>
           </div>
-          <p class="mt-3 text-xs text-fg-muted">Estimación referencial (~1,5 L diarios por persona).</p>
+          <p class="mt-3 text-xs text-fg-muted">Estimación referencial (~{litersLabel} L diarios por persona).</p>
         </div>
 
         <div>

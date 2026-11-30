@@ -4,11 +4,11 @@ import { Icon } from 'astro-icon/components';
 import Container from '@/components/ui/Container.astro';
 import { business } from '@/data/business';
 import { communes } from '@/data/coverage';
-import { getProduct } from '@/data/products';
+import { getProduct, RECHARGE_PRODUCT_ID } from '@/data/products';
 import { formatCLP } from '@/lib/format';
 
 const facts = [
-  { icon: 'lucide:refresh-cw', label: 'Recarga 20 L', value: formatCLP(getProduct('recarga-20')?.price ?? null) },
+  { icon: 'lucide:refresh-cw', label: 'Recarga 20 L', value: formatCLP(getProduct(RECHARGE_PRODUCT_ID)?.price ?? null) },
   { icon: 'lucide:package', label: 'Bidón nuevo', value: formatCLP(getProduct('bidon-20')?.price ?? null) },
   { icon: 'lucide:truck', label: 'Reparto', value: `${communes.length} comunas` },
   { icon: 'lucide:clock', label: 'Mismo día hasta las', value: business.cutoffTime },

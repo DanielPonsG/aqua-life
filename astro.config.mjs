@@ -3,6 +3,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import icon from 'astro-icon';
 import sitemap from '@astrojs/sitemap';
+import { siteSettings } from './src/data/site.ts';
 
 // Fuentes autoalojadas desde los paquetes de Fontsource (solo el subset latin: cubre tildes, ñ, ¿, ¡ y ×).
 // Se usa el provider local para conservar el eje de ancho (wdth) de Archivo, que el provider remoto no entrega.
@@ -68,7 +69,8 @@ export default defineConfig({
   integrations: [
     // Sitio estático: astro-icon inyecta en el HTML solo los íconos que se usan (sin JS).
     icon(),
-    sitemap({ filter: (page) => !page.includes('/404') }),
+    // Mientras el sitio lleve noindex (datos de ejemplo), el sitemap no lista ninguna página.
+    sitemap({ filter: (page) => siteSettings.indexable && !page.includes('/404') }),
   ],
 
   vite: {

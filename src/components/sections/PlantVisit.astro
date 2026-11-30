@@ -24,7 +24,7 @@ const formatHours = (opens: string | null, closes: string | null) =>
 <section id={id} aria-labelledby={`${id}-titulo`} class:list={['py-16 md:py-24', className]}>
   <Container class="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-16">
     <div class="lg:col-span-6">
-      <SectionHeader id={`${id}-titulo`} number={number} eyebrow="Dónde estamos" title="Nuestra planta en Graneros" />
+      <SectionHeader id={`${id}-titulo`} number={number} eyebrow="Dónde estamos" title={`Nuestra planta en ${business.address.commune}`} />
 
       <a
         href={mapsUrl}
@@ -69,9 +69,13 @@ const formatHours = (opens: string | null, closes: string | null) =>
             <a href={`tel:${business.phone}`} class="font-medium text-brand underline-offset-4 hover:underline"
               >{business.phoneDisplay}</a
             >
-            <a href={`mailto:${business.email}`} class="font-medium text-brand underline-offset-4 hover:underline"
-              >{business.email}</a
-            >
+            {
+              business.email && (
+                <a href={`mailto:${business.email}`} class="font-medium text-brand underline-offset-4 hover:underline">
+                  {business.email}
+                </a>
+              )
+            }
           </dd>
         </div>
       </dl>

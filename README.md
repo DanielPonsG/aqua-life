@@ -27,6 +27,7 @@ npm run build                # genera dist/
 npx astro check              # tipos y diagnósticos
 npm test                     # tests (Vitest) de src/lib
 npm run video:frames         # convierte src/assets/video/hero-bidon.mp4 a frames .webp
+npm run icons                # regenera public/icons/*.png desde public/favicon.svg
 ```
 
 ## Dónde se edita cada cosa
@@ -48,7 +49,7 @@ npm run video:frames         # convierte src/assets/video/hero-bidon.mp4 a frame
 
 ```
 .agents/skills/          skills de proyecto (aqualife-design-guard, astro-gsap-transitions)
-public/                  favicon.svg, share.jpg, manifest.webmanifest
+public/                  favicon.svg, share.jpg, icons/ (PNG de la app, `npm run icons`)
 scripts/
 └─ extract-frames.mjs    convierte .mp4 de Google Veo en secuencia .webp (desktop + móvil)
 src/

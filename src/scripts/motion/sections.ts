@@ -97,12 +97,37 @@ function initWhatsAppFloat(mm: gsap.MatchMedia): void {
   });
 }
 
+/**
+ * Oculta la barra fija mientras el formulario «Arma tu pedido» está en pantalla: ahí el único
+ * botón de envío debe ser el del formulario. Funciona también con movimiento reducido (solo CSS).
+ */
+function bindFloatSuppression(): () => void {
+  const bar = document.querySelector<HTMLElement>('[data-wa-float]');
+  const form = document.querySelector<HTMLElement>('[data-order-form]');
+  if (!bar || !form || !('IntersectionObserver' in window)) return () => undefined;
+
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      bar.dataset.suppressed = entry?.isIntersecting ? 'true' : 'false';
+    },
+    { threshold: 0 },
+  );
+  observer.observe(form);
+
+  return () => {
+    observer.disconnect();
+    delete bar.dataset.suppressed;
+  };
+}
+
 export function initSectionMotion(): () => void {
   const headerTrigger = initAdaptiveHeader();
+  const unbindFloatSuppression = bindFloatSuppression();
 
   if (prefersReducedMotion()) {
     return () => {
       headerTrigger?.kill();
+      unbindFloatSuppression();
     };
   }
 
@@ -275,8 +300,8 @@ export function initSectionMotion(): () => void {
       );
     });
 
-    // 5. Bloques simples [data-motion="fade-up"] o [data-reveal]
-    document.querySelectorAll<HTMLElement>('[data-motion="fade-up"], [data-reveal]').forEach((el) => {
+    // 5. Bloques simples [data-motion="fade-up"]
+    document.querySelectorAll<HTMLElement>('[data-motion="fade-up"]').forEach((el) => {
       gsap.from(el, {
         y: 22,
         opacity: 0,
@@ -296,6 +321,7 @@ export function initSectionMotion(): () => void {
 
   return () => {
     headerTrigger?.kill();
+    unbindFloatSuppression();
     mm.revert();
     ctx.revert();
   };

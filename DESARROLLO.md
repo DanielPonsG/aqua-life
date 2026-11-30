@@ -1,6 +1,6 @@
 # AquaLife · Estado y guía para seguir el desarrollo
 
-Última actualización: 29-11-2026. Léelo antes de retomar el trabajo, junto con `PRODUCT.md` (qué es el producto) y `README.md` (stack, comandos, dónde se edita cada dato).
+Última actualización: 30-11-2026 (revisión UX y técnica publicada). Léelo antes de retomar el trabajo, junto con `PRODUCT.md` (qué es el producto) y `README.md` (stack, comandos, dónde se edita cada dato).
 
 ## Estado actual
 
@@ -13,12 +13,24 @@
   - *Modo secuencia de video Google Veo:* al guardar el `.mp4` de 5 s en `src/assets/video/hero-bidon.mp4` y correr `npm run video:frames` (`scripts/extract-frames.mjs`), se extraen ~90 fotogramas `.webp` (desktop y móvil) en `public/assets/hero-frames/` y se actualiza `src/data/hero-frames.json` (`hasSequence: true`) para activar el scrubbing fotograma a fotograma automáticamente (con `dpr <= 1.5` y `createImageBitmap` en móvil).
   - *Preloader «Etiqueta de planta»:* solo en la portada (`/`) en la primera visita de sesión (`sessionStorage`), vinculado a `document.fonts.ready` + decodificación de la imagen LCP (timeout de seguridad `2000 ms`) y encadenado a la entrada del Bloque 1 del Hero.
 - **Imágenes de ejemplo:** 12 fotografías de ejemplo en alta resolución generadas con IA de Google (Nano Banana) + 3 de apoyo de Unsplash (detalle en `src/assets/images/CREDITOS.md`). `src/assets/video/keyframes/01-start-frame.png` y `src/assets/video/PROMPTS-VEO.md` contienen el fotograma inicial y los prompts listos para Google Flow / Veo.
-- **Tests:** Vitest en `src/lib/*.test.ts` (`format`, `cutoff` horario Chile y `whatsapp`, incluido `communeWaLink` — **27 tests**).
+- **Tests:** Vitest en `src/lib/*.test.ts` (`format`, `cutoff` con festivos y horario de verano, `whatsapp`, `order`, `consumption` y `schema` — **52 tests**).
 - **Skills y reglas locales:** `AGENTS.md` actualizado con pautas anti-bloqueo Chrome/Windows; skills de proyecto en `.agents/skills/` (`aqualife-design-guard`, `astro-gsap-transitions`) y skill global `chrome-devtools-windows-audit`.
 - **Sin indexar:** `src/data/site.ts` → `indexable: false`. Todo el sitio lleva `noindex` mientras los datos sean de ejemplo.
 - La web anterior (HTML plano) está en `Desktop/aqua-life`. Solo se rescataron el contenido y los datos; su CSS/JS **no** se reutiliza.
 
-## Último hito (29-11-2026 · v2 Motion Graphics, ClientRouter y Conversión)
+## Último hito (30-11-2026 · Revisión UX y técnica)
+
+Salió de una revisión con Impeccable (diseño 20/36, técnico 13/20). Publicado en `main` el 30-11-2026.
+
+- **Flujo de pedido:** «Pedir por WhatsApp» queda solo para el envío del formulario (único que manda el pedido completo). Los CTA genéricos dicen «Escríbenos (por WhatsApp)»; Hero, cierre y barra móvil llevan como primario «Armar mi pedido» (`orderFormHref()` en `src/lib/order.ts`). Las fichas de producto y las comunas (lista y mapa) abren el formulario con `?producto=` / `?comuna=` ya elegidos; en `/productos/` el «Pedir» de la ficha preselecciona sin navegar. La barra móvil se oculta mientras el formulario está en pantalla.
+- **Formulario:** «Otra comuna» pide la comuna escrita (sale como «X (consultar cobertura)»), dirección obligatoria con JS, la cantidad corregida se ve en el campo (999 → 50, con aviso), vista previa «Ver el mensaje que se enviará», borrador en `sessionStorage` y envío con `waLink()`. Lógica pura en `src/lib/order.ts` (testeada).
+- **Fallos corregidos:** barras de progreso del Hero y del preloader (la clase `scale-x-*` de Tailwind se multiplicaba con el `transform` del script); respaldo de 3,5 s del preloader en el script inline (y no se re-ejecuta al navegar a `/`); anclas en desktop (`anchors: false` en Lenis y `scrollToElement` con posición numérica); carga directa con `#ancla` (Lenis cortaba el salto suave); reloj de corte con festivos (`business.holidays`) y días hábiles desde `business.hours`; estimador de consumo (`src/lib/consumption.ts`: 3–4 personas = 7–9 recargas/mes); nota del mapa bajo Graneros; menú móvil sin Popover API (iOS 16) y foco al cerrar; cada módulo se monta aislado (`mountStep` en `router.ts`).
+- **Portada:** sin `ProcessRoute` (sigue en `/proceso/`); el reparto sube justo después de los precios. Móvil: 14.311 → 11.483 px y las comunas empiezan a ~4.800 px.
+- **Accesibilidad:** token `line-strong` para bordes de campos (3,8:1), total animado oculto al lector de pantalla con un `<output>` que anuncia el valor final, diagrama sin anuncios mientras avanza solo y con botones `aria-pressed`, textos del SVG ocultos bajo 640 px, «20 L» con contorno, bloques 2 y 3 del Hero con `inert`, controles de 44–48 px.
+- **Limpieza:** borrados `reveal.ts` y `hero-scrub.ts`; manifest generado en `src/pages/manifest.webmanifest.ts` con íconos PNG (`npm run icons`); etapas del diagrama (`shortLabel`, `tag`) en `process.ts`; comunas del mapa desde `coverage.ts` (el build falla si falta una coordenada); sin sitemap mientras `indexable: false`; `theme-color` claro en páginas internas; correo vacío hasta confirmarlo.
+- **Abierto:** el detector de Impeccable marca la etiqueta en mayúsculas sobre cada título (`SectionHeader`, `PageHero`, Hero) como patrón genérico; se dejó a propósito como parte del lenguaje «etiqueta». Decidir si se mantiene.
+
+## Hito anterior (29-11-2026 · v2 Motion Graphics, ClientRouter y Conversión)
 
 - **Transiciones fluidas entre páginas (`<ClientRouter />` + `prefetch`):**
   - `astro.config.mjs` habilita `prefetch` automático en viewport; `BaseLayout.astro` integra `<ClientRouter />`, `PageTransition.astro` y `src/scripts/motion/router.ts`.
@@ -38,7 +50,7 @@
 
 ### Del dueño (bloquean indexar el sitio)
 
-1. **Datos reales** en `src/data/business.ts`: correo, dirección real en Graneros, horario, hora de corte y formas de pago (WhatsApp y teléfono `+56 9 7202 9505` ya cargados).
+1. **Datos reales** en `src/data/business.ts`: correo (hoy vacío a propósito: `aqualife.cl` ya tiene correo activo y podría no ser del dueño), dirección real en Graneros, horario, hora de corte, festivos sin reparto (`holidays`) y formas de pago (WhatsApp y teléfono `+56 9 7202 9505` ya cargados). Falta también definir costo de despacho y pedido mínimo, que hoy no se muestran.
 2. **Precios y productos** en `src/data/products.ts`.
 3. **Comunas/sectores reales de reparto** en `src/data/coverage.ts` (hoy tiene comunas de ejemplo alrededor de Graneros: Graneros, Rancagua, Codegua, Mostazal, Machalí, Olivar, Doñihue, Requínoa).
 4. **Confirmar textos** de `src/data/process.ts`: las 4 etapas, «Qué incluye la recarga» y los consejos de cuidado (sobre todo la limpieza del dispensador). No afirmar certificaciones ni resoluciones sanitarias sin respaldo.
@@ -49,9 +61,8 @@
 
 ### Técnicos (opcionales / limpieza rápida)
 
-- **Limpieza pendiente:** eliminar los dos scripts heredados ya sin referencias (`git rm src/scripts/reveal.ts src/scripts/hero-scrub.ts`).
 - `DESIGN.md` con el sistema de diseño (hoy vive en `src/styles/global.css` y en este archivo).
-- Más tests: `schema.ts` (JSON-LD) y la lógica de `src/scripts/order-form.ts`.
+- Tests de DOM (formulario, router) si se agrega un entorno tipo `happy-dom`; hoy se verifican en el navegador.
 - Si se agregan redes sociales en `business.social`, revisar el footer y el `sameAs` del JSON-LD.
 
 ## Sistema de diseño «Etiqueta de planta»
@@ -61,6 +72,7 @@ Toma el lenguaje de la etiqueta del bidón y del informe sanitario: tinta azul m
 - **Reglas de color** (tokens en `@theme` de `global.css`; la paleta por defecto de Tailwind está desactivada):
   - `hero` (#061D2F): fondo de estudio del Hero cinematográfico (coincide pixel a pixel con `hero-bidones.webp` / `01-start-frame.png`).
   - `ink` (#0A1F2E): texto principal, bandas invertidas y footer.
+  - `line-strong` (#78848C): borde de los campos de formulario (3,8:1, WCAG 1.4.11); `line` queda para divisores.
   - `wa` (verde): **solo** acciones de WhatsApp.
   - `cap` (#2BB3E6): **solo** sobre `ink` / `hero` o como relleno decorativo. Nunca como texto sobre blanco, porque no pasa contraste.
   - `brand` (#0757A8): enlaces y botón primario.
@@ -81,7 +93,9 @@ Toma el lenguaje de la etiqueta del bidón y del informe sanitario: tinta azul m
 - **Enlaces internos siempre con `url()`** (`src/lib/url.ts`), porque el sitio vive bajo `/aqua-life/`. Nunca escribas `href="/productos/"` a mano (también aplica a rutas de frames en `public/assets/...`).
 - **`trailingSlash: 'always'`:** las rutas terminan en `/` (`url('/productos/')`).
 - **Datos solo en `src/data/`**, tipados en `types.ts`. Los componentes no repiten precios, horarios ni formas de pago: los leen de ahí.
-- **Mensajes de WhatsApp solo con `src/lib/whatsapp.ts`.** Su formato está fijado por tests (`waLink`, `orderMessage`, `productWaLink`, `communeWaLink`).
+- **Mensajes de WhatsApp solo con `src/lib/whatsapp.ts`.** Su formato está fijado por tests (`waLink`, `orderMessage`, `productInquiryWaLink`, `otherCommuneWaLink`).
+- **«Pedir por WhatsApp» es solo el envío del formulario.** Los botones genéricos de WhatsApp dicen «Escríbenos»; cualquier «Pedir»/«Armar pedido» lleva al formulario con `orderFormHref({ productId, commune })` (`src/lib/order.ts`).
+- **Anclas:** Lenis va con `anchors: false`; el salto lo resuelve el navegador con `scroll-padding-top` y `router.ts` lo repite en cargas directas con `#ancla`. Para desplazar por código usa `scrollToElement()` de `core.ts`.
 - **Header adaptativo:** solo la portada (`index.astro`) pasa `headerTheme="dark-over-hero"` a `BaseLayout` para flotar sobre `#061D2F` y cambiar a blanco al salir del Hero; las páginas internas usan el header claro `sticky`.
 - **Imágenes con el componente `Photo`** (`<Picture>` en avif/webp con `fallbackFormat="webp"`). El fallback por defecto en PNG pesaba varios MB. Usa `priority` solo en la imagen LCP de cada página.
 - **Mejora progresiva / Zero-JS por defecto:**
@@ -93,7 +107,7 @@ Toma el lenguaje de la etiqueta del bidón y del informe sanitario: tinta azul m
 - **Espacios en Astro:** un salto de línea antes de una etiqueta inline se pierde («se sellaantes»). Usa `{' '}`.
 - **JSON-LD:** se genera desde `src/lib/schema.ts` y se escapa `<` en `BaseLayout`.
 - **Triggers globales (`ScrollTrigger`):** cualquier toggle persistente tras pasar el Hero (`Header` adaptativo, `WhatsAppFloat`) debe llevar `end: 'max'` para no perder `onEnter` en saltos rápidos o anclas; no activar `limitCallbacks: true`.
-- **Dev server y auditoría Chrome en Windows:** para pruebas locales con Chrome DevTools MCP, levantar `npx astro preview --port 4321 --host 127.0.0.1` (o `npm run dev`) como daemon fuera del sandbox; pasar siempre `waitForStableDom: false` y callbacks síncronos en `evaluate_script` (sin `setTimeout` largos) para evitar bloqueos sobre páginas animadas. La URL local es http://localhost:4321/aqua-life/.
+- **Dev server y auditoría Chrome en Windows:** para pruebas locales con Chrome DevTools MCP, levantar `npx astro preview --port 4321 --host 127.0.0.1` (o `npm run dev`) como daemon fuera del sandbox; pasar siempre `waitForStableDom: false` y callbacks síncronos en `evaluate_script` (sin `setTimeout` largos) para evitar bloqueos sobre páginas animadas. La URL local es http://localhost:4321/aqua-life/. Con Claude in Chrome (la ventana no baja de ~500 px), los anchos de 390 y 768 px se revisan con un `<iframe>` del mismo origen.
 
 ## Verificación antes de dar algo por terminado
 

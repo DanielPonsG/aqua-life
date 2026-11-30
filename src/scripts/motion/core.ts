@@ -66,15 +66,16 @@ export function scrollToPosition(top: number, immediate = false): void {
 
 export function scrollToElement(el: Element, offset = -80): void {
   const reduced = prefersReducedMotion();
+  // Posición numérica para ambos caminos: si se le pasa el elemento, Lenis resta además
+  // `scroll-padding-top` (global.css) y el header quedaría compensado dos veces.
+  const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY + offset);
   if (activeLenis) {
-    activeLenis.scrollTo(el, {
-      offset,
+    activeLenis.scrollTo(top, {
       immediate: reduced,
       duration: reduced ? 0 : 1.0,
     });
     return;
   }
-  const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY + offset);
   window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
 }
 
@@ -137,7 +138,9 @@ export function initMotionCore(): void {
         smoothWheel: true,
         syncTouch: false,
         autoRaf: false,
-        anchors: { offset: -76 },
+        // Las anclas las resuelve el salto nativo con `scroll-padding-top`; si Lenis también las
+        // intercepta, compite con <ClientRouter /> y resta el header dos veces.
+        anchors: false,
         stopInertiaOnNavigate: true,
         respectReducedMotion: true,
       });

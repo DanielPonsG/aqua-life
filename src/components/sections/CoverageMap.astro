@@ -4,12 +4,12 @@
  * las comunas cercanas de la Región de O'Higgins (< 5 KB, sin librerías de mapas pesadas).
  *
  * Al tocar una comuna en el mapa (o pasar por CoverageList), resalta la ruta
- * correspondiente y actualiza el CTA directo de WhatsApp con la comuna prellenada.
+ * correspondiente y actualiza el CTA «Pedir aquí», que abre el formulario con esa comuna.
  */
 import { Icon } from 'astro-icon/components';
 import { communes } from '@/data/coverage';
 import { business } from '@/data/business';
-import { communeWaLink } from '@/lib/whatsapp';
+import { orderFormHref } from '@/lib/order';
 
 interface MapPoint {
   name: string;
@@ -25,19 +25,29 @@ const ALL_POINTS: MapPoint[] = [
   { name: 'Graneros', x: 50, y: 40, note: 'Planta propia · Retiro en planta y reparto local', hub: true },
   { name: 'Machalí', x: 75, y: 63, note: 'Ruta Sureste · Reparto desde planta Graneros' },
   { name: 'Rancagua', x: 47, y: 65, note: 'Ruta Sur · Reparto desde planta Graneros' },
-  { name: 'Doñihue', x: 20, y: 72, note: 'Ruta Suroeste · Reparto desde planta Graneros' },
-  { name: 'Olivar', x: 34, y: 83, note: 'Ruta Sur-Poniente · Reparto desde planta Graneros' },
+  { name: 'Doñihue', x: 20, y: 70, note: 'Ruta Suroeste · Reparto desde planta Graneros' },
+  { name: 'Olivar', x: 34, y: 85, note: 'Ruta Sur-Poniente · Reparto desde planta Graneros' },
   { name: 'Requínoa', x: 64, y: 90, note: 'Ruta Sur · Reparto desde planta Graneros' },
 ];
 
-// Filtrar estrictamente por las comunas declaradas en src/data/coverage.ts
-const points = ALL_POINTS.filter((p) => communes.includes(p.name));
-const hub = points.find((p) => p.hub) ?? { name: business.address.commune, x: 50, y: 40 };
+// Las comunas vienen de src/data/coverage.ts; aquí solo viven sus coordenadas en el esquema.
+// Si se agrega una comuna sin coordenadas, el build falla en vez de omitirla del mapa en silencio.
+const missing = communes.filter((name) => !ALL_POINTS.some((p) => p.name === name));
+if (missing.length) {
+  throw new Error(`CoverageMap: faltan coordenadas para ${missing.join(', ')} (agrégalas en ALL_POINTS).`);
+}
+const points = communes.map((name) => ALL_POINTS.find((p) => p.name === name) as MapPoint);
+const hub = points.find((p) => p.hub) ?? {
+  name: business.address.commune,
+  x: 50,
+  y: 40,
+  note: `Reparto desde planta ${business.address.commune}`,
+};
 
 const payload = points.map((p) => ({
   name: p.name,
   note: p.note,
-  href: communeWaLink(p.name),
+  href: orderFormHref({ commune: p.name }),
 }));
 
 const toSvgX = (pct: number) => Math.round((pct / 100) * 440);
@@ -126,18 +136,17 @@ const hubY = toSvgY(hub.y);
         <span data-map-selected-name>{hub.name}</span>
       </p>
       <p data-map-selected-note class="text-sm text-fg-muted">
-        {payload[0]?.note ?? 'Reparto desde planta Graneros'}
+        {hub.note}
       </p>
     </div>
     <a
       data-map-selected-link
-      href={communeWaLink(hub.name)}
-      target="_blank"
-      rel="noopener"
-      class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-label bg-wa px-4 font-semibold text-white transition-colors hover:bg-wa-strong"
+      href={orderFormHref({ commune: hub.name })}
+      aria-label={`Pedir aquí: armar pedido con reparto en ${hub.name}`}
+      class="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-label bg-brand px-4 font-semibold text-white transition-colors hover:bg-brand-strong"
     >
-      <Icon name="whatsapp" class="size-4" aria-hidden="true" />
       Pedir aquí
+      <Icon name="lucide:arrow-right" class="size-4" aria-hidden="true" />
     </a>
   </div>
 </div>

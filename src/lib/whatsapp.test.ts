@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { business } from '@/data/business';
 import { products } from '@/data/products';
-import { communeWaLink, orderMessage, productWaLink, waBase, waLink } from './whatsapp';
+import { orderMessage, otherCommuneWaLink, productInquiryWaLink, waBase, waLink } from './whatsapp';
 
 const recarga = { name: 'Recarga de bidón', volume: '20 L', price: 2500 };
 const dispensador = { name: 'Dispensador de piso', volume: 'Frío o natural', price: null };
@@ -76,20 +76,24 @@ describe('orderMessage', () => {
   });
 });
 
-describe('productWaLink', () => {
-  it.each(products.map((p) => [p.id, p] as const))('%s abre WhatsApp con su pedido de 1 unidad', (_id, product) => {
-    const link = productWaLink(product);
-
+describe('productInquiryWaLink (todos los productos)', () => {
+  it.each(products.map((p) => [p.id, p] as const))('%s genera un enlace wa.me válido', (_id, product) => {
+    const link = productInquiryWaLink(product);
     expect(link.startsWith(`${waBase}?text=`)).toBe(true);
-    expect(textOf(link)).toBe(orderMessage({ product, quantity: 1 }));
+    expect(textOf(link)).toContain(product.name.toLowerCase());
   });
 });
 
-describe('communeWaLink', () => {
-  it('abre WhatsApp con la comuna prellenada', () => {
-    const link = communeWaLink('Graneros');
+describe('productInquiryWaLink', () => {
+  it('abre WhatsApp consultando por un producto sin precio fijo', () => {
+    expect(textOf(productInquiryWaLink(dispensador))).toBe(
+      `Hola ${business.name}, quiero consultar por el dispensador de piso.`,
+    );
+  });
+});
 
-    expect(link.startsWith(`${waBase}?text=`)).toBe(true);
-    expect(textOf(link)).toBe(`Hola ${business.name}, quiero pedir agua purificada con reparto en Graneros.`);
+describe('otherCommuneWaLink', () => {
+  it('deja la frase abierta para que el cliente escriba su comuna', () => {
+    expect(textOf(otherCommuneWaLink())).toBe(`Hola ${business.name}, ¿reparten en mi comuna? Estoy en `);
   });
 });

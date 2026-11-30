@@ -12,6 +12,7 @@
  *      borde superior de la pantalla.
  * - Oculto y sin costo con `prefers-reduced-motion: reduce` o sin JS.
  */
+import { business } from '@/data/business';
 ---
 
 <div transition:persist="page-transition" aria-hidden="true">
@@ -36,7 +37,7 @@
         <path d="M8 7h8a2 2 0 0 1 2 2v11a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 6 20V9a2 2 0 0 1 2-2Z" fill="currentColor" />
         <path d="M6 12.5h12V17H6z" fill="#2BB3E6" />
       </svg>
-      <span class="font-display text-xl font-bold tracking-tight text-white font-wide">AquaLife</span>
+      <span class="font-display text-xl font-bold tracking-tight text-white font-wide">{business.name}</span>
     </div>
   </div>
 </div>

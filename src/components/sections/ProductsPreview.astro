@@ -8,13 +8,13 @@ import ProductCard from '@/components/products/ProductCard.astro';
 import { products } from '@/data/products';
 import { business } from '@/data/business';
 import { formatCLP, joinList } from '@/lib/format';
-import { waLink } from '@/lib/whatsapp';
+import { productInquiryWaLink } from '@/lib/whatsapp';
 
 const featured = products.filter((p) => p.featured);
 const others = products.filter((p) => !p.featured);
 ---
 
-<section aria-labelledby="productos-titulo" class="section-seam-from-bg section-seam-to-ink bg-surface py-16 md:py-24">
+<section aria-labelledby="productos-titulo" class="section-seam-from-bg bg-surface py-16 md:py-24">
   <Container>
     <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
       <SectionHeader
@@ -26,7 +26,7 @@ const others = products.filter((p) => !p.featured);
       <a
         href={url('/productos/#pedido')}
         data-motion="fade-up"
-        class="group inline-flex shrink-0 items-center gap-2 font-semibold text-brand underline-offset-4 hover:underline"
+        class="group inline-flex min-h-12 shrink-0 items-center gap-2 font-semibold text-brand underline-offset-4 hover:underline"
       >
         Arma tu pedido con cantidad y comuna
         <Icon name="lucide:arrow-right" class="size-5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
@@ -57,7 +57,7 @@ const others = products.filter((p) => !p.featured);
               <div class="flex items-center gap-5">
                 <span class="font-display text-lg font-bold font-wide">{formatCLP(product.price)}</span>
                 <a
-                  href={waLink(`Hola ${business.name}, quiero consultar por el ${product.name.toLowerCase()}.`)}
+                  href={productInquiryWaLink(product)}
                   target="_blank"
                   rel="noopener"
                   class="inline-flex min-h-11 items-center gap-2 font-semibold text-wa underline-offset-4 hover:underline"

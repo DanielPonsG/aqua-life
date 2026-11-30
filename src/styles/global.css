@@ -16,6 +16,7 @@
   --color-bg: #ffffff;            /* fondo base */
   --color-surface: #eef6fb;       /* secciones alternas */
   --color-line: #d3e3ee;          /* bordes 1 px y divisores de etiqueta */
+  --color-line-strong: #78848c;   /* borde de campos de formulario (3.8:1 sobre blanco, WCAG 1.4.11) */
   --color-hero: #061d2f;          /* estudio oscuro del Hero (coincide con el fotograma inicial) */
   --color-ink: #0a1f2e;           /* texto principal, bandas invertidas (16.6:1 sobre blanco) */
   --color-ink-soft: #1d3647;      /* superficies sobre ink */
@@ -235,5 +236,18 @@ html[data-preloader='active'] .preloader-overlay {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Menú móvil sin Popover API (p. ej. Safari de iOS 16): oculto hasta que el JS agrega `is-open`. */
+@supports not selector(:popover-open) {
+  #menu-movil {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+  }
+  #menu-movil.is-open {
+    display: block;
   }
 }

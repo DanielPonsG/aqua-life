@@ -1,21 +1,54 @@
 ---
 /**
- * Barra fija inferior en móvil con el CTA de WhatsApp siempre a un toque.
+ * Barra fija inferior en móvil: «Armar pedido» (formulario con el pedido completo) y
+ * WhatsApp a un toque para consultas.
  *
  * - Su entrada y salida las conduce GSAP ScrollTrigger (`src/scripts/motion/sections.ts`)
- *   exclusivamente con `transform` y `opacity` (100 % GPU y cross-browser): en portada
- *   aparece al salir del Hero para no tapar los controles 01/02/03; en páginas internas
- *   al bajar 320 px.
+ *   exclusivamente con `transform` y `opacity`: en portada aparece al salir del Hero para
+ *   no tapar los controles 01/02/03; en páginas internas al bajar 320 px.
+ * - Mientras el formulario «Arma tu pedido» está en pantalla se oculta (`data-suppressed`,
+ *   solo CSS), para que nadie toque la barra y mande un saludo en vez del pedido escrito.
  * - Mejora progresiva: sin JavaScript o con `prefers-reduced-motion: reduce` queda
  *   visible de inmediato en la parte inferior.
  * - En desktop no se muestra: el header fijo ya lleva el botón de WhatsApp.
  */
+import Button from '@/components/ui/Button.astro';
 import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
+import { orderFormHref } from '@/lib/order';
 ---
 
-<div
-  data-wa-float
-  class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden"
->
-  <WhatsAppButton block />
+<div data-wa-float class="fixed inset-x-0 bottom-0 z-30 md:hidden">
+  <div
+    class="wa-float-panel flex gap-2 border-t border-line bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+  >
+    <Button href={orderFormHref()} class="flex-1">Armar pedido</Button>
+    <WhatsAppButton class="flex-1">Escríbenos</WhatsAppButton>
+  </div>
 </div>
+
+<style>
+  .wa-float-panel {
+    transition:
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.2s ease;
+  }
+  /* Sin `visibility: visible` en reposo: así hereda el `autoAlpha` que GSAP aplica a la barra. */
+  [data-wa-float][data-suppressed='true'] {
+    pointer-events: none;
+  }
+  [data-wa-float][data-suppressed='true'] .wa-float-panel {
+    transform: translateY(115%);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.2s ease,
+      visibility 0s linear 0.28s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wa-float-panel,
+    [data-wa-float][data-suppressed='true'] .wa-float-panel {
+      transition: none;
+    }
+  }
+</style>

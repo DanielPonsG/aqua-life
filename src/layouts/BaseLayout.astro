@@ -77,10 +77,12 @@ const toJsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c'
     <meta property="og:image:alt" content="Bidón retornable de 20 litros de agua purificada sellado de AquaLife" />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <meta name="theme-color" content="#061D2F" />
+    <!-- Color de la barra del navegador: oscuro solo sobre el Hero de la portada. -->
+    <meta name="theme-color" content={headerTheme === 'dark-over-hero' ? '#061D2F' : '#FFFFFF'} />
     <link rel="manifest" href={url('/manifest.webmanifest')} />
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
-    <link rel="sitemap" href={url('/sitemap-index.xml')} />
+    <link rel="apple-touch-icon" href={url('/icons/apple-touch-icon.png')} />
+    {siteSettings.indexable && <link rel="sitemap" href={url('/sitemap-index.xml')} />}
     <meta name="generator" content={Astro.generator} />
 
     <ClientRouter />
@@ -92,11 +94,22 @@ const toJsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c'
       showPreloader && (
         <script is:inline>
           (function () {
+            // Solo en la carga inicial del documento: <ClientRouter /> vuelve a ejecutar los
+            // scripts inline al navegar a `/`, y ahí el preloader no debe aparecer.
+            if (document.readyState !== 'loading') return;
             try {
+              var root = document.documentElement;
               var r = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
               var s = sessionStorage.getItem('aqualife:preloaded') === '1';
               if (!r && !s && window.scrollY < 40 && !window.location.hash) {
-                document.documentElement.dataset.preloader = 'active';
+                root.dataset.preloader = 'active';
+                // Respaldo independiente de los módulos JS: si `initPreloader` no toma el control
+                // (bundle bloqueado, red lenta o despliegue nuevo), el overlay no tapa la portada.
+                window.setTimeout(function () {
+                  if (root.dataset.preloader === 'active' && root.dataset.preloaderState !== 'running') {
+                    delete root.dataset.preloader;
+                  }
+                }, 3500);
               }
             } catch (e) {}
           })();

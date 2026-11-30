@@ -3,7 +3,7 @@
  *
  * - Anima el trazado de rutas de reparto desde Graneros con GSAP `DrawSVGPlugin`.
  * - Sincroniza selección interactiva entre pines del mapa y enlaces de `CoverageList`.
- * - Actualiza el CTA directo de WhatsApp con la comuna seleccionada sin dependencias de mapas externos.
+ * - Actualiza el CTA «Pedir aquí» (formulario con la comuna elegida) sin dependencias de mapas externos.
  */
 import gsap from 'gsap';
 import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
@@ -50,7 +50,7 @@ export function initCoverageMap(): () => void {
       if (selectedNote) selectedNote.textContent = entry.note;
       if (selectedLink) {
         selectedLink.href = entry.href;
-        selectedLink.setAttribute('aria-label', `Pedir agua con reparto en ${entry.name} por WhatsApp`);
+        selectedLink.setAttribute('aria-label', `Pedir aquí: armar pedido con reparto en ${entry.name}`);
       }
     };
 
