@@ -260,8 +260,14 @@ export function initOrderForm(form: HTMLFormElement): () => void {
   );
 
   listen(form, 'input', (event) => {
-    // Una cantidad válida escrita a mano borra el aviso de «Máximo».
-    if (event.target === qty && String(quantity()) === qty.value) setQtyNote(false);
+    if (event.target === qty) {
+      const raw = Number.parseInt(qty.value, 10);
+      // Sobre el máximo se corrige al tiro: el campo y la vista previa muestran lo mismo y
+      // `Enter` no dispara la validación nativa (en inglés) antes del aviso en español.
+      if (!Number.isNaN(raw) && raw > MAX_QTY) normalizeQuantity();
+      // Una cantidad válida escrita a mano borra el aviso de «Máximo».
+      else if (String(quantity()) === qty.value) setQtyNote(false);
+    }
     update(true);
   });
   listen(form, 'change', (event) => {

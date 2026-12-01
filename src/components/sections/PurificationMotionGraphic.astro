@@ -76,11 +76,11 @@ const uid = variant === 'full' ? 'pmg-full' : 'pmg-home';
             class="pmg-live-dot inline-block size-2 rounded-full bg-cap"
             aria-hidden="true"
           ></span>
-          <span class="font-display font-semibold uppercase tracking-[0.08em] text-cap font-wide">
-            Línea sanitaria · {processSteps.length} etapas
+          <span class="whitespace-nowrap font-display font-semibold uppercase tracking-[0.08em] text-cap font-wide">
+            Planta en vivo · {processSteps.length} etapas
           </span>
           <span class="text-white/30" aria-hidden="true">·</span>
-          <span data-pmg-live-text class="text-fg-inverse-muted">Reproduciendo</span>
+          <span data-pmg-live-text class="whitespace-nowrap text-fg-inverse-muted">Reproduciendo</span>
         </div>
 
         <div class="flex items-center gap-2">
@@ -106,8 +106,9 @@ const uid = variant === 'full' ? 'pmg-full' : 'pmg-home';
       </div>
 
       <!-- Escenario SVG técnico (plano sanitario industrial) -->
-      <div class="pmg-blueprint relative overflow-hidden px-3 py-5 sm:px-6 sm:py-7">
+      <div data-pmg-viewport class="pmg-blueprint relative overflow-hidden px-3 py-5 sm:px-6 sm:py-7">
         <svg
+          data-pmg-svg
           viewBox="0 0 960 365"
           role="img"
           aria-label={`Diagrama animado de ${processSteps.length} etapas de purificación de agua en ${business.name}: ${processSteps.map((s) => s.title.toLowerCase()).join(', ')} del bidón de 20 litros`}
@@ -224,7 +225,7 @@ const uid = variant === 'full' ? 'pmg-full' : 'pmg-home';
           </g>
 
           <!-- ===============================================================
-               ETAPA 02 · OSMOSIS INVERSA (MEMBRANA SEMIPERMEABLE)
+               ETAPA 02 · OSMOSIS INVERSA (MEMBRANA)
                =============================================================== -->
           <g data-pmg-chamber="1" data-focused="false">
             <rect
@@ -251,12 +252,12 @@ const uid = variant === 'full' ? 'pmg-full' : 'pmg-home';
             <!-- Membrana semipermeable diagonal -->
             <line x1="332" y1="232" x2="456" y2="122" stroke="#2BB3E6" stroke-width="2.5" stroke-dasharray="5 4" />
             <text x="394" y="110" text-anchor="middle" fill="#A9BCCB" font-size="9" font-weight="600" letter-spacing="0.8">
-              MEMBRANA SEMIPERMEABLE
+              MEMBRANA
             </text>
 
             <!-- Línea inferior de descarga de sales rechazadas -->
             <path d="M 378 238 V 288" stroke="rgba(169,188,203,0.4)" stroke-width="6" stroke-linecap="round" />
-            <text x="392" y="284" fill="#A9BCCB" font-size="9" font-weight="600">RECHAZO SALES</text>
+            <text x="392" y="284" fill="#A9BCCB" font-size="9" font-weight="600">SALES FUERA</text>
 
             <!-- Rutas invisibles para MotionPathPlugin -->
             <path data-pmg-path="osmosis-pure" d="M 308 182 C 352 182, 396 158, 480 158" fill="none" stroke="none" />
@@ -404,6 +405,18 @@ const uid = variant === 'full' ? 'pmg-full' : 'pmg-home';
             <text x="780" y="276" fill="#8CE6FF" font-size="10" font-weight="700">O₃</text>
           </g>
 
+          <!-- Recorrido del pulso de agua, un tramo por etapa (MotionPathPlugin) -->
+          <g fill="none" stroke="none">
+            <path data-pmg-route="0" d="M 18 182 H 300" />
+            <path data-pmg-route="1" d="M 300 182 C 352 182, 396 158, 480 158 H 540" />
+            <path data-pmg-route="2" d="M 540 158 H 704 V 182 H 752" />
+            <path data-pmg-route="3" d="M 752 182 V 104 H 845 V 128" />
+          </g>
+          <g data-pmg-pulse opacity="0">
+            <circle r="11" fill="#2BB3E6" opacity="0.28" />
+            <circle r="5" fill="#E2F7FF" />
+          </g>
+
           <!-- Línea base técnica con marcas de etapa -->
           <line x1="18" y1="330" x2="942" y2="330" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
           <text x="163" y="348" text-anchor="middle" fill="#A9BCCB" font-size="10" font-weight="600">01 · FILTRACIÓN</text>
@@ -423,12 +436,18 @@ const uid = variant === 'full' ? 'pmg-full' : 'pmg-home';
                 data-pmg-tab={idx}
                 data-active={idx === 0 ? 'true' : 'false'}
                 aria-pressed={idx === 0 ? 'true' : 'false'}
-                class="flex min-h-12 cursor-pointer flex-col items-start justify-center rounded-label border border-white/15 bg-ink/70 px-3.5 py-2.5 text-left transition-colors hover:border-white/35 data-[active=true]:border-cap data-[active=true]:bg-cap/15"
+                class="relative flex min-h-12 cursor-pointer flex-col items-start justify-center overflow-hidden rounded-label border border-white/15 bg-ink/70 px-3.5 py-2.5 text-left transition-colors hover:border-white/35 data-[active=true]:border-cap data-[active=true]:bg-cap/15"
               >
                 <span class="font-display text-xs font-semibold tabular-nums text-cap">{step.number}</span>
                 <span class="mt-0.5 font-display text-sm font-semibold text-white">
                   {step.shortLabel}
                 </span>
+                <span
+                  data-pmg-tab-bar
+                  class="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-cap"
+                  style="transform: scaleX(0)"
+                  aria-hidden="true"
+                />
               </button>
             ))
           }
@@ -464,11 +483,21 @@ const uid = variant === 'full' ? 'pmg-full' : 'pmg-home';
 </section>
 
 <style>
-  /* Bajo 640 px el viewBox de 960 unidades deja los textos del SVG en 3–5 px: se ocultan y la
-     información queda en las etapas y el panel HTML de abajo. */
+  /* Bajo 640 px el diagrama completo dejaría los textos en 3–5 px. Con JS, una «cámara» encuadra
+     la etapa activa (data-camera="on") y los textos se leen; sin JS o con movimiento reducido antes
+     de elegir una etapa, se ocultan y el panel HTML de abajo los repite. */
   @media (max-width: 639px) {
-    .pmg-svg text {
+    .pmg-svg {
+      aspect-ratio: 22 / 25;
+    }
+    [data-purification-stage]:not([data-camera='on']) .pmg-svg {
+      aspect-ratio: auto;
+    }
+    [data-purification-stage]:not([data-camera='on']) .pmg-svg text {
       display: none;
+    }
+    .pmg-blueprint {
+      touch-action: pan-y;
     }
   }
 

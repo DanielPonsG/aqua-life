@@ -1,32 +1,25 @@
 ---
 /**
- * Hero cinematográfico de AquaLife controlado por GSAP + ScrollTrigger.
+ * Hero de AquaLife: el bidón de 20 L se llena y se sella mientras avanza el scroll.
  *
- * - Fondo unificado #061D2F (coincide pixel a pixel con el fotograma de estudio) + máscara
- *   radial de bordes para una fusión limpia tanto en modo procedural como con video Veo.
- * - Alturas estables en `svh` / `dvh` (`h-[210svh] lg:h-[300svh]` + `min-h-svh h-dvh`)
- *   para evitar saltos al retraerse la barra del navegador móvil.
- * - Modo híbrido 60 fps (`gsap.matchMedia()`):
- *   - Desktop: `<canvas>` 2D optimizado con sprites radiales cacheados.
- *   - Móvil (modo procedural): GPU puro sobre `<Picture>` LCP + halo radial ligero (sin canvas).
- *   - Móvil (modo secuencia Veo): `<canvas>` 2D con `dpr <= 1.5` y frames 720×405.
- * - Imagen LCP estática (<Picture priority>) visible desde el primer pintado (funciona sin JS
- *   y respeta `prefers-reduced-motion: reduce`).
+ * - Bidón en SVG (`HeroBottle.astro`), entero y nítido en cualquier pantalla; el LCP es el `<h1>`.
+ * - Recorrido fijo en `svh` (`h-[240svh] lg:h-[300svh]` + `h-svh`): no salta cuando la barra
+ *   del navegador móvil aparece o se esconde.
+ * - Tres bloques de texto. En móvil el texto va arriba y el bidón abajo; `hero.ts` mide el espacio
+ *   libre de cada bloque y escala el bidón para que nunca se tape con el texto.
+ * - Sin JS o con `prefers-reduced-motion: reduce`: solo el Bloque 1 y el bidón lleno y sellado.
  */
 import { Icon } from 'astro-icon/components';
-import { url } from '@/lib/url';
 import { orderFormHref } from '@/lib/order';
 import { formatCLP, joinList } from '@/lib/format';
-import Photo from '@/components/ui/Photo.astro';
 import Button from '@/components/ui/Button.astro';
 import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
 import Container from '@/components/ui/Container.astro';
+import HeroBottle from '@/components/sections/HeroBottle.astro';
 import { business } from '@/data/business';
 import { communes } from '@/data/coverage';
 import { getProduct, RECHARGE_PRODUCT_ID } from '@/data/products';
 import { processSteps } from '@/data/process';
-import heroFrames from '@/data/hero-frames.json';
-import heroImage from '@/assets/images/hero/hero-bidones.webp';
 
 const rechargePrice = formatCLP(getProduct(RECHARGE_PRODUCT_ID)?.price ?? null);
 const stagePills = processSteps.map((s) => ({ number: s.number, short: s.shortLabel }));
@@ -35,55 +28,30 @@ const stagePills = processSteps.map((s) => ({ number: s.number, short: s.shortLa
 <section
   aria-labelledby="hero-titulo"
   data-hero-scrub
-  data-has-sequence={String(heroFrames.hasSequence)}
-  data-frame-count={String(heroFrames.count)}
-  data-desktop-dir={url(heroFrames.desktopDir)}
-  data-mobile-dir={url(heroFrames.mobileDir)}
-  class="hero-scrub relative h-[210svh] bg-hero text-white lg:h-[300svh]"
+  class="hero-scrub relative h-[240svh] bg-hero text-white lg:h-[300svh]"
 >
   <div
     data-hero-sticky
-    class="hero-sticky sticky top-0 flex h-dvh min-h-svh w-full flex-col justify-between overflow-hidden"
+    class="hero-sticky sticky top-0 flex h-svh w-full flex-col justify-between overflow-hidden"
   >
-    <!-- Escenario visual: foto LCP estática + halo GPU móvil + <canvas> 2D -->
-    <div data-hero-stage class="hero-stage-mask pointer-events-none absolute inset-0" aria-hidden="true">
-      <div data-hero-poster class="absolute inset-0">
-        <Photo
-          photo={{ src: heroImage, alt: '' }}
-          widths={[480, 768, 1024, 1376]}
-          sizes="100vw"
-          priority
-          pictureClass="block size-full"
-          class="size-full object-cover object-[72%_54%] opacity-90 lg:object-[72%_50%] lg:opacity-100"
-        />
-      </div>
-      <!-- Halo acuático ligero acelerado por GPU para modo procedural en móvil -->
+    <!-- Escenario: atmósfera + bidón. `hero.ts` mueve y escala [data-hero-bottle] por bloque. -->
+    <div data-hero-stage class="hero-stage hero-atmos pointer-events-none absolute inset-0" aria-hidden="true">
       <div
-        data-hero-glow
-        class="hero-mobile-glow pointer-events-none absolute inset-x-[-10%] bottom-[-8%] h-[68%] opacity-0 lg:hidden"
+        data-hero-bottle-anchor
+        class="absolute bottom-[4.75rem] left-1/2 aspect-[240/380] h-[46svh] max-h-[30rem] -translate-x-1/2 lg:bottom-[calc(3.5rem+6svh)] lg:left-auto lg:right-[max(5.5rem,calc((100vw-72rem)/2+5rem))] lg:h-[68svh] lg:max-h-[42rem] lg:translate-x-0"
       >
+        <HeroBottle class="relative size-full" />
       </div>
-      <canvas
-        data-hero-canvas
-        class="absolute inset-0 block size-full opacity-0 transition-opacity duration-300 data-[ready=true]:opacity-100 data-[ready=false]:hidden"
-      ></canvas>
-    </div>
-
-    <!-- Velo sutil de contraste para lectura impecable en móvil (arriba) y desktop (izquierda) -->
-    <div
-      class="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(6,29,47,0.94)_0%,rgba(6,29,47,0.82)_48%,rgba(6,29,47,0.18)_72%,rgba(6,29,47,0.62)_100%)] lg:bg-[linear-gradient(90deg,rgba(6,29,47,0.95)_0%,rgba(6,29,47,0.82)_44%,rgba(6,29,47,0.05)_74%)]"
-      aria-hidden="true"
-    >
     </div>
 
     <!-- Espaciador superior para compensar el header fijo -->
     <div class="h-16 shrink-0 md:h-[4.5rem]" aria-hidden="true"></div>
 
-    <!-- Tres bloques de texto sincronizados al progreso amortiguado del scroll -->
+    <!-- Tres bloques de texto sincronizados con el scroll -->
     <Container class="relative z-10 flex flex-1 items-start pt-5 sm:pt-8 lg:items-center lg:pt-0">
-      <div class="relative w-full max-w-[35rem]">
-        <!-- Bloque 1 · 0 % – 28 % (visible inmediatamente al cargar; encadenado al preloader) -->
-        <div data-hero-beat="0" class="hero-beat will-change-[opacity,transform]">
+      <div data-hero-beats class="relative w-full max-w-[35rem]">
+        <!-- Bloque 1 (visible al cargar; encadenado al preloader) -->
+        <div data-hero-beat="0" class="hero-beat">
           <p data-hero-intro class="font-display text-label font-semibold uppercase text-cap font-wide">
             Planta purificadora · {business.address.commune}, Chile
           </p>
@@ -109,12 +77,12 @@ const stagePills = processSteps.map((s) => ({ number: s.number, short: s.shortLa
           </p>
         </div>
 
-        <!-- Bloque 2 · 34 % – 66 % (Proceso y sello higiénico) -->
+        <!-- Bloque 2 (proceso): las etapas se encienden a medida que sube el agua -->
         <div
           data-hero-beat="1"
           aria-hidden="true"
           inert
-          class="hero-beat pointer-events-none absolute inset-x-0 top-0 opacity-0 will-change-[opacity,transform]"
+          class="hero-beat pointer-events-none absolute inset-x-0 top-0 opacity-0"
         >
           <p class="font-display text-label font-semibold uppercase text-cap font-wide">
             02 · Pureza y sello en planta
@@ -124,24 +92,33 @@ const stagePills = processSteps.map((s) => ({ number: s.number, short: s.shortLa
             Filtros de sedimentos y carbón, osmosis inversa, luz ultravioleta y ozono. Cada bidón sale higienizado por
             dentro y con sello de seguridad intacto.
           </p>
-          <ul class="mt-6 grid max-w-md grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <ul class="mt-5 grid max-w-md grid-cols-4 gap-2 sm:mt-6 sm:gap-2.5">
             {
               stagePills.map((stage) => (
-                <li class="rounded-label border border-white/15 bg-ink/80 px-3 py-2.5">
+                <li
+                  data-hero-pill
+                  class="relative overflow-hidden rounded-label border border-white/15 bg-ink/80 px-2.5 py-2 sm:px-3 sm:py-2.5"
+                >
                   <span class="block font-display text-xs font-semibold tabular-nums text-cap">{stage.number}</span>
-                  <span class="mt-0.5 block font-display text-sm font-semibold text-white">{stage.short}</span>
+                  <span class="mt-0.5 block font-display text-xs font-semibold text-white sm:text-sm">{stage.short}</span>
+                  <span
+                    data-hero-pill-bar
+                    class="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-cap"
+                    style="transform: scaleX(0)"
+                    aria-hidden="true"
+                  />
                 </li>
               ))
             }
           </ul>
         </div>
 
-        <!-- Bloque 3 · 72 % – 100 % (Precio, reparto y CTA final) -->
+        <!-- Bloque 3 (precio, reparto y CTA final): el bidón ya está sellado -->
         <div
           data-hero-beat="2"
           aria-hidden="true"
           inert
-          class="hero-beat pointer-events-none absolute inset-x-0 top-0 opacity-0 will-change-[opacity,transform]"
+          class="hero-beat pointer-events-none absolute inset-x-0 top-0 opacity-0"
         >
           <p class="font-display text-label font-semibold uppercase text-cap font-wide">
             03 · Reparto mismo día
@@ -159,8 +136,8 @@ const stagePills = processSteps.map((s) => ({ number: s.number, short: s.shortLa
       </div>
     </Container>
 
-    <!-- Barra inferior: indicador de progreso 01/02/03 + acceso directo al catálogo -->
-    <div data-hero-dock class="relative z-10 border-t border-white/10 bg-hero/80">
+    <!-- Barra inferior: indicador 01/02/03 + acceso directo a precios -->
+    <div data-hero-dock class="hero-dock relative z-10 border-t border-white/10 bg-hero/80">
       <Container class="flex h-14 items-center justify-between gap-4 text-xs">
         <div class="hero-steps flex items-center gap-3">
           <div class="flex items-center gap-1" role="group" aria-label="Etapas de la presentación">
@@ -213,7 +190,7 @@ const stagePills = processSteps.map((s) => ({ number: s.number, short: s.shortLa
     .hero-sticky {
       position: relative !important;
       height: auto !important;
-      min-height: 38rem;
+      min-height: 40rem;
     }
     .hero-beat[data-hero-beat='1'],
     .hero-beat[data-hero-beat='2'] {
@@ -223,30 +200,66 @@ const stagePills = processSteps.map((s) => ({ number: s.number, short: s.shortLa
     .hero-steps {
       display: none !important;
     }
+    /* Bidón lleno y sellado (el marcado trae el estado inicial de la animación). */
+    .hero-bottle [data-bottle-water],
+    .hero-bottle [data-bottle-gauge-marker] {
+      transform: translate(0, var(--full));
+    }
+    .hero-bottle [data-bottle-cap] {
+      transform: none;
+      opacity: 1;
+    }
+    .hero-bottle [data-bottle-badge] {
+      opacity: 1;
+    }
+    /* Móvil sin recorrido: el bidón pasa al flujo, entre el texto y la barra inferior. */
+    @media (max-width: 1023px) {
+      .hero-stage {
+        position: relative !important;
+        order: 1;
+        height: 19rem;
+      }
+      .hero-stage [data-hero-bottle-anchor] {
+        bottom: 1rem;
+        height: calc(100% - 2rem);
+      }
+      .hero-dock {
+        order: 2;
+      }
+    }
+
+    /* Escritorio sin recorrido: el bidón se ajusta al alto del Hero (sin cortar la tapa). */
+    @media (min-width: 1024px) {
+      .hero-stage [data-hero-bottle-anchor] {
+        top: 6rem;
+        bottom: 4.5rem;
+        height: auto;
+      }
+    }
   </style>
 </noscript>
 
 <style>
-  /* Fusión suave de bordes del escenario visual contra el fondo sólido #061D2F. */
-  .hero-stage-mask {
-    mask-image: radial-gradient(ellipse 84% 78% at 52% 68%, #000 58%, transparent 100%);
-    -webkit-mask-image: radial-gradient(ellipse 84% 78% at 52% 68%, #000 58%, transparent 100%);
+  /* Luz de estudio y una retícula muy tenue (la misma del diagrama de proceso). */
+  .hero-atmos {
+    background-image:
+      radial-gradient(ellipse 60% 50% at 50% 78%, rgba(43, 179, 230, 0.1), transparent 70%),
+      linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size:
+      100% 100%,
+      32px 32px,
+      32px 32px;
+    mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 100%);
   }
   @media (min-width: 1024px) {
-    .hero-stage-mask {
-      mask-image: radial-gradient(ellipse 76% 86% at 68% 50%, #000 56%, transparent 100%);
-      -webkit-mask-image: radial-gradient(ellipse 76% 86% at 68% 50%, #000 56%, transparent 100%);
+    .hero-atmos {
+      background-image:
+        radial-gradient(ellipse 40% 60% at 74% 56%, rgba(43, 179, 230, 0.12), transparent 70%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      mask-image: linear-gradient(90deg, transparent 20%, #000 55%, #000 100%);
     }
-  }
-
-  /* Halo radial GPU ligero para móvil (reemplaza screen-blending en canvas 2D). */
-  .hero-mobile-glow {
-    background: radial-gradient(
-      ellipse 52% 48% at 64% 58%,
-      rgba(43, 179, 230, 0.28) 0%,
-      rgba(43, 179, 230, 0.08) 48%,
-      rgba(6, 29, 47, 0) 76%
-    );
   }
 
   /* Respeto estricto a prefers-reduced-motion: sin scroll fijado ni animaciones. */
@@ -257,7 +270,7 @@ const stagePills = processSteps.map((s) => ({ number: s.number, short: s.shortLa
     .hero-sticky {
       position: relative !important;
       height: auto !important;
-      min-height: 36rem;
+      min-height: 40rem;
     }
     .hero-beat[data-hero-beat='1'],
     .hero-beat[data-hero-beat='2'] {
@@ -266,6 +279,29 @@ const stagePills = processSteps.map((s) => ({ number: s.number, short: s.shortLa
     /* Sin recorrido fijado, los botones 01/02/03 no tienen a dónde saltar. */
     .hero-steps {
       display: none !important;
+    }
+  }
+  /* Móvil sin recorrido: el bidón pasa al flujo, entre el texto y la barra inferior. */
+  @media (prefers-reduced-motion: reduce) and (max-width: 1023px) {
+    .hero-stage {
+      position: relative !important;
+      order: 1;
+      height: 19rem;
+    }
+    .hero-stage [data-hero-bottle-anchor] {
+      bottom: 1rem;
+      height: calc(100% - 2rem);
+    }
+    .hero-dock {
+      order: 2;
+    }
+  }
+  /* Escritorio sin recorrido: el bidón se ajusta al alto del Hero (sin cortar la tapa). */
+  @media (prefers-reduced-motion: reduce) and (min-width: 1024px) {
+    .hero-stage [data-hero-bottle-anchor] {
+      top: 6rem;
+      bottom: 4.5rem;
+      height: auto;
     }
   }
 </style>

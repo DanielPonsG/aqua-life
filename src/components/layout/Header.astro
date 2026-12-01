@@ -10,6 +10,8 @@ import { url } from '@/lib/url';
 import { Icon } from 'astro-icon/components';
 import Container from '@/components/ui/Container.astro';
 import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
+import Button from '@/components/ui/Button.astro';
+import { orderFormHref } from '@/lib/order';
 import { mainNav } from '@/data/navigation';
 import { business } from '@/data/business';
 
@@ -135,7 +137,8 @@ const isCurrent = (href: string) => path === normalize(href);
         </ul>
       </nav>
 
-      <div class="mt-10 space-y-4">
+      <div class="mt-10 space-y-3">
+        <Button href={orderFormHref()} iconRight="lucide:arrow-right" block>Armar mi pedido</Button>
         <WhatsAppButton block />
         <p class="text-center text-sm text-fg-muted">
           O llámanos al <a href={`tel:${business.phone}`} class="font-semibold text-brand underline underline-offset-4"

@@ -308,6 +308,22 @@ function bindMobileMenu(): CleanupFn {
   };
 }
 
+/** Cierra el menú móvil si está abierto (Popover API o respaldo con `is-open`). */
+function closeMobileMenu(): void {
+  const menu = document.getElementById('menu-movil') as (HTMLElement & { hidePopover?: () => void }) | null;
+  if (!menu) return;
+  try {
+    if (menu.matches(':popover-open')) menu.hidePopover?.();
+  } catch {
+    // Navegador sin Popover API: se usa el respaldo de abajo.
+  }
+  if (menu.classList.contains('is-open')) {
+    menu.classList.remove('is-open');
+    for (const el of document.body.children) (el as HTMLElement).inert = false;
+    unlockScroll('menu');
+  }
+}
+
 function hidePreloaderOverlay(): void {
   delete document.documentElement.dataset.preloader;
   const overlay = document.querySelector<HTMLElement>('[data-preloader-overlay]');
@@ -443,6 +459,8 @@ export function initClientMotionRouter(): void {
     }
 
     isHistoryTraversal = event.navigationType === 'traverse';
+    // El menú móvil vive en la capa superior: si sigue abierto taparía la cortina de transición.
+    closeMobileMenu();
     startSlowProgressBar();
 
     if (prefersReducedMotion()) {

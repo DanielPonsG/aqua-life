@@ -12,7 +12,6 @@
     "astro": "astro",
     "test": "vitest run",
     "test:watch": "vitest",
-    "video:frames": "node scripts/extract-frames.mjs",
     "icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {

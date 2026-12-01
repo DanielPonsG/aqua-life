@@ -23,7 +23,7 @@ export const processSteps: ProcessStep[] = [
     tag: 'Separa: sales y metales disueltos',
     summary: 'Una membrana muy fina separa las sales y los metales disueltos.',
     detail:
-      'Una membrana semipermeable separa las sales, los metales y las partículas disueltas que los filtros no alcanzan a retener.',
+      'Una membrana muy fina deja pasar el agua y separa las sales, los metales y las partículas disueltas que los filtros no alcanzan a retener.',
     photo: { src: grifoLaboratorio, alt: 'Vasos de presión de acero inoxidable para membranas de osmosis inversa y caudalímetros' },
   },
   {

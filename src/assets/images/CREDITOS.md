@@ -6,7 +6,6 @@ Las imágenes principales de esta carpeta son **fotografías de ejemplo de alta 
 
 | Archivo | Dónde se ve | Origen (temporal) |
 |---|---|---|
-| `hero/hero-bidones.webp` | Hero cinematográfico (fotograma inicial, `#061D2F`) | IA de Google (Nano Banana) |
 | `productos/bidones-fila.webp` | Catálogo: Recarga de bidón 20 L | IA de Google (Nano Banana) |
 | `productos/producto-bidon-20l.webp` | Catálogo: Bidón nuevo 20 L | IA de Google (Nano Banana) |
 | `productos/producto-botella.webp` | Catálogo: Bidón con manilla 6 L | IA de Google (Nano Banana) |
@@ -23,10 +22,7 @@ Las imágenes principales de esta carpeta son **fotografías de ejemplo de alta 
 | `reparto/en-casa.webp` | Reparto, paso 3 (en casa) | Unsplash (referencia temporal) |
 | `ambiente/cierre-vaso.webp` | Cierre de página (Final CTA) | Unsplash (referencia temporal, Brendan Church) |
 
-## Keyframes y video del Hero (Google Flow / Veo)
-
-- `src/assets/video/keyframes/01-start-frame.png`: fotograma inicial listo para subir a **Google Flow / Veo** (Frames to Video).
-- Cuando tengas el video `.mp4` de 5 segundos de Google Veo, guárdalo en `src/assets/video/hero-bidon.mp4` y corre `npm run video:frames` para generar automáticamente los fotogramas `.webp` en `public/assets/hero-frames/`.
+El Hero no usa foto: el bidón es un SVG animado (`src/components/sections/HeroBottle.astro`).
 
 ## Otros archivos en `/public`
 

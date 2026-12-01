@@ -49,7 +49,7 @@ const control =
         products.map((p, i) => (
           <label class="relative cursor-pointer">
             <input type="radio" name="producto" value={p.id} checked={i === 0} class="peer sr-only" />
-            <span class="inline-flex min-h-12 items-center rounded-label border border-line px-4 font-medium transition-colors peer-checked:border-ink peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand hover:border-ink">
+            <span class="inline-flex min-h-12 items-center rounded-label border border-line-strong px-4 font-medium transition-colors peer-checked:border-ink peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand hover:border-ink">
               {p.shortLabel}
             </span>
           </label>
@@ -103,7 +103,7 @@ const control =
               data-qty-preset={n}
               data-active={n === 1 ? 'true' : 'false'}
               aria-pressed={n === 1 ? 'true' : 'false'}
-              class="inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-label border border-line px-3 font-display text-sm font-semibold tabular-nums text-fg-muted transition-colors hover:border-ink hover:text-ink data-[active=true]:border-ink data-[active=true]:bg-ink data-[active=true]:text-white"
+              class="inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-label border border-line-strong px-3 font-display text-sm font-semibold tabular-nums text-fg-muted transition-colors hover:border-ink hover:text-ink data-[active=true]:border-ink data-[active=true]:bg-ink data-[active=true]:text-white"
             >
               ×{n}
             </button>

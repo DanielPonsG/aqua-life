@@ -3,8 +3,8 @@
  *
  * - Solo corre si el micro-script inline en <head> marcó `html[data-preloader="active"]`
  *   (primera visita de la sesión en `/`, con scroll arriba y sin `prefers-reduced-motion`).
- * - Precarga recursos críticos reales: `document.fonts.ready` + decodificación de la
- *   imagen LCP del Hero (`[data-hero-poster] img`), con un timeout de seguridad de 2000 ms.
+ * - Espera las fuentes (`document.fonts.ready`): el Hero es texto + un SVG en línea, sin imagen
+ *   LCP que decodificar. Timeout de seguridad de 2000 ms.
  * - Salida coreografiada por GPU (`clip-path` + `transform` + `opacity`) encadenada
  *   en solapamiento con la aparición del Bloque 1 del Hero.
  */
@@ -18,26 +18,6 @@ const MIN_VISUAL_BEAT_MS = 320;
 export interface PreloaderCallbacks {
   onPrepareHero?: () => void;
   onRevealHero?: () => gsap.core.Timeline | void;
-}
-
-function waitForHeroPoster(): Promise<void> {
-  const img = document.querySelector<HTMLImageElement>('[data-hero-poster] img');
-  if (!img) return Promise.resolve();
-
-  const tryDecode = (): Promise<void> =>
-    typeof img.decode === 'function' ? img.decode().catch(() => undefined) : Promise.resolve();
-
-  if (img.complete && img.naturalWidth > 0) {
-    return tryDecode();
-  }
-
-  return new Promise((resolve) => {
-    const finish = () => {
-      void tryDecode().finally(resolve);
-    };
-    img.addEventListener('load', finish, { once: true });
-    img.addEventListener('error', () => resolve(), { once: true });
-  });
 }
 
 export function initPreloader(callbacks: PreloaderCallbacks = {}): void {
@@ -90,11 +70,10 @@ export function initPreloader(callbacks: PreloaderCallbacks = {}): void {
   const fontsReady = document.fonts?.ready
     ? document.fonts.ready.then(() => undefined).catch(() => undefined)
     : Promise.resolve();
-  const posterReady = waitForHeroPoster();
   const minBeat = new Promise<void>((resolve) => window.setTimeout(resolve, MIN_VISUAL_BEAT_MS));
   const safetyTimeout = new Promise<void>((resolve) => window.setTimeout(resolve, SAFETY_TIMEOUT_MS));
 
-  void Promise.race([Promise.all([fontsReady, posterReady, minBeat]), safetyTimeout]).then(() => {
+  void Promise.race([Promise.all([fontsReady, minBeat]), safetyTimeout]).then(() => {
     pendingTween.kill();
 
     let heroTriggered = false;

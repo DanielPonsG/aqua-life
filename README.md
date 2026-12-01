@@ -26,7 +26,6 @@ npx astro dev stop
 npm run build                # genera dist/
 npx astro check              # tipos y diagnósticos
 npm test                     # tests (Vitest) de src/lib
-npm run video:frames         # convierte src/assets/video/hero-bidon.mp4 a frames .webp
 npm run icons                # regenera public/icons/*.png desde public/favicon.svg
 ```
 
@@ -41,7 +40,7 @@ npm run icons                # regenera public/icons/*.png desde public/favicon.
 | Preguntas frecuentes | `src/data/faq.ts` |
 | Menú y enlaces del footer | `src/data/navigation.ts` |
 | Mostrar el sitio en Google (`indexable`) | `src/data/site.ts` |
-| Keyframes, prompts de Google Veo y manifiesto del Hero | `src/assets/video/PROMPTS-VEO.md` · `src/data/hero-frames.json` |
+| Bidón animado del Hero (SVG) y su coreografía de scroll | `src/components/sections/HeroBottle.astro` · `src/scripts/motion/hero.ts` |
 | Dominio y ruta base | `astro.config.mjs` (`site`, `base`) |
 | Colores, tipografía y tokens | `src/styles/global.css` (`@theme`) |
 
@@ -51,17 +50,16 @@ npm run icons                # regenera public/icons/*.png desde public/favicon.
 .agents/skills/          skills de proyecto (aqualife-design-guard, astro-gsap-transitions)
 public/                  favicon.svg, share.jpg, icons/ (PNG de la app, `npm run icons`)
 scripts/
-└─ extract-frames.mjs    convierte .mp4 de Google Veo en secuencia .webp (desktop + móvil)
+└─ generate-icons.mjs    genera public/icons/*.png desde public/favicon.svg
 src/
 ├─ assets/
-│  ├─ images/            fotos de ejemplo (guía de reemplazo en CREDITOS.md)
-│  └─ video/             keyframes/01-start-frame.png + PROMPTS-VEO.md
+│  └─ images/            fotos de ejemplo (guía de reemplazo en CREDITOS.md)
 ├─ components/
 │  ├─ layout/            Header (adaptativo), Footer, WhatsAppFloat, Preloader, PageTransition
-│  ├─ sections/          Hero, PurificationMotionGraphic, CoverageMap, ProcessRoute, Faq…
+│  ├─ sections/          Hero + HeroBottle, PurificationMotionGraphic, CoverageMap, ProcessRoute, Faq…
 │  ├─ products/          ProductCard, OrderForm (presets, localStorage, estimador)
 │  └─ ui/                Button, WhatsAppButton, SectionHeader, Badge, Photo…
-├─ data/                 datos del negocio (TypeScript tipado + hero-frames.json)
+├─ data/                 datos del negocio (TypeScript tipado)
 ├─ layouts/              BaseLayout (SEO, Open Graph, JSON-LD, ClientRouter)
 ├─ lib/                  whatsapp, format, cutoff (horario Chile), schema, url
 ├─ pages/                index, productos, proceso, reparto, 404, robots.txt

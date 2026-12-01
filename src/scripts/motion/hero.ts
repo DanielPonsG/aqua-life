@@ -1,88 +1,60 @@
 /**
- * Motor del Hero cinematográfico de AquaLife conducido por GSAP + ScrollTrigger.
+ * Motor del Hero de AquaLife: el bidón se llena y se sella con el scroll.
  *
- * Estrategia diferenciada con `gsap.matchMedia()` para garantizar 60 fps reales:
- * 1. Modo secuencia (`hasSequence = true` y sin `saveData`):
- *    - Renderiza fotogramas `.webp` en `<canvas>` 2D en desktop (dpr <= 2) y móvil
- *      (dpr <= 1.5, ignorando cambios verticales menores por barra de direcciones).
- *    - Decodifica fuera del hilo principal (`createImageBitmap` cuando está disponible).
- * 2. Modo procedural (`hasSequence = false`, activo hoy):
- *    - Desktop (`>= 1024 px`): `<canvas>` 2D optimizado con sprites radiales cacheados
- *      (sin crear gradientes por frame) + microburbujas confinadas al bidón.
- *    - Móvil (`< 1024 px`): desactiva el `<canvas>` 2D y anima únicamente el `<Picture>`
- *      LCP ya decodificado + un halo radial ligero mediante GPU (`transform` + `opacity`),
- *      evitando redibujos costosos y saltos al ocultarse la barra del navegador.
- *
- * Amortiguación temporal consistente en cualquier tasa de refresco (`scrub: 1.0` desktop,
- * `scrub: 0.85` móvil) y entrada encadenada al Preloader (`prepareHeroForPreloader` /
- * `playHeroIntro`).
+ * - Una sola línea de tiempo GSAP (duración 1 = progreso del recorrido) controlada por
+ *   ScrollTrigger con `scrub`. Texto, agua, chorro, etapas, tapa y pose del bidón viven en ella,
+ *   así que todo queda sincronizado y GSAP suaviza el avance.
+ *   - 0,00–0,28 · Bloque 1: bidón limpio con poca agua y sin tapa.
+ *   - 0,30–0,66 · Bloque 2: entra el chorro, sube el agua y se encienden las 4 etapas.
+ *   - 0,70–0,84 · Bloque 3: baja la tapa, pulso y etiqueta «SELLADO».
+ * - Pose por bloque: en móvil se mide el espacio libre bajo el texto de cada bloque y el bidón se
+ *   escala para no taparse nunca con él (crece a medida que el texto se acorta). Se recalcula en
+ *   cada `refresh` (rotación, cambio de fuente).
+ * - Ambiente independiente del scroll (ola, burbujas, flotación): solo `transform`/`opacity` y en
+ *   pausa cuando el Hero no está en pantalla.
+ * - Entrada encadenada al Preloader (`prepareHeroForPreloader` / `playHeroIntro`).
  */
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { prefersReducedMotion, scrollToPosition } from './core';
 
-interface FrameConfig {
-  hasSequence: boolean;
-  count: number;
-  desktopBase: string;
-  mobileBase: string;
-}
-
-interface BeatRange {
-  inStart: number;
-  inEnd: number;
-  outStart: number;
-  outEnd: number;
-}
-
-const BEATS: BeatRange[] = [
+/** Tramos de cada bloque de texto en el progreso del recorrido (entrada y salida). */
+const BEATS = [
   { inStart: 0, inEnd: 0, outStart: 0.21, outEnd: 0.29 },
   { inStart: 0.34, inEnd: 0.43, outStart: 0.57, outEnd: 0.66 },
   { inStart: 0.72, inEnd: 0.82, outStart: 1.1, outEnd: 1.2 },
-];
+] as const;
 
-const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
+/** A dónde saltan los botones 01 / 02 / 03 (progreso con cada bloque ya asentado). */
+const STEP_TARGETS = [0, 0.5, 0.96];
+
+const DESKTOP_QUERY = '(min-width: 1024px)';
+/** Espacio mínimo entre el final del texto y la tapa del bidón (px). */
+const TEXT_GAP = 18;
+
+const clamp = (v: number, min: number, max: number): number => (v < min ? min : v > max ? max : v);
 const smoothstep = (edge0: number, edge1: number, x: number): number => {
   if (edge1 <= edge0) return x >= edge1 ? 1 : 0;
-  const t = clamp01((x - edge0) / (edge1 - edge0));
+  const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
   return t * t * (3 - 2 * t);
 };
 
-interface Bubble {
+/** Opacidad aproximada de un bloque según el progreso (para accesibilidad y el indicador). */
+const beatOpacity = (i: number, progress: number): number => {
+  const r = BEATS[i];
+  if (r.inEnd > r.inStart && progress < r.inEnd) return smoothstep(r.inStart, r.inEnd, progress);
+  if (progress > r.outStart) return 1 - smoothstep(r.outStart, r.outEnd, progress);
+  return 1;
+};
+
+interface Pose {
   x: number;
-  y: number;
-  r: number;
-  speed: number;
-  alpha: number;
+  scale: number;
+  opacity: number;
 }
 
-const BUBBLES: Bubble[] = Array.from({ length: 18 }, (_, i) => ({
-  x: Math.sin(i * 2.37) * 0.36,
-  y: (i * 0.173) % 1,
-  r: 1.2 + (i % 4) * 0.65,
-  speed: 0.45 + (i % 5) * 0.14,
-  alpha: 0.14 + (i % 3) * 0.08,
-}));
-
-type FrameSource = HTMLImageElement | ImageBitmap;
-
-/** Crea un sprite radial reutilizable una sola vez para no alojar gradientes en cada frame. */
-function createRadialSprite(size: number, innerColor: string, midColor?: string): HTMLCanvasElement {
-  const sprite = document.createElement('canvas');
-  sprite.width = size;
-  sprite.height = size;
-  const sctx = sprite.getContext('2d');
-  if (!sctx) return sprite;
-
-  const half = size / 2;
-  const grad = sctx.createRadialGradient(half, half, size * 0.04, half, half, half);
-  grad.addColorStop(0, innerColor);
-  if (midColor) grad.addColorStop(0.55, midColor);
-  grad.addColorStop(1, 'rgba(6, 29, 47, 0)');
-  sctx.fillStyle = grad;
-  sctx.fillRect(0, 0, size, size);
-  return sprite;
-}
+/** Bajo esta fracción del tamaño completo el bidón ya no se lee: mejor que entre en el bloque siguiente. */
+const MIN_BOTTLE_SCALE = 0.32;
 
 let heroPreparedForIntro = false;
 
@@ -97,15 +69,9 @@ export function prepareHeroForPreloader(): void {
   const stage = section.querySelector<HTMLElement>('[data-hero-stage]');
 
   heroPreparedForIntro = true;
-  if (introItems.length) {
-    gsap.set(introItems, { y: 26, opacity: 0, force3D: true });
-  }
-  if (dock) {
-    gsap.set(dock, { y: 14, opacity: 0, force3D: true });
-  }
-  if (stage) {
-    gsap.set(stage, { scale: 1.05, force3D: true });
-  }
+  if (introItems.length) gsap.set(introItems, { y: 26, opacity: 0, force3D: true });
+  if (dock) gsap.set(dock, { y: 14, opacity: 0, force3D: true });
+  if (stage) gsap.set(stage, { y: 40, opacity: 0, force3D: true });
 }
 
 /** Dispara la entrada encadenada del Hero justo al despejarse la cortina del preloader. */
@@ -121,21 +87,13 @@ export function playHeroIntro(): gsap.core.Timeline | void {
   const stage = section.querySelector<HTMLElement>('[data-hero-stage]');
 
   const tl = gsap.timeline();
-
   if (stage) {
     tl.to(
       stage,
-      {
-        scale: 1,
-        duration: 1.05,
-        ease: 'expo.out',
-        force3D: true,
-        clearProps: 'transform',
-      },
-      0,
+      { y: 0, opacity: 1, duration: 1.1, ease: 'expo.out', force3D: true, clearProps: 'transform,opacity' },
+      0.12,
     );
   }
-
   if (introItems.length) {
     tl.to(
       introItems,
@@ -151,22 +109,13 @@ export function playHeroIntro(): gsap.core.Timeline | void {
       0.06,
     );
   }
-
   if (dock) {
     tl.to(
       dock,
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.55,
-        ease: 'power3.out',
-        force3D: true,
-        clearProps: 'transform,opacity',
-      },
+      { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out', force3D: true, clearProps: 'transform,opacity' },
       0.24,
     );
   }
-
   return tl;
 }
 
@@ -175,82 +124,113 @@ export function initHeroMotion(): () => void {
   if (!section) return () => undefined;
   if (prefersReducedMotion()) return () => undefined;
 
-  const stickyEl = section.querySelector<HTMLElement>('[data-hero-sticky]');
-  const canvas = section.querySelector<HTMLCanvasElement>('[data-hero-canvas]');
-  const posterWrap = section.querySelector<HTMLElement>('[data-hero-poster]');
-  const posterImg = section.querySelector<HTMLImageElement>('[data-hero-poster] img');
-  const mobileGlow = section.querySelector<HTMLElement>('[data-hero-glow]');
-  const beatEls = Array.from(section.querySelectorAll<HTMLElement>('[data-hero-beat]'));
-  const stepButtons = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-hero-step]'));
-  const progressBar = section.querySelector<HTMLElement>('[data-hero-progress]');
-  const scrollHint = section.querySelector<HTMLElement>('[data-hero-hint]');
+  const q = <T extends Element>(sel: string) => section.querySelector<T>(sel);
+  const qa = <T extends Element>(sel: string) => Array.from(section.querySelectorAll<T>(sel));
 
-  if (!canvas || !posterImg || !posterWrap || beatEls.length < 3) return () => undefined;
-  const ctx = canvas.getContext('2d', { alpha: false });
-  if (!ctx) return () => undefined;
+  const stickyEl = q<HTMLElement>('[data-hero-sticky]');
+  const anchor = q<HTMLElement>('[data-hero-bottle-anchor]');
+  const bottle = q<HTMLElement>('[data-hero-bottle]');
+  const floatEl = q<HTMLElement>('[data-bottle-float]');
+  const glow = q<HTMLElement>('[data-bottle-glow]');
+  const water = q<SVGGElement>('[data-bottle-water]');
+  const wave = q<SVGGElement>('[data-bottle-wave]');
+  const waveBack = q<SVGGElement>('[data-bottle-wave-back]');
+  const stream = q<SVGGElement>('[data-bottle-stream]');
+  const cap = q<SVGGElement>('[data-bottle-cap]');
+  const ring = q<SVGCircleElement>('[data-bottle-ring]');
+  const badge = q<SVGGElement>('[data-bottle-badge]');
+  const bubbles = qa<SVGCircleElement>('[data-bottle-bubble]');
+  const gaugeMarker = q<SVGGElement>('[data-bottle-gauge-marker]');
+  const gaugeValue = q<SVGTextElement>('[data-bottle-gauge-value]');
+  const beatsWrap = q<HTMLElement>('[data-hero-beats]');
+  const beatEls = qa<HTMLElement>('[data-hero-beat]');
+  const pills = qa<HTMLElement>('[data-hero-pill]');
+  const pillBars = qa<HTMLElement>('[data-hero-pill-bar]');
+  const stepButtons = qa<HTMLButtonElement>('[data-hero-step]');
+  const progressBar = q<HTMLElement>('[data-hero-progress]');
+  const scrollHint = q<HTMLElement>('[data-hero-hint]');
 
-  let disposed = false;
+  if (!anchor || !bottle || !water || !cap || !beatsWrap || beatEls.length < 3) return () => undefined;
 
-  const config: FrameConfig = {
-    hasSequence: section.dataset.hasSequence === 'true',
-    count: Number(section.dataset.frameCount || '0'),
-    desktopBase: section.dataset.desktopDir || '',
-    mobileBase: section.dataset.mobileDir || '',
-  };
+  const levelLow = Number(bottle.dataset.levelLow ?? 338);
+  const levelFull = Number(bottle.dataset.levelFull ?? 98);
+  const gaugeBottom = Number(bottle.dataset.gaugeBottom ?? 362);
+  const litersFormat = new Intl.NumberFormat('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  let lastLiters = '';
 
-  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  const useSequence = config.hasSequence && config.count > 1 && !conn?.saveData;
+  // ---------------------------------------------------------------------------
+  // Pose del bidón por bloque (se recalcula en cada refresh)
+  // ---------------------------------------------------------------------------
+  const poses: Pose[] = [
+    { x: 0, scale: 1, opacity: 1 },
+    { x: 0, scale: 1, opacity: 1 },
+    { x: 0, scale: 1, opacity: 1 },
+  ];
 
-  const frames: Array<FrameSource | null> = useSequence ? new Array(config.count).fill(null) : [];
-  let sequenceReadyCount = 0;
-  let sequencePreloadStarted = false;
+  const measurePoses = (): void => {
+    if (window.matchMedia(DESKTOP_QUERY).matches) {
+      // Escritorio: texto a la izquierda y bidón a la derecha; solo un leve acercamiento.
+      poses[0] = { x: 0, scale: 0.9, opacity: 1 };
+      poses[1] = { x: 0, scale: 1, opacity: 1 };
+      poses[2] = { x: 0, scale: 1, opacity: 1 };
+      return;
+    }
 
-  // Sprites radiales cacheados para modo procedural en desktop (cero allocs por frame).
-  const rimSprite = createRadialSprite(256, 'rgba(43, 179, 230, 0.24)', 'rgba(43, 179, 230, 0.08)');
-  const sweepSprite = createRadialSprite(256, 'rgba(130, 226, 255, 0.34)', 'rgba(43, 179, 230, 0.08)');
-  const capSprite = createRadialSprite(192, 'rgba(90, 215, 255, 0.36)');
+    const box = anchor.getBoundingClientRect();
+    const stickyBox = (stickyEl ?? section).getBoundingClientRect();
+    const textTop = beatsWrap.getBoundingClientRect().top;
+    if (!box.height) return;
 
-  let activeTrigger: ScrollTrigger | null = null;
-  let lastActiveBeat = 0;
-
-  const updateBeats = (progress: number): void => {
-    let activeIndex = 0;
-    let bestOpacity = -1;
-
-    beatEls.forEach((el, i) => {
-      const r = BEATS[i];
-      let opacity = 1;
-      let translateY = 0;
-
-      if (r.inEnd > r.inStart && progress < r.inEnd) {
-        const t = smoothstep(r.inStart, r.inEnd, progress);
-        opacity = t;
-        translateY = (1 - t) * 26;
-      } else if (progress > r.outStart) {
-        const t = smoothstep(r.outStart, r.outEnd, progress);
-        opacity = 1 - t;
-        translateY = -t * 22;
+    const pad = window.innerWidth >= 640 ? 24 : 14;
+    beatEls.forEach((beat, i) => {
+      const textBottom = textTop + beat.offsetHeight + TEXT_GAP;
+      const fit = (box.bottom - textBottom) / box.height;
+      // Pantallas bajas: en el bloque 1 no cabe; aparece (creciendo) en el bloque 2.
+      const hidden = i === 0 && fit < MIN_BOTTLE_SCALE;
+      const scale = hidden ? 0.6 : clamp(fit, MIN_BOTTLE_SCALE, 1);
+      let x = 0;
+      if (i === 0 && !hidden) {
+        // Bloque 1 (el más largo): el bidón se apoya a la derecha.
+        const half = (box.width * scale) / 2;
+        const targetCenter = stickyBox.right - pad - half;
+        x = Math.max(0, targetCenter - (box.left + box.width / 2));
       }
+      poses[i] = { x, scale, opacity: hidden ? 0 : 1 };
+    });
+  };
+  measurePoses();
 
-      const visible = opacity > 0.02;
-      el.style.opacity = opacity.toFixed(3);
-      el.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0)`;
+  // ---------------------------------------------------------------------------
+  // Línea de tiempo maestra (duración 1 = progreso del recorrido)
+  // ---------------------------------------------------------------------------
+  let lastActiveBeat = 0;
+  const syncUi = (progress: number): void => {
+    let activeIndex = 0;
+    let best = -1;
+    beatEls.forEach((el, i) => {
+      const opacity = beatOpacity(i, progress);
       el.style.pointerEvents = opacity > 0.35 ? 'auto' : 'none';
-      el.setAttribute('aria-hidden', visible ? 'false' : 'true');
+      el.setAttribute('aria-hidden', opacity > 0.02 ? 'false' : 'true');
       el.inert = opacity <= 0.35;
-
-      if (opacity > bestOpacity) {
-        bestOpacity = opacity;
+      if (opacity > best) {
+        best = opacity;
         activeIndex = i;
       }
     });
 
-    if (progressBar) {
-      progressBar.style.transform = `scaleX(${Math.max(0.06, progress).toFixed(4)})`;
+    // Lectura del medidor (escritorio): litros según la altura real del agua.
+    if (gaugeValue) {
+      const y = Number(gsap.getProperty(water, 'y'));
+      const liters = clamp((20 * (gaugeBottom - y)) / (gaugeBottom - levelFull), 0, 20);
+      const label = `${litersFormat.format(liters)} L`;
+      if (label !== lastLiters) {
+        lastLiters = label;
+        gaugeValue.textContent = label;
+      }
     }
-    if (scrollHint) {
-      scrollHint.style.opacity = (1 - smoothstep(0.02, 0.14, progress)).toFixed(3);
-    }
+
+    if (progressBar) progressBar.style.transform = `scaleX(${Math.max(0.06, progress).toFixed(4)})`;
+    if (scrollHint) scrollHint.style.opacity = (1 - smoothstep(0.02, 0.14, progress)).toFixed(3);
 
     if (activeIndex !== lastActiveBeat) {
       lastActiveBeat = activeIndex;
@@ -261,427 +241,169 @@ export function initHeroMotion(): () => void {
     }
   };
 
-  const getSequenceFrame = (progress: number): FrameSource | null => {
-    if (!sequenceReadyCount) return null;
-    const ideal = Math.min(config.count - 1, Math.max(0, Math.round(progress * (config.count - 1))));
-    if (frames[ideal]) return frames[ideal];
-    for (let offset = 1; offset < config.count; offset++) {
-      if (ideal - offset >= 0 && frames[ideal - offset]) return frames[ideal - offset];
-      if (ideal + offset < config.count && frames[ideal + offset]) return frames[ideal + offset];
-    }
-    return null;
-  };
-
-  const preloadSequence = (isDesktop: boolean, onFirstFrame: () => void): void => {
-    if (!useSequence || sequencePreloadStarted) return;
-    sequencePreloadStarted = true;
-    const base = isDesktop ? config.desktopBase : config.mobileBase;
-    if (!base) return;
-
-    const loadIndex = (index: number): Promise<void> =>
-      new Promise((resolve) => {
-        const src = `${base}/frame-${String(index + 1).padStart(3, '0')}.webp`;
-        const img = new Image();
-        img.decoding = 'async';
-        img.onload = () => {
-          const finalize = (source: FrameSource) => {
-            frames[index] = source;
-            sequenceReadyCount++;
-            if (sequenceReadyCount === 1) onFirstFrame();
-            resolve();
-          };
-          if ('createImageBitmap' in window) {
-            void createImageBitmap(img)
-              .then(finalize)
-              .catch(() => finalize(img));
-          } else {
-            finalize(img);
-          }
-        };
-        img.onerror = () => resolve();
-        img.src = src;
-      });
-
-    const firstPass: number[] = [];
-    const secondPass: number[] = [];
-    for (let i = 0; i < config.count; i++) {
-      if (i % 4 === 0 || i === config.count - 1) firstPass.push(i);
-      else secondPass.push(i);
-    }
-
-    const batchSize = isDesktop ? 6 : 4;
-    const runBatches = async (indices: number[]): Promise<void> => {
-      for (let i = 0; i < indices.length; i += batchSize) {
-        if (disposed) return;
-        await Promise.all(indices.slice(i, i + batchSize).map(loadIndex));
-      }
-    };
-
-    const launch = () => {
-      if (disposed) return;
-      void runBatches(firstPass).then(() => runBatches(secondPass));
-    };
-
-    if ('requestIdleCallback' in window) {
-      window.requestIdleCallback(launch, { timeout: 1200 });
-    } else {
-      setTimeout(launch, 250);
-    }
-  };
-
-  // Navegación directa desde los botones 01 / 02 / 03 usando el rango real de ScrollTrigger.
-  const stepTargets = [0, 0.5, 0.96];
-  const stepHandlers: Array<{ btn: HTMLButtonElement; handler: () => void }> = [];
-  stepButtons.forEach((btn, i) => {
-    const handler = () => {
-      if (activeTrigger) {
-        const y = activeTrigger.start + (activeTrigger.end - activeTrigger.start) * stepTargets[i];
-        scrollToPosition(y);
-      } else {
-        const scrollable = Math.max(0, section.offsetHeight - window.innerHeight);
-        scrollToPosition(section.offsetTop + scrollable * stepTargets[i]);
-      }
-    };
-    btn.addEventListener('click', handler);
-    stepHandlers.push({ btn, handler });
+  const tl = gsap.timeline({
+    paused: true,
+    defaults: { ease: 'none' },
+    onUpdate: () => syncUi(tl.progress()),
   });
 
-  const mm = gsap.matchMedia();
+  // Bloques de texto
+  const [beat0, beat1, beat2] = beatEls;
+  tl.to(beat0, { opacity: 0, y: -22, duration: 0.08, ease: 'power1.inOut' }, 0.21)
+    .fromTo(beat1, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.09, ease: 'power1.inOut' }, 0.34)
+    .to(beat1, { opacity: 0, y: -22, duration: 0.09, ease: 'power1.inOut' }, 0.57)
+    .fromTo(
+      beat2,
+      { opacity: 0, y: 26 },
+      { opacity: 1, y: 0, duration: 0.1, ease: 'power1.inOut', immediateRender: false },
+      0.72,
+    );
 
-  // =========================================================================
-  // 1. DESKTOP (>= 1024 px): Canvas 2D optimizado + Scrub 1.0 amortiguado
-  // =========================================================================
-  mm.add('(min-width: 1024px)', () => {
-    let width = 0;
-    let height = 0;
-    const state = { progress: 0 };
+  // Pose del bidón: crece y se centra a medida que el texto se acorta
+  tl.fromTo(
+    bottle,
+    {
+      x: () => poses[0].x,
+      scale: () => poses[0].scale,
+      opacity: () => poses[0].opacity,
+      transformOrigin: '50% 100%',
+      force3D: true,
+    },
+    {
+      x: () => poses[1].x,
+      scale: () => poses[1].scale,
+      opacity: () => poses[1].opacity,
+      duration: 0.16,
+      ease: 'power2.inOut',
+    },
+    0.22,
+  ).fromTo(
+    bottle,
+    { x: () => poses[1].x, scale: () => poses[1].scale },
+    { x: () => poses[2].x, scale: () => poses[2].scale, duration: 0.14, ease: 'power2.inOut', immediateRender: false },
+    0.6,
+  );
 
-    if (mobileGlow) mobileGlow.style.opacity = '0';
-    gsap.set(posterWrap, { clearProps: 'transform' });
-
-    const drawFrame = (img: FrameSource, progress: number, isProcedural: boolean) => {
-      const iw = 'naturalWidth' in img ? img.naturalWidth || 1376 : img.width || 1376;
-      const ih = 'naturalHeight' in img ? img.naturalHeight || 768 : img.height || 768;
-
-      ctx.fillStyle = '#061d2f';
-      ctx.fillRect(0, 0, width, height);
-
-      const zoom = isProcedural ? 1 + smoothstep(0, 1, progress) * 0.44 : 1;
-      const panUp = isProcedural ? smoothstep(0.15, 1, progress) * 0.14 : 0;
-      const driftX = isProcedural ? Math.sin(progress * Math.PI) * -14 : 0;
-      const tiltRad = isProcedural ? -0.028 * smoothstep(0.1, 1, progress) : 0;
-
-      const baseScale = Math.max(width / iw, height / ih) * zoom;
-      const drawW = iw * baseScale;
-      const drawH = ih * baseScale;
-      const anchorImgX = 0.723;
-      const anchorImgY = 0.5 - panUp;
-      const targetScreenX = width * 0.73 + driftX;
-      const targetScreenY = height * 0.52;
-      const drawX = targetScreenX - drawW * anchorImgX;
-      const drawY = targetScreenY - drawH * anchorImgY;
-
-      const jugCx = drawX + drawW * 0.723;
-      const jugCy = drawY + drawH * 0.5;
-      const jugW = drawW * 0.25;
-      const jugH = drawH * 0.82;
-
-      ctx.save();
-      if (tiltRad !== 0) {
-        ctx.translate(jugCx, jugCy);
-        ctx.rotate(tiltRad);
-        ctx.translate(-jugCx, -jugCy);
-      }
-      ctx.drawImage(img, drawX, drawY, drawW, drawH);
-      ctx.restore();
-
-      return { jugCx, jugCy, jugW, jugH };
-    };
-
-    const drawCachedCaustics = (
-      geom: { jugCx: number; jugCy: number; jugW: number; jugH: number },
-      progress: number,
-    ) => {
-      const { jugCx, jugCy, jugW, jugH } = geom;
-      const midPulse = Math.sin(progress * Math.PI);
-      const sealPulse = smoothstep(0.55, 0.96, progress);
-
-      ctx.save();
-      ctx.globalCompositeOperation = 'screen';
-
-      // Halo de contorno celeste usando sprite pre-renderizado
-      const rimRadius = Math.max(jugW, jugH) * 0.75;
-      ctx.globalAlpha = 0.35 + midPulse * 0.4;
-      ctx.drawImage(rimSprite, jugCx - rimRadius, jugCy - rimRadius, rimRadius * 2, rimRadius * 2);
-
-      // Barrido luminoso sobre el volumen del bidón
-      const sweepY = jugCy + (0.35 - progress * 0.75) * jugH;
-      const sweepRadius = jugW * 0.78;
-      ctx.globalAlpha = 0.38 + midPulse * 0.48;
-      ctx.drawImage(sweepSprite, jugCx - sweepRadius, sweepY - sweepRadius, sweepRadius * 2, sweepRadius * 2);
-
-      // Microburbujas ascendentes sutiles
-      ctx.globalAlpha = 1;
-      for (const b of BUBBLES) {
-        const yFrac = (b.y - progress * b.speed + 2) % 1;
-        const bx = jugCx + b.x * jugW + Math.sin(progress * 8 + b.y * 10) * 3;
-        const by = jugCy - jugH * 0.28 + yFrac * jugH * 0.62;
-        const edgeFade = Math.sin(yFrac * Math.PI);
-        ctx.fillStyle = `rgba(186, 238, 255, ${(b.alpha * edgeFade * (0.45 + midPulse * 0.55)).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(bx, by, b.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Realce limpio sobre el sello azul en el bloque 3
-      if (sealPulse > 0.01) {
-        const capY = jugCy - jugH * 0.42;
-        const capRadius = jugW * 0.56;
-        ctx.globalAlpha = sealPulse * 0.68;
-        ctx.drawImage(capSprite, jugCx - capRadius, capY - capRadius, capRadius * 2, capRadius * 2);
-      }
-
-      ctx.restore();
-    };
-
-    const renderDesktop = (progress: number): void => {
-      if (width > 0 && height > 0) {
-        const seqFrame = useSequence ? getSequenceFrame(progress) : null;
-        if (seqFrame) {
-          drawFrame(seqFrame, progress, false);
-        } else if (posterImg.complete && posterImg.naturalWidth > 0) {
-          const geom = drawFrame(posterImg, progress, true);
-          drawCachedCaustics(geom, progress);
-        }
-      }
-      updateBeats(progress);
-    };
-
-    const resize = (): void => {
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = rect.width;
-      height = rect.height;
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      renderDesktop(state.progress);
-    };
-
-    const startCanvas = (): void => {
-      canvas.dataset.ready = 'true';
-      resize();
-      preloadSequence(true, () => renderDesktop(state.progress));
-    };
-
-    if (posterImg.complete && posterImg.naturalWidth > 0) {
-      startCanvas();
-    } else {
-      posterImg.addEventListener('load', startCanvas, { once: true });
+  // Llenado: chorro → nivel del agua → etapas encendidas
+  if (stream) {
+    tl.fromTo(stream, { opacity: 0, scaleY: 0, transformOrigin: '50% 0%' }, { opacity: 1, scaleY: 1, duration: 0.05 }, 0.28)
+      .to(stream, { opacity: 0, duration: 0.04 }, 0.65);
+  }
+  tl.fromTo(water, { y: levelLow }, { y: levelFull, duration: 0.36, ease: 'power1.inOut' }, 0.3);
+  if (gaugeMarker) {
+    tl.fromTo(gaugeMarker, { y: levelLow }, { y: levelFull, duration: 0.36, ease: 'power1.inOut' }, 0.3);
+  }
+  pillBars.forEach((bar, i) => {
+    const at = 0.34 + i * 0.075;
+    tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 0.07 }, at);
+    if (pills[i]) {
+      tl.fromTo(
+        pills[i],
+        { borderColor: 'rgba(255, 255, 255, 0.15)' },
+        { borderColor: 'rgba(43, 179, 230, 0.7)', duration: 0.02 },
+        at + 0.05,
+      );
     }
+  });
+  if (glow) {
+    tl.fromTo(glow, { opacity: 0.45 }, { opacity: 0.75, duration: 0.36 }, 0.3).to(
+      glow,
+      { opacity: 1, scale: 1.06, duration: 0.1, ease: 'power2.out' },
+      0.76,
+    );
+  }
 
-    const scrubTween = gsap.to(state, {
-      progress: 1,
-      ease: 'none',
-      onUpdate: () => renderDesktop(state.progress),
-      scrollTrigger: {
-        trigger: section,
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: 1.0,
-        invalidateOnRefresh: true,
-      },
-    });
-    activeTrigger = scrubTween.scrollTrigger ?? null;
-    if (activeTrigger) {
-      state.progress = activeTrigger.progress;
-      renderDesktop(state.progress);
-    }
+  // Sellado: tapa → pulso → etiqueta
+  tl.fromTo(cap, { y: -84 }, { y: 0, duration: 0.08, ease: 'back.out(1.6)' }, 0.7).fromTo(
+    cap,
+    { opacity: 0 },
+    { opacity: 1, duration: 0.03 },
+    0.7,
+  );
+  if (ring) {
+    tl.fromTo(
+      ring,
+      { scale: 0.6, opacity: 0, transformOrigin: '50% 50%' },
+      { scale: 1.7, opacity: 0.9, duration: 0.035, ease: 'power2.out' },
+      0.775,
+    ).to(ring, { opacity: 0, duration: 0.04 }, 0.81);
+  }
+  if (badge) {
+    tl.fromTo(badge, { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.05, ease: 'power2.out' }, 0.79);
+  }
+  // Fija la duración en 1 para que el progreso del scroll y las posiciones coincidan.
+  tl.add(() => undefined, 1);
 
-    // Handoff suave al salir del Hero hacia FactsStrip (solo GPU).
-    let exitTween: gsap.core.Tween | null = null;
-    if (stickyEl) {
-      exitTween = gsap.to(stickyEl, {
+  const isDesktop = window.matchMedia(DESKTOP_QUERY).matches;
+  const trigger = ScrollTrigger.create({
+    trigger: section,
+    start: 'top top',
+    end: 'bottom bottom',
+    animation: tl,
+    scrub: isDesktop ? 0.6 : 0.4,
+    invalidateOnRefresh: true,
+    onRefreshInit: measurePoses,
+  });
+  syncUi(trigger.progress);
+
+  // Salida suave hacia FactsStrip (solo GPU).
+  const exitTween = stickyEl
+    ? gsap.to(stickyEl, {
         scale: 0.985,
         opacity: 0.84,
         ease: 'none',
         force3D: true,
-        scrollTrigger: {
-          trigger: section,
-          start: 'bottom bottom',
-          end: 'bottom top',
-          scrub: 0.9,
-        },
-      });
-    }
+        scrollTrigger: { trigger: section, start: 'bottom bottom', end: 'bottom top', scrub: 0.6 },
+      })
+    : null;
 
-    window.addEventListener('resize', resize, { passive: true });
-
-    return () => {
-      window.removeEventListener('resize', resize);
-      scrubTween.kill();
-      exitTween?.kill();
-      if (stickyEl) gsap.set(stickyEl, { clearProps: 'transform,opacity' });
-      activeTrigger = null;
-    };
+  // ---------------------------------------------------------------------------
+  // Ambiente (independiente del scroll)
+  // ---------------------------------------------------------------------------
+  const ambient: gsap.core.Animation[] = [];
+  if (wave) ambient.push(gsap.fromTo(wave, { x: 0 }, { x: 120, duration: 3.4, repeat: -1, ease: 'none' }));
+  if (waveBack) ambient.push(gsap.fromTo(waveBack, { x: 0 }, { x: -120, duration: 5, repeat: -1, ease: 'none' }));
+  if (floatEl) {
+    ambient.push(gsap.to(floatEl, { y: -6, duration: 2.6, repeat: -1, yoyo: true, ease: 'sine.inOut', force3D: true }));
+  }
+  bubbles.forEach((bubble, i) => {
+    const rise = Math.max(20, Number(bubble.getAttribute('cy') ?? 100) - 10);
+    const duration = 2.2 + (i % 3) * 0.6;
+    const bubbleTl = gsap.timeline({ repeat: -1, delay: i * 0.45 });
+    bubbleTl
+      .fromTo(bubble, { y: 0 }, { y: -rise, duration, ease: 'power1.in' }, 0)
+      .fromTo(bubble, { opacity: 0 }, { opacity: 0.75, duration: duration * 0.2 }, 0)
+      .to(bubble, { opacity: 0, duration: duration * 0.2 }, duration * 0.8);
+    ambient.push(bubbleTl);
   });
 
-  // =========================================================================
-  // 2. MÓVIL Y TABLET (< 1024 px): GPU puro en procedural o Canvas dpr <= 1.5
-  // =========================================================================
-  mm.add('(max-width: 1023px)', () => {
-    const state = { progress: 0 };
+  const observer = new IntersectionObserver((entries) => {
+    const visible = entries[0]?.isIntersecting ?? true;
+    ambient.forEach((anim) => (visible ? anim.resume() : anim.pause()));
+  });
+  observer.observe(section);
 
-    if (!useSequence) {
-      // Modo procedural móvil: CERO bucle de canvas 2D -> 60 fps reales con <Picture> GPU.
-      canvas.dataset.ready = 'false';
-
-      const renderMobileGpu = (progress: number): void => {
-        const zoom = 1 + smoothstep(0, 1, progress) * 0.24;
-        const shiftY = -smoothstep(0.12, 1, progress) * 4.5;
-        const tilt = -1.2 * smoothstep(0.1, 1, progress);
-
-        posterWrap.style.transformOrigin = '70% 54%';
-        posterWrap.style.transform = `translate3d(0, ${shiftY.toFixed(2)}%, 0) scale(${zoom.toFixed(4)}) rotate(${tilt.toFixed(2)}deg)`;
-
-        if (mobileGlow) {
-          const midPulse = Math.sin(progress * Math.PI);
-          const sealPulse = smoothstep(0.55, 0.95, progress);
-          const glowOpacity = 0.14 + midPulse * 0.28 + sealPulse * 0.18;
-          const glowY = 12 - progress * 24;
-          const glowScale = 0.92 + midPulse * 0.18;
-          mobileGlow.style.opacity = glowOpacity.toFixed(3);
-          mobileGlow.style.transform = `translate3d(0, ${glowY.toFixed(1)}%, 0) scale(${glowScale.toFixed(3)})`;
-        }
-
-        updateBeats(progress);
-      };
-
-      const scrubTween = gsap.to(state, {
-        progress: 1,
-        ease: 'none',
-        onUpdate: () => renderMobileGpu(state.progress),
-        scrollTrigger: {
-          trigger: section,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: 0.85,
-        },
-      });
-      activeTrigger = scrubTween.scrollTrigger ?? null;
-      if (activeTrigger) {
-        state.progress = activeTrigger.progress;
-        renderMobileGpu(state.progress);
-      }
-
-      return () => {
-        scrubTween.kill();
-        posterWrap.style.transform = '';
-        posterWrap.style.transformOrigin = '';
-        if (mobileGlow) {
-          mobileGlow.style.opacity = '0';
-          mobileGlow.style.transform = '';
-        }
-        activeTrigger = null;
-      };
-    }
-
-    // Modo secuencia móvil (cuando se hayan generado los frames 720×405 de Google Veo).
-    let width = 0;
-    let height = 0;
-    let lastResizeWidth = 0;
-    let lastResizeHeight = 0;
-
-    if (mobileGlow) mobileGlow.style.opacity = '0';
-
-    const drawMobileSequence = (img: FrameSource): void => {
-      const iw = 'naturalWidth' in img ? img.naturalWidth || 720 : img.width || 720;
-      const ih = 'naturalHeight' in img ? img.naturalHeight || 405 : img.height || 405;
-
-      ctx.fillStyle = '#061d2f';
-      ctx.fillRect(0, 0, width, height);
-
-      const isTablet = width >= 640;
-      const jugTargetHeight = height * (isTablet ? 0.58 : 0.49);
-      const baseScale = jugTargetHeight / (ih * 0.84);
-      const drawW = iw * baseScale;
-      const drawH = ih * baseScale;
-      const drawX = width * (isTablet ? 0.7 : 0.52) - drawW * 0.723;
-      const drawY = height * (isTablet ? 0.56 : 0.73) - drawH * 0.5;
-      ctx.drawImage(img, drawX, drawY, drawW, drawH);
+  // ---------------------------------------------------------------------------
+  // Botones 01 / 02 / 03
+  // ---------------------------------------------------------------------------
+  const stepHandlers = stepButtons.map((btn, i) => {
+    const handler = () => {
+      const y = trigger.start + (trigger.end - trigger.start) * STEP_TARGETS[i];
+      scrollToPosition(y);
     };
-
-    const renderMobileCanvas = (progress: number): void => {
-      if (width > 0 && height > 0) {
-        const frame = getSequenceFrame(progress) ?? (posterImg.complete && posterImg.naturalWidth > 0 ? posterImg : null);
-        if (frame) drawMobileSequence(frame);
-      }
-      updateBeats(progress);
-    };
-
-    const resize = (force = false): void => {
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      // Ignorar cambios menores de alto producidos al ocultarse la barra de direcciones móvil.
-      if (!force && rect.width === lastResizeWidth && Math.abs(rect.height - lastResizeHeight) < 180) {
-        return;
-      }
-      lastResizeWidth = rect.width;
-      lastResizeHeight = rect.height;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      width = rect.width;
-      height = rect.height;
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      renderMobileCanvas(state.progress);
-    };
-
-    canvas.dataset.ready = 'true';
-    resize(true);
-    preloadSequence(false, () => renderMobileCanvas(state.progress));
-
-    const scrubTween = gsap.to(state, {
-      progress: 1,
-      ease: 'none',
-      onUpdate: () => renderMobileCanvas(state.progress),
-      scrollTrigger: {
-        trigger: section,
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: 0.85,
-      },
-    });
-    activeTrigger = scrubTween.scrollTrigger ?? null;
-    if (activeTrigger) {
-      state.progress = activeTrigger.progress;
-      renderMobileCanvas(state.progress);
-    }
-
-    const onResize = () => resize(false);
-    window.addEventListener('resize', onResize, { passive: true });
-
-    return () => {
-      window.removeEventListener('resize', onResize);
-      scrubTween.kill();
-      activeTrigger = null;
-    };
+    btn.addEventListener('click', handler);
+    return { btn, handler };
   });
 
   return () => {
-    disposed = true;
     heroPreparedForIntro = false;
     stepHandlers.forEach(({ btn, handler }) => btn.removeEventListener('click', handler));
-    mm.revert();
-    frames.forEach((f) => {
-      if (f && 'close' in f && typeof f.close === 'function') {
-        try {
-          f.close();
-        } catch {
-          // Ignorar si ya estaba liberado.
-        }
-      }
-    });
+    observer.disconnect();
+    ambient.forEach((anim) => anim.kill());
+    trigger.kill();
+    tl.kill();
+    exitTween?.scrollTrigger?.kill();
+    exitTween?.kill();
+    if (stickyEl) gsap.set(stickyEl, { clearProps: 'transform,opacity' });
   };
 }

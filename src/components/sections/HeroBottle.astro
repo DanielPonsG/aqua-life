@@ -1,0 +1,239 @@
+---
+/**
+ * Bidón retornable de 20 L dibujado en SVG para el Hero.
+ *
+ * El marcado trae el estado inicial de la historia (vacío, sin tapa); `hero.ts` lo llena con
+ * el scroll y lo sella. Sin JS o con `prefers-reduced-motion: reduce`, el CSS de abajo lo muestra
+ * lleno y sellado (sin GSAP de por medio, así que no hay conflicto con el atributo `transform`).
+ *
+ * Capas: halo → vidrio → chorro → agua (ola doble + burbujas, recortada al interior) →
+ * costillas y reflejos → contorno → tapa, pulso y etiqueta «SELLADO». Todo decorativo.
+ */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+
+// Nivel del agua: la superficie (y) para «casi vacío» y «lleno». hero.ts lee estos valores.
+const LEVEL_LOW = 338;
+const LEVEL_FULL = 98;
+
+// Silueta exterior: cuello, hombros, cuerpo y base redondeada (proporciones del bidón real).
+const outline =
+  'M 102 46 H 138 V 70 C 138 84 178 92 204 104 C 214 109 218 118 218 130 V 342 C 218 354 210 362 198 362 H 42 C 30 362 22 354 22 342 V 130 C 22 118 26 109 36 104 C 62 92 102 84 102 70 Z';
+
+// Ola de período 120: desplazarla 120 unidades es un bucle perfecto.
+const wave = (baseline: number, amp: number) => {
+  let d = `M -240 ${baseline}`;
+  for (let x = -240, crest = true; x < 480; x += 60, crest = !crest) {
+    d += ` Q ${x + 30} ${baseline + (crest ? -amp : amp)} ${x + 60} ${baseline}`;
+  }
+  return `${d} V 330 H -240 Z`;
+};
+const waveSurface = (baseline: number, amp: number) => wave(baseline, amp).replace(/ V 330 H -240 Z$/, '');
+
+// Medidor de nivel (solo escritorio): la regla va del fondo interior (0 L) al nivel lleno (20 L).
+const GAUGE_BOTTOM = 362;
+const gaugeTicks = Array.from({ length: 9 }, (_, i) => ({
+  y: GAUGE_BOTTOM - (i / 8) * (GAUGE_BOTTOM - LEVEL_FULL),
+  major: i % 2 === 0,
+}));
+
+const bubbles = [
+  { cx: 58, cy: 150, r: 2.6 },
+  { cx: 84, cy: 220, r: 3.4 },
+  { cx: 104, cy: 120, r: 2 },
+  { cx: 132, cy: 200, r: 2.8 },
+  { cx: 150, cy: 90, r: 2.2 },
+  { cx: 170, cy: 170, r: 3.2 },
+  { cx: 192, cy: 240, r: 2.4 },
+];
+---
+
+<div
+  data-hero-bottle
+  class:list={['hero-bottle', className]}
+  data-level-low={LEVEL_LOW}
+  data-level-full={LEVEL_FULL}
+  data-gauge-bottom={GAUGE_BOTTOM}
+  aria-hidden="true"
+>
+  <div data-bottle-glow class="hero-bottle-glow pointer-events-none absolute"></div>
+  <div data-bottle-float class="relative size-full">
+    <svg viewBox="0 0 240 380" class="block size-full overflow-visible" focusable="false">
+      <defs>
+        <clipPath id="hb-inside">
+          <path d={outline}></path>
+        </clipPath>
+        <linearGradient id="hb-glass" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#8CE6FF" stop-opacity="0.26"></stop>
+          <stop offset="0.18" stop-color="#2BB3E6" stop-opacity="0.09"></stop>
+          <stop offset="0.5" stop-color="#2BB3E6" stop-opacity="0.04"></stop>
+          <stop offset="0.82" stop-color="#2BB3E6" stop-opacity="0.09"></stop>
+          <stop offset="1" stop-color="#8CE6FF" stop-opacity="0.26"></stop>
+        </linearGradient>
+        <linearGradient id="hb-water" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#7EDCFB" stop-opacity="0.95"></stop>
+          <stop offset="0.3" stop-color="#2BB3E6" stop-opacity="0.88"></stop>
+          <stop offset="1" stop-color="#0757A8" stop-opacity="0.92"></stop>
+        </linearGradient>
+        <linearGradient id="hb-stream" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#C8F3FF" stop-opacity="0"></stop>
+          <stop offset="0.12" stop-color="#C8F3FF" stop-opacity="0.95"></stop>
+          <stop offset="1" stop-color="#8CE6FF" stop-opacity="0.85"></stop>
+        </linearGradient>
+        <radialGradient id="hb-shadow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="#2BB3E6" stop-opacity="0.45"></stop>
+          <stop offset="1" stop-color="#2BB3E6" stop-opacity="0"></stop>
+        </radialGradient>
+      </defs>
+
+      <!-- Reflejo en el piso -->
+      <ellipse cx="120" cy="368" rx="104" ry="8" fill="url(#hb-shadow)"></ellipse>
+
+      <!-- Vidrio -->
+      <path d={outline} fill="url(#hb-glass)"></path>
+
+      <!-- Chorro de llenado (entra por el cuello; el agua lo tapa al subir) -->
+      <g data-bottle-stream opacity="0">
+        <rect x="115" y="-18" width="10" height="380" rx="5" fill="url(#hb-stream)"></rect>
+      </g>
+
+      <!-- Agua: el grupo exterior sube (nivel), los interiores se mueven en horizontal (ola) -->
+      <g clip-path="url(#hb-inside)">
+        <g data-bottle-water transform={`translate(0 ${LEVEL_LOW})`}>
+          <g data-bottle-wave-back opacity="0.5">
+            <path d={wave(-4, 5)} fill="#8CE6FF"></path>
+          </g>
+          <g data-bottle-wave>
+            <path d={wave(0, 7)} fill="url(#hb-water)"></path>
+            <path d={waveSurface(0, 7)} fill="none" stroke="#E2F7FF" stroke-width="1.6" stroke-opacity="0.85"></path>
+          </g>
+          {
+            bubbles.map((b) => (
+              <circle data-bottle-bubble cx={b.cx} cy={b.cy} r={b.r} fill="#E2F7FF" opacity="0" />
+            ))
+          }
+        </g>
+      </g>
+
+      <!-- Costillas, asa y reflejos del vidrio -->
+      <g fill="none" stroke="#A6ECFF" stroke-linecap="round">
+        <path d="M 30 150 H 210" stroke-opacity="0.42" stroke-width="1.6"></path>
+        <path d="M 24 232 H 216" stroke-opacity="0.38" stroke-width="1.4"></path>
+        <path d="M 24 240 H 216" stroke-opacity="0.38" stroke-width="1.4"></path>
+        <path d="M 24 324 H 216" stroke-opacity="0.38" stroke-width="1.4"></path>
+        <rect x="184" y="168" width="22" height="128" rx="10" stroke-opacity="0.55" stroke-width="1.6" fill="#061D2F" fill-opacity="0.28"></rect>
+      </g>
+      <rect x="40" y="120" width="9" height="226" rx="4.5" fill="#FFFFFF" opacity="0.16"></rect>
+      <rect x="56" y="128" width="3" height="208" rx="1.5" fill="#FFFFFF" opacity="0.1"></rect>
+
+      <text
+        x="104"
+        y="292"
+        text-anchor="middle"
+        fill="#FFFFFF"
+        stroke="#061D2F"
+        stroke-width="4"
+        paint-order="stroke"
+        font-size="28"
+        font-weight="800"
+        class="hero-bottle-label"
+      >
+        20 L
+      </text>
+
+      <!-- Contorno -->
+      <path d={outline} fill="none" stroke="#C8F3FF" stroke-opacity="0.8" stroke-width="2.2" stroke-linejoin="round"></path>
+
+      <!-- Pulso al sellar -->
+      <circle data-bottle-ring cx="120" cy="26" r="30" fill="none" stroke="#2BB3E6" stroke-width="2.4" opacity="0"></circle>
+
+      <!-- Tapa azul con franja de sello -->
+      <g data-bottle-cap transform="translate(0 -84)" opacity="0">
+        <rect x="94" y="40" width="52" height="10" rx="3" fill="#1E8FC0"></rect>
+        <rect x="98" y="6" width="44" height="38" rx="7" fill="#2BB3E6"></rect>
+        <rect x="103" y="10" width="34" height="5" rx="2.5" fill="#FFFFFF" opacity="0.4"></rect>
+        <path d="M 101 31 H 139" stroke="#061D2F" stroke-width="2" stroke-dasharray="4 3"></path>
+      </g>
+
+      <!-- Medidor de nivel (escritorio): la marca sube con el agua y la lectura cuenta los litros -->
+      <g class="hero-gauge">
+        <text x="258" y={LEVEL_FULL - 14} text-anchor="middle" fill="#A9BCCB" font-size="8.5" font-weight="700" letter-spacing="1.2" class="hero-bottle-label">
+          NIVEL
+        </text>
+        <path d={`M 258 ${LEVEL_FULL} V ${GAUGE_BOTTOM}`} stroke="#A9BCCB" stroke-opacity="0.35" stroke-width="1.2"></path>
+        {
+          gaugeTicks.map((t) => (
+            <path
+              d={`M ${t.major ? 252 : 255} ${t.y} H 258`}
+              stroke="#A9BCCB"
+              stroke-opacity={t.major ? 0.7 : 0.4}
+              stroke-width="1.2"
+            />
+          ))
+        }
+        <g data-bottle-gauge-marker transform={`translate(0 ${LEVEL_LOW})`}>
+          <path d="M 252 0 H 264" stroke="#2BB3E6" stroke-width="2"></path>
+          <path d="M 247 0 L 254 -4.5 L 254 4.5 Z" fill="#2BB3E6"></path>
+          <text data-bottle-gauge-value x="268" y="4.5" fill="#FFFFFF" font-size="13" font-weight="800" class="hero-bottle-label tabular-nums">
+            20 L
+          </text>
+        </g>
+      </g>
+
+      <!-- Etiqueta «SELLADO» (azul tapa sobre tinta; el verde es solo para WhatsApp) -->
+      <g data-bottle-badge opacity="0">
+        <rect x="152" y="10" width="70" height="24" rx="4" fill="#2BB3E6"></rect>
+        <text x="187" y="26.5" text-anchor="middle" fill="#061D2F" font-size="11" font-weight="800" letter-spacing="1" class="hero-bottle-label">
+          SELLADO
+        </text>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<style define:vars={{ full: `${LEVEL_FULL}px` }}>
+  .hero-bottle-glow {
+    inset: 4% -38% -6%;
+    background: radial-gradient(
+      ellipse 50% 46% at 50% 58%,
+      rgba(43, 179, 230, 0.34) 0%,
+      rgba(43, 179, 230, 0.1) 50%,
+      rgba(6, 29, 47, 0) 76%
+    );
+    opacity: 0.45;
+  }
+
+  .hero-bottle-label {
+    font-family: var(--font-display);
+  }
+
+  .hero-gauge {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .hero-gauge {
+      display: inline;
+    }
+  }
+
+  /* Sin JS o sin animación: el bidón se muestra lleno y sellado. CSS `transform` reemplaza al
+     atributo; GSAP no toca estos nodos en esos casos. */
+  @media (prefers-reduced-motion: reduce) {
+    .hero-bottle [data-bottle-water],
+    .hero-bottle [data-bottle-gauge-marker] {
+      transform: translate(0, var(--full));
+    }
+    .hero-bottle [data-bottle-cap] {
+      transform: none;
+      opacity: 1;
+    }
+    .hero-bottle [data-bottle-badge] {
+      opacity: 1;
+    }
+    .hero-bottle-glow {
+      opacity: 0.8;
+    }
+  }
+</style>
