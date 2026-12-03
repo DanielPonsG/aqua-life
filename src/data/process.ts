@@ -48,11 +48,8 @@ export const processSteps: ProcessStep[] = [
   },
 ];
 
-/** La frase de garantía (banda de calidad). `highlight` se destaca en azul tapa. */
+/** Lo que se le hace a cada bidón antes de salir de la planta (línea bajo las probetas). */
 export const guarantee = {
-  before: 'Cada bidón que sale de la planta se revisa, se lava por dentro y por fuera, se sanitiza, se llena con agua purificada y',
-  highlight: 'se sella',
-  after: 'antes de subir a la camioneta.',
   sequence: ['Revisa', 'Lava', 'Sanitiza', 'Llena', 'Sella'],
 };
 

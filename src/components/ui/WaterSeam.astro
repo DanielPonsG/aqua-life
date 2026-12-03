@@ -1,0 +1,124 @@
+---
+/**
+ * Transición suave y orgánica entre secciones de contenido y las bandas acuáticas
+ * (`#061D2F` Hero / Purificación y `#0A1F2E` Footer).
+ *
+ * Usa un fondo exacto al de la sección adyacente (cero costura o filete gris superior)
+ * combinado con tres capas líquidas traslúcidas (bruma cian, profundidad marina degradada
+ * y cuerpo de agua) que funden limpiamente tanto en Modo Claro como en Modo Oscuro.
+ */
+interface Props {
+  /** Borde superior (entra al agua) o inferior (sale del agua). */
+  position: 'top' | 'bottom';
+  /** Fondo de la sección adyacente (base o superficie alterna). */
+  adjacent?: 'bg' | 'surface';
+  /** Color de la banda oscura de agua. */
+  water?: 'hero' | 'ink';
+}
+
+const { position, adjacent = 'bg', water = 'hero' } = Astro.props;
+
+const adjVar = adjacent === 'surface' ? 'var(--color-surface)' : 'var(--color-bg)';
+const waterVar = water === 'ink' ? 'var(--color-ink)' : 'var(--color-hero)';
+const gid = `ws-${position}-${adjacent}-${water}`;
+const isTop = position === 'top';
+---
+
+<div
+  class="water-seam pointer-events-none relative z-10 w-full overflow-hidden select-none"
+  style={`background-color: ${adjVar};`}
+  aria-hidden="true"
+>
+  {
+    isTop ? (
+      <div class="relative h-20 sm:h-28 md:h-32">
+        <svg
+          class="block size-full"
+          viewBox="0 0 1440 120"
+          preserveAspectRatio="none"
+          focusable="false"
+        >
+          <defs>
+            <linearGradient id={`${gid}-mist`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2BB3E6" stop-opacity="0.14" />
+              <stop offset="0.55" stop-color="#0E4A7B" stop-opacity="0.34" />
+              <stop offset="1" stop-color={waterVar} stop-opacity="0.82" />
+            </linearGradient>
+            <linearGradient id={`${gid}-mid`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#0D3D66" stop-opacity="0.48" />
+              <stop offset="0.55" stop-color={waterVar} stop-opacity="0.86" />
+              <stop offset="1" stop-color={waterVar} stop-opacity="1" />
+            </linearGradient>
+          </defs>
+          <!-- Capa 1: bruma aguamarina suave que nace desde el fondo de la sección -->
+          <path
+            d="M0 34 C260 6 520 68 800 32 C1060 2 1260 54 1440 24 V120 H0 Z"
+            fill={`url(#${gid}-mist)`}
+          />
+          <!-- Capa 2: onda media de profundidad marina -->
+          <path
+            d="M0 58 C280 28 560 84 850 52 C1100 26 1280 70 1440 46 V120 H0 Z"
+            fill={`url(#${gid}-mid)`}
+          />
+          <!-- Capa 3: cuerpo principal del agua oscura -->
+          <path
+            d="M0 80 C280 56 540 100 840 74 C1100 52 1280 86 1440 68 V120 H0 Z"
+            fill={waterVar}
+          />
+          <!-- Filete luminoso sutil en la cresta -->
+          <path
+            d="M0 80 C280 56 540 100 840 74 C1100 52 1280 86 1440 68"
+            fill="none"
+            stroke="#2BB3E6"
+            stroke-opacity="0.24"
+            stroke-width="1.5"
+          />
+        </svg>
+      </div>
+    ) : (
+      <div class="relative h-20 sm:h-28 md:h-32">
+        <svg
+          class="block size-full"
+          viewBox="0 0 1440 120"
+          preserveAspectRatio="none"
+          focusable="false"
+        >
+          <defs>
+            <linearGradient id={`${gid}-mist`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color={waterVar} stop-opacity="0.82" />
+              <stop offset="0.45" stop-color="#0E4A7B" stop-opacity="0.32" />
+              <stop offset="1" stop-color="#2BB3E6" stop-opacity="0.1" />
+            </linearGradient>
+            <linearGradient id={`${gid}-mid`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color={waterVar} stop-opacity="1" />
+              <stop offset="0.5" stop-color={waterVar} stop-opacity="0.84" />
+              <stop offset="1" stop-color="#0D3D66" stop-opacity="0.42" />
+            </linearGradient>
+          </defs>
+          <!-- Capa 1: bruma aguamarina descendente hacia el fondo de la siguiente sección -->
+          <path
+            d="M0 0 H1440 V92 C1220 118 980 56 700 88 C420 118 200 66 0 96 Z"
+            fill={`url(#${gid}-mist)`}
+          />
+          <!-- Capa 2: onda media de profundidad marina -->
+          <path
+            d="M0 0 H1440 V70 C1210 96 960 40 690 68 C420 94 210 46 0 74 Z"
+            fill={`url(#${gid}-mid)`}
+          />
+          <!-- Capa 3: cuerpo principal del agua oscura -->
+          <path
+            d="M0 0 H1440 V46 C1190 68 950 24 680 48 C410 70 200 32 0 54 Z"
+            fill={waterVar}
+          />
+          <path
+            d="M0 54 C200 32 410 70 680 48 C950 24 1190 68 1440 46"
+            fill="none"
+            stroke="#2BB3E6"
+            stroke-opacity="0.22"
+            stroke-width="1.5"
+          />
+        </svg>
+      </div>
+    )
+  }
+</div>

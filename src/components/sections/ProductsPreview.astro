@@ -19,16 +19,15 @@ const others = products.filter((p) => !p.featured);
     <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
       <SectionHeader
         id="productos-titulo"
-        eyebrow="Productos y precios"
         title="Precios del agua purificada"
         lead={`Precios referenciales. Pagas al recibir: ${joinList(business.payment)}.`}
       />
       <a
         href={url('/productos/#pedido')}
         data-motion="fade-up"
-        class="group inline-flex min-h-12 shrink-0 items-center gap-2 font-semibold text-brand underline-offset-4 hover:underline"
+        class="group inline-flex min-h-12 shrink-0 items-center gap-2 font-semibold text-accent underline-offset-4 hover:text-accent-strong hover:underline"
       >
-        Arma tu pedido con cantidad y comuna
+        Armar pedido
         <Icon name="lucide:arrow-right" class="size-5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
       </a>
     </div>
@@ -37,7 +36,7 @@ const others = products.filter((p) => !p.featured);
       {
         featured.map((product) => (
           <li data-motion-item>
-            <ProductCard product={product} />
+            <ProductCard product={product} showDescription={false} />
           </li>
         ))
       }
@@ -45,22 +44,22 @@ const others = products.filter((p) => !p.featured);
 
     {
       others.length > 0 && (
-        <ul data-motion="fade-up" class="mt-5 divide-y divide-line rounded-label border border-line bg-white">
+        <ul data-motion="fade-up" class="surface-card mt-5 divide-y divide-line">
           {others.map((product) => (
             <li class="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p class="font-semibold">
+                <p class="font-semibold text-fg">
                   {product.name} <span class="ml-1 text-fg-muted">· {product.volume}</span>
                 </p>
                 <p class="text-[0.9375rem] text-fg-muted">{product.description}</p>
               </div>
               <div class="flex items-center gap-5">
-                <span class="font-display text-lg font-bold font-wide">{formatCLP(product.price)}</span>
+                <span class="font-display text-lg font-bold text-fg">{formatCLP(product.price)}</span>
                 <a
                   href={productInquiryWaLink(product)}
                   target="_blank"
                   rel="noopener"
-                  class="inline-flex min-h-11 items-center gap-2 font-semibold text-wa underline-offset-4 hover:underline"
+                  class="inline-flex min-h-11 items-center gap-2 font-semibold text-wa-text underline-offset-4 hover:underline"
                 >
                   <Icon name="whatsapp" class="size-5" aria-hidden="true" />
                   Consultar

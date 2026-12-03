@@ -60,10 +60,10 @@ const hubY = toSvgY(hub.y);
   data-coverage-map
   data-default-commune={hub.name}
   data-communes={JSON.stringify(payload)}
-  class="overflow-hidden rounded-label border border-line bg-white"
+  class="surface-card overflow-hidden"
 >
   <div class="flex items-center justify-between gap-3 border-b border-line bg-surface/60 px-4 py-3">
-    <p class="font-display text-label font-semibold uppercase text-brand font-wide">
+    <p class="font-display text-label font-semibold uppercase text-accent">
       Rutas desde planta · {business.address.region}
     </p>
     <span class="shrink-0 whitespace-nowrap font-display text-xs font-semibold tabular-nums text-fg-muted">
@@ -79,9 +79,9 @@ const hubY = toSvgY(hub.y);
       class="pointer-events-none absolute inset-0 size-full"
     >
       <!-- Anillos de referencia de radio desde la planta en Graneros -->
-      <circle cx={hubX} cy={hubY} r="62" fill="none" stroke="rgba(7,87,168,0.12)" stroke-dasharray="4 4" />
-      <circle cx={hubX} cy={hubY} r="126" fill="none" stroke="rgba(7,87,168,0.09)" stroke-dasharray="4 4" />
-      <circle cx={hubX} cy={hubY} r="186" fill="none" stroke="rgba(7,87,168,0.06)" stroke-dasharray="4 4" />
+      <circle cx={hubX} cy={hubY} r="62" fill="none" class="coverage-ring" stroke-dasharray="4 4" />
+      <circle cx={hubX} cy={hubY} r="126" fill="none" class="coverage-ring-mid" stroke-dasharray="4 4" />
+      <circle cx={hubX} cy={hubY} r="186" fill="none" class="coverage-ring-outer" stroke-dasharray="4 4" />
 
       <!-- Rutas vectoriales hacia cada comuna (trazadas con DrawSVGPlugin) -->
       {
@@ -129,10 +129,10 @@ const hubY = toSvgY(hub.y);
   <!-- Ficha inferior sincronizada con CTA directo a WhatsApp -->
   <div
     aria-live="polite"
-    class="flex flex-col gap-3 border-t border-line bg-white p-4 sm:flex-row sm:items-center sm:justify-between"
+    class="flex flex-col gap-3 border-t border-line bg-elevated p-4 sm:flex-row sm:items-center sm:justify-between"
   >
     <div>
-      <p class="font-display text-base font-bold text-ink">
+      <p class="font-display text-base font-bold text-fg">
         <span data-map-selected-name>{hub.name}</span>
       </p>
       <p data-map-selected-note class="text-sm text-fg-muted">
@@ -154,42 +154,53 @@ const hubY = toSvgY(hub.y);
 <style>
   .coverage-grid {
     background-image:
-      linear-gradient(to right, rgba(7, 87, 168, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(7, 87, 168, 0.05) 1px, transparent 1px);
+      linear-gradient(to right, color-mix(in srgb, var(--color-accent) 9%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--color-accent) 9%, transparent) 1px, transparent 1px);
     background-size: 26px 26px;
   }
 
+  .coverage-ring {
+    stroke: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  }
+  .coverage-ring-mid {
+    stroke: color-mix(in srgb, var(--color-accent) 13%, transparent);
+  }
+  .coverage-ring-outer {
+    stroke: color-mix(in srgb, var(--color-accent) 8%, transparent);
+  }
+
   .coverage-route {
-    stroke: rgba(7, 87, 168, 0.28);
+    stroke: color-mix(in srgb, var(--color-accent) 34%, transparent);
     stroke-width: 1.75;
     stroke-linecap: round;
     transition: stroke 200ms ease, stroke-width 200ms ease;
   }
   .coverage-route[data-active='true'] {
-    stroke: var(--color-brand);
+    stroke: var(--color-accent);
     stroke-width: 3;
   }
 
   .coverage-pin {
-    background-color: var(--color-white);
+    background-color: var(--color-elevated);
     border: 1px solid var(--color-line);
-    color: var(--color-ink);
+    color: var(--color-fg);
+    box-shadow: 0 2px 8px -2px rgba(6, 29, 47, 0.14);
   }
   .coverage-pin .coverage-dot {
-    background-color: var(--color-brand);
+    background-color: var(--color-accent);
   }
   .coverage-pin[data-hub='true'] {
-    border-color: var(--color-ink);
+    border-color: var(--color-accent);
   }
   .coverage-pin:hover,
   .coverage-pin[data-active='true'] {
-    background-color: var(--color-ink);
-    border-color: var(--color-ink);
-    color: var(--color-white);
+    background-color: var(--color-chip-active-bg);
+    border-color: var(--color-chip-active-bg);
+    color: var(--color-chip-active-fg);
     z-index: 10;
     transform: translate(-50%, -50%) scale(1.06);
   }
   .coverage-pin[data-active='true'] .coverage-dot {
-    background-color: var(--color-cap);
+    background-color: var(--color-chip-active-fg);
   }
 </style>

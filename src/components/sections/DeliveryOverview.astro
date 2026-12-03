@@ -9,20 +9,12 @@ import CoverageList from './CoverageList.astro';
 import DeliverySteps from './DeliverySteps.astro';
 import { business } from '@/data/business';
 import { communes } from '@/data/coverage';
-
-interface Props {
-  number?: string;
-}
-
-const { number } = Astro.props;
 ---
 
-<section aria-labelledby="reparto-titulo" class="section-seam-from-surface section-seam-to-ink bg-bg py-16 md:py-24">
+<section aria-labelledby="reparto-titulo" class="section-seam-from-surface bg-bg py-16 md:py-24">
   <Container>
     <SectionHeader
       id="reparto-titulo"
-      number={number}
-      eyebrow="Reparto"
       title={`Reparto en ${business.address.commune} y ${communes.length - 1} comunas cercanas`}
     >
       <div class="mt-5">
@@ -41,7 +33,7 @@ const { number } = Astro.props;
         <a
           href={url('/reparto/')}
           data-motion="fade-up"
-          class="group mt-6 inline-flex min-h-12 items-center gap-2 font-semibold text-brand underline-offset-4 hover:underline"
+          class="group mt-6 inline-flex min-h-12 items-center gap-2 font-semibold text-accent underline-offset-4 hover:text-accent-strong hover:underline"
         >
           Horarios, planta y contacto
           <Icon name="lucide:arrow-right" class="size-5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />

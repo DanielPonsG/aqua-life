@@ -2,6 +2,7 @@
 /** Cuatro datos clave tabulados como en una etiqueta: precio, cobertura y plazo. */
 import { Icon } from 'astro-icon/components';
 import Container from '@/components/ui/Container.astro';
+import WaterSeam from '@/components/ui/WaterSeam.astro';
 import { business } from '@/data/business';
 import { communes } from '@/data/coverage';
 import { getProduct, RECHARGE_PRODUCT_ID } from '@/data/products';
@@ -23,7 +24,9 @@ const cellClasses = [
 ];
 ---
 
-<div id="resumen-rapido" class="border-b border-line bg-white">
+<div id="resumen-rapido" class="border-b border-line bg-bg">
+  <!-- Transición suave desde el agua oscura del Hero hacia la superficie del contenido -->
+  <WaterSeam position="bottom" adjacent="bg" water="hero" />
   <Container>
     <dl data-motion="stagger-group" class="grid grid-cols-2 lg:grid-cols-4">
       {
@@ -32,11 +35,11 @@ const cellClasses = [
             data-motion-item
             class:list={['flex flex-col gap-1 border-line py-6 lg:py-8', cellClasses[i]]}
           >
-            <dt class="flex items-center gap-2 font-display text-label font-semibold uppercase text-fg-muted font-wide">
-              <Icon name={fact.icon} class="size-4 text-brand" aria-hidden="true" />
+            <dt class="flex items-center gap-2 font-display text-label font-semibold uppercase text-fg-muted">
+              <Icon name={fact.icon} class="size-4 text-accent" aria-hidden="true" />
               {fact.label}
             </dt>
-            <dd class="font-display text-2xl font-bold tabular-nums font-expanded sm:text-3xl">{fact.value}</dd>
+            <dd class="font-display text-2xl font-bold tabular-nums text-fg sm:text-3xl">{fact.value}</dd>
           </div>
         ))
       }

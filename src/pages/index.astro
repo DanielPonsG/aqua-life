@@ -3,20 +3,23 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Hero from '@/components/sections/Hero.astro';
 import FactsStrip from '@/components/sections/FactsStrip.astro';
 import ProductsPreview from '@/components/sections/ProductsPreview.astro';
-import QualityBand from '@/components/sections/QualityBand.astro';
-import PurificationMotionGraphic from '@/components/sections/PurificationMotionGraphic.astro';
+import PurificationTubes from '@/components/sections/PurificationTubes.astro';
 import DeliveryOverview from '@/components/sections/DeliveryOverview.astro';
 import PlantVisit from '@/components/sections/PlantVisit.astro';
+import CompanyBand from '@/components/sections/CompanyBand.astro';
 import Faq from '@/components/sections/Faq.astro';
 import FinalCta from '@/components/sections/FinalCta.astro';
 import { faq } from '@/data/faq';
+
+// En la portada, las 4 preguntas principales (el resto vive en las páginas internas).
+const homeFaq = faq.slice(0, 4);
 import { communes } from '@/data/coverage';
 ---
 
 <BaseLayout
   title="AquaLife · Agua purificada a domicilio en Graneros"
-  description={`Recarga de bidones de 20 L, bidones nuevos y botellas de agua purificada. Pides por WhatsApp y te la llevamos en Graneros y ${communes.length - 1} comunas cercanas.`}
-  faq={faq}
+  description={`Recarga de bidones de 20 L, bidones nuevos y de 10 L de agua purificada. Pides por WhatsApp y te la llevamos en Graneros y ${communes.length - 1} comunas cercanas.`}
+  faq={homeFaq}
   headerTheme="dark-over-hero"
   showPreloader
 >
@@ -25,10 +28,10 @@ import { communes } from '@/data/coverage';
   <ProductsPreview />
   <!-- Comuna y plazo justo después de los precios (principio 2 de PRODUCT.md). -->
   <DeliveryOverview />
-  <QualityBand />
-  <!-- El detalle etapa por etapa (ProcessRoute) vive en /proceso/; aquí basta el diagrama compacto. -->
-  <PurificationMotionGraphic variant="compact" class="border-t border-ink-soft" />
-  <PlantVisit />
-  <Faq items={faq} withPhoto class="section-seam-from-bg bg-surface" />
+  <!-- El detalle etapa por etapa (ProcessRoute) vive en /proceso/; aquí bastan las probetas. -->
+  <PurificationTubes showLink />
+  <PlantVisit id="nosotros" about />
+  <CompanyBand />
+  <Faq items={homeFaq} withPhoto class="bg-surface" />
   <FinalCta />
 </BaseLayout>

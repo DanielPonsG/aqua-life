@@ -10,17 +10,19 @@ description: >-
 
 Follow this checklist whenever editing components, styles, or data in AquaLife.
 
-## 1. Color & Visual System («Etiqueta de planta»)
-- Use only palette tokens defined in `src/styles/global.css` (`@theme`): `bg` (`#ffffff`), `surface` (`#eef6fb`), `line` (`#d3e3ee`), `hero` (`#061d2f`), `ink` (`#0a1f2e`), `ink-soft` (`#1d3647`), `fg-muted` (`#4a5b68`), `fg-inverse-muted` (`#a9bccb`), `brand` (`#0757a8`), `cap` (`#2bb3e6`), `wa` (`#0e7a5f`).
-- **Green (`wa` / `#0e7a5f`) is strictly reserved for WhatsApp actions.** Never use it for generic badges, status tags, or decorative accents.
-- **Cap cyan (`cap` / `#2bb3e6`) is only allowed on dark surfaces (`ink` / `hero`) or as decorative fills**, never as body text on white/surface (fails WCAG contrast).
-- Keep surfaces clinical and crisp: `rounded-label` (6 px), 1 px `line` dividers, `rule-perforated`, no glassmorphism, no heavy drop shadows.
+## 1. Color & Visual System («Etiqueta de planta» · Light & Dark)
+- Use semantic palette tokens defined in `src/styles/global.css` (`@theme` + `html[data-theme='dark']`): adaptive `bg`, `surface`, `elevated`, `line`, `line-strong`, `fg`, `fg-muted`, `brand`, `accent`, `wa`, `wa-text`, `chip-active-bg`, `chip-active-fg`; fixed dark bands `hero` (`#061d2f`), `ink` (`#0a1f2e`), `ink-soft` (`#1d3647`), `fg-inverse-muted` (`#a9bccb`), `cap` (`#2bb3e6`).
+- Never hardcode `bg-white` or `text-ink` on adaptive light/dark sections; use `bg-elevated`/`bg-bg`, `text-fg`, and `text-accent`.
+- **Green (`wa` / `wa-text`) is strictly reserved for WhatsApp actions.** Never use it for generic badges, status tags, or decorative accents.
+- **Cap cyan (`cap` / `#2bb3e6`) is only allowed on dark surfaces (`ink` / `hero`) or as decorative fills**, never as body text on light white/surface (fails WCAG contrast).
+- Keep surfaces clinical and crisp: `rounded-label` (6 px) for controls, `rounded-card` (10 px) with `.photo-frame` / `.product-card` / `.surface-card` for cards and photos (1 px crisp borders + subtle layered optical shadows, never heavy drop shadows).
+- Type: Funnel Display (headings, weight 600) + Funnel Sans (text). No uppercase eyebrow/kicker above headings; `.water-light` + `.water-caustics` (dual-layer seamless loop) and `<WaterSeam />` are reserved for the dark aquatic bands (Hero, process, footer). See `DESIGN.md`.
 
 ## 2. Routing, Data & Copy Invariants
 - Wrap every internal route and `/public` asset path with `url()` from `src/lib/url.ts` (site lives under `/aqua-life/`).
 - Keep trailing slashes (`url('/productos/')`, `trailingSlash: 'always'`).
 - Read all business data (prices, hours, cutoff, communes, steps) from `src/data/` — never hardcode prices or phone numbers in components.
-- Generate all WhatsApp URLs exclusively through `src/lib/whatsapp.ts` (`waLink`, `orderMessage`, `productInquiryWaLink`, `otherCommuneWaLink`); links to the order form via `orderFormHref()` in `src/lib/order.ts`.
+- Generate all WhatsApp URLs exclusively through `src/lib/whatsapp.ts` (`waLink`, `orderMessage`, `productInquiryWaLink`, `otherCommuneWaLink`, `companyInquiryMessage`); links to the order form via `orderFormHref()` in `src/lib/order.ts`.
 - Never claim certifications, sanitary resolutions, or customer counts not backed by `PRODUCT.md`.
 
 ## 3. Accessibility, Motion & Performance

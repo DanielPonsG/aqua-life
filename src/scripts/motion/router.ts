@@ -24,6 +24,7 @@ import {
   unlockScroll,
 } from './core';
 import { initSectionMotion } from './sections';
+import { initThemeToggle } from '../theme';
 
 type CleanupFn = () => void;
 
@@ -350,6 +351,7 @@ async function mountCurrentPage(seq: number, coldInitialLoad: boolean): Promise<
 
   await mountStep('motion-core', () => {
     initMotionCore();
+    registerPageCleanup(initThemeToggle());
     registerPageCleanup(bindMobileMenu());
     registerPageCleanup(bindFaqRefresh());
   });
@@ -389,11 +391,11 @@ async function mountCurrentPage(seq: number, coldInitialLoad: boolean): Promise<
     registerPageCleanup(initSectionMotion());
   });
 
-  // 3. Motion Graphics del proceso de purificación (code-split)
-  if (document.querySelector('[data-purification-stage]')) {
-    await mountStep('purification', async () => {
-      const { initPurificationMotion } = await import('./purification');
-      if (!stale()) registerPageCleanup(initPurificationMotion());
+  // 3. Probetas del proceso de purificación (code-split)
+  if (document.querySelector('[data-purification-tubes]')) {
+    await mountStep('purification-tubes', async () => {
+      const { initPurificationTubes } = await import('./purification-tubes');
+      if (!stale()) registerPageCleanup(initPurificationTubes());
     });
   }
   if (stale()) return;
@@ -412,6 +414,15 @@ async function mountCurrentPage(seq: number, coldInitialLoad: boolean): Promise<
     await mountStep('order-form', async () => {
       const { initOrderFormsOnPage } = await import('../order-form');
       if (!stale()) registerPageCleanup(initOrderFormsOnPage());
+    });
+  }
+  if (stale()) return;
+
+  // 5b. Formulario «Solicitar convenio» de /empresas/ (code-split)
+  if (document.querySelector('[data-company-form]')) {
+    await mountStep('company-form', async () => {
+      const { initCompanyForms } = await import('../company-form');
+      if (!stale()) registerPageCleanup(initCompanyForms());
     });
   }
   if (stale()) return;

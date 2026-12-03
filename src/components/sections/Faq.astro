@@ -10,7 +10,6 @@ import llenadoAlto from '@/assets/images/ambiente/llenado-alto.webp';
 
 interface Props {
   items: FaqItem[];
-  number?: string;
   title?: string;
   withPhoto?: boolean;
   class?: string;
@@ -18,7 +17,6 @@ interface Props {
 
 const {
   items,
-  number,
   title = 'Preguntas frecuentes sobre el agua',
   withPhoto = false,
   class: className,
@@ -28,9 +26,9 @@ const {
 <section aria-labelledby="faq-titulo" class:list={['py-16 md:py-24', className]}>
   <Container class:list={['grid gap-12', withPhoto && 'lg:grid-cols-12 lg:gap-16']}>
     <div class:list={[withPhoto ? 'lg:col-span-7' : 'max-w-3xl']}>
-      <SectionHeader id="faq-titulo" number={number} eyebrow="Preguntas" title={title}>
+      <SectionHeader id="faq-titulo" title={title}>
         <p class="mt-4 text-fg-muted">
-          ¿Tienes otra duda? Llámanos al{' '}<a href={`tel:${business.phone}`} class="font-semibold text-brand underline underline-offset-4"
+          ¿Tienes otra duda? Llámanos al{' '}<a href={`tel:${business.phone}`} class="font-semibold text-accent underline underline-offset-4 hover:text-accent-strong"
             >{business.phoneDisplay}</a
           >.
         </p>
@@ -42,7 +40,7 @@ const {
             <details name="faq" data-motion-item class="faq-item group border-b border-line">
               <summary class="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 font-display text-lg font-semibold [&::-webkit-details-marker]:hidden">
                 {item.question}
-                <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-label border border-line text-brand transition-colors group-open:border-ink group-open:bg-ink group-open:text-white">
+                <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-label border border-line bg-elevated text-accent transition-colors group-open:border-chip-active-bg group-open:bg-chip-active-bg group-open:text-chip-active-fg">
                   <Icon name="lucide:plus" class="size-5 transition-transform group-open:rotate-45" aria-hidden="true" />
                 </span>
               </summary>
@@ -58,7 +56,7 @@ const {
         <div
           data-motion="clip-media"
           data-parallax="true"
-          class="hidden overflow-hidden rounded-label bg-white lg:col-span-5 lg:block"
+          class="photo-frame hidden lg:col-span-5 lg:block"
         >
           <Photo
             photo={{ src: llenadoAlto, alt: 'Chorro cristalino de agua purificada llenando un vaso iluminado con luz azul' }}

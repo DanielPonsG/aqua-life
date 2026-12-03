@@ -6,7 +6,7 @@
 import type { HTMLAttributes } from 'astro/types';
 import { Icon } from 'astro-icon/components';
 
-type Variant = 'whatsapp' | 'primary' | 'ghost' | 'ghost-inverse';
+type Variant = 'whatsapp' | 'primary' | 'ghost' | 'ghost-inverse' | 'inverse';
 
 interface Props extends HTMLAttributes<'a'> {
   href: string;
@@ -36,8 +36,10 @@ const {
 const variants: Record<Variant, string> = {
   whatsapp: 'bg-wa text-white hover:bg-wa-strong',
   primary: 'bg-brand text-white hover:bg-brand-strong',
-  ghost: 'border border-ink text-ink hover:bg-surface',
+  ghost: 'border border-line-strong text-fg hover:border-fg hover:bg-surface',
   'ghost-inverse': 'border border-white/50 text-white hover:border-white hover:bg-ink-soft',
+  /** Botón blanco sobre la banda azul de marca. */
+  inverse: 'bg-white text-ink hover:bg-white/90 focus-visible:outline-white',
 };
 
 const sizes = {

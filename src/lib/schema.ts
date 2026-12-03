@@ -12,7 +12,7 @@ export const localBusinessLd = (site: URL | undefined, biz: Business = business)
     '@type': 'LocalBusiness',
     name: biz.name,
     description:
-      `Agua purificada a domicilio en ${biz.address.commune} y alrededores: recarga de bidones de 20 L, bidones nuevos y packs de botellas.`,
+      `Agua purificada a domicilio en ${biz.address.commune} y alrededores: recarga de bidones de 20 L, bidones nuevos, bidones de 10 L y dispensadores.`,
     url: site ? new URL(url('/'), site).href : undefined,
     image: site ? new URL(url('/share.jpg'), site).href : undefined,
     telephone: biz.phone,

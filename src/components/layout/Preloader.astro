@@ -8,6 +8,7 @@
  * - SVG inline del bidón AquaLife que se llena verticalmente mediante `clip-path` (100 % GPU),
  *   sincronizado con la carga real de fuentes y fotograma LCP del Hero.
  */
+import { Icon } from 'astro-icon/components';
 import { business } from '@/data/business';
 ---
 
@@ -19,31 +20,20 @@ import { business } from '@/data/business';
   class="preloader-overlay fixed inset-0 z-50 items-center justify-center bg-hero px-6 text-white"
 >
   <div data-preloader-lockup class="flex flex-col items-center text-center">
-    <!-- Emblema del bidón: capa estructural tenue + capa de llenado progresivo con clip-path -->
-    <div class="relative size-14" aria-hidden="true">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="size-full text-white/20">
-        <rect x="9" y="1.5" width="6" height="3" rx="1" fill="currentColor" />
-        <path d="M10 4.5h4V7h-4z" fill="currentColor" />
-        <path d="M8 7h8a2 2 0 0 1 2 2v11a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 6 20V9a2 2 0 0 1 2-2Z" fill="currentColor" />
-      </svg>
+    <!-- Isotipo oficial Q de AquaLife: capa tenue + capa de llenado progresivo con clip-path GPU -->
+    <div class="relative size-16" aria-hidden="true">
+      <Icon name="aqualife-mark" class="size-full text-white/15" />
       <div
         data-preloader-fill
         class="absolute inset-0"
         style="clip-path: inset(100% 0% 0% 0%);"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="size-full text-white">
-          <rect x="9" y="1.5" width="6" height="3" rx="1" fill="#2BB3E6" />
-          <path d="M10 4.5h4V7h-4z" fill="currentColor" />
-          <path d="M8 7h8a2 2 0 0 1 2 2v11a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 6 20V9a2 2 0 0 1 2-2Z" fill="currentColor" />
-          <path d="M6 12.5h12V17H6z" fill="#2BB3E6" />
-        </svg>
+        <Icon name="aqualife-mark" class="size-full text-cap" />
       </div>
     </div>
 
-    <p class="mt-4 font-display text-2xl font-bold tracking-tight text-white font-wide">
-      {business.name}
-    </p>
-    <p class="mt-1 font-display text-label font-semibold uppercase text-cap font-wide">
+    <Icon name="aqualife" class="mt-4 h-10 w-auto text-white" aria-hidden="true" />
+    <p class="mt-2 font-display text-label font-semibold uppercase text-cap">
       Planta purificadora · {business.address.commune}
     </p>
 
@@ -53,7 +43,7 @@ import { business } from '@/data/business';
       </div>
       <div class="flex items-center justify-between font-display text-xs font-semibold tabular-nums">
         <span class="uppercase tracking-[0.08em] text-fg-inverse-muted">Preparando</span>
-        <span data-preloader-percent class="text-white font-expanded">00%</span>
+        <span data-preloader-percent class="text-white">00%</span>
       </div>
     </div>
   </div>

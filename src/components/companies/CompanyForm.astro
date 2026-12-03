@@ -1,0 +1,157 @@
+---
+/**
+ * «Solicitar convenio»: abre WhatsApp con la solicitud de la empresa escrita.
+ * Mejora progresiva (mismo patrón que «Arma tu pedido»): sin JS el GET a wa.me envía un saludo
+ * fijo (`companyDefaultMessage`); con JS (`src/scripts/company-form.ts`) se arma el mensaje con
+ * `companyInquiryMessage()` y se muestra antes de enviarlo.
+ */
+import { Icon } from 'astro-icon/components';
+import { communes, OTHER_COMMUNE } from '@/data/coverage';
+import { companySectors, monthlyVolumes } from '@/data/companies';
+import { companyDefaultMessage, waBase } from '@/lib/whatsapp';
+
+const fieldLabel = 'block font-display text-label font-semibold uppercase text-fg-muted';
+const control =
+  'block min-h-12 w-full rounded-label border border-line-strong bg-elevated px-4 text-base text-fg placeholder:text-fg-muted focus:border-accent focus:outline-2 focus:outline-offset-0 focus:outline-accent';
+---
+
+<form
+  id="convenio"
+  action={waBase}
+  method="get"
+  target="_blank"
+  data-company-form
+  data-other-commune-value={OTHER_COMMUNE}
+  aria-labelledby="convenio-titulo"
+  class="surface-card p-5 sm:p-8"
+>
+  <h2 id="convenio-titulo" class="text-h3">Solicitar convenio</h2>
+  <p class="mt-1 text-fg-muted">Se abre WhatsApp con tu solicitud escrita. Te respondemos en el mismo chat.</p>
+
+  <div class="mt-8 grid gap-6 sm:grid-cols-2">
+    <div class="sm:col-span-2">
+      <label for="convenio-empresa" class={fieldLabel}>Empresa</label>
+      <input
+        id="convenio-empresa"
+        type="text"
+        required
+        autocomplete="organization"
+        placeholder="Nombre de la empresa"
+        data-company-field="company"
+        class:list={[control, 'mt-2']}
+      />
+    </div>
+
+    <div>
+      <label for="convenio-rubro" class={fieldLabel}>Rubro</label>
+      <div class="relative mt-2">
+        <select id="convenio-rubro" data-company-field="sector" class:list={[control, 'appearance-none pr-11']}>
+          <option value="">Elige el rubro</option>
+          {companySectors.map((s) => <option>{s}</option>)}
+        </select>
+        <Icon
+          name="lucide:chevron-down"
+          class="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-fg-muted"
+          aria-hidden="true"
+        />
+      </div>
+    </div>
+
+    <div>
+      <label for="convenio-comuna" class={fieldLabel}>Comuna</label>
+      <div class="relative mt-2">
+        <select id="convenio-comuna" data-company-commune class:list={[control, 'appearance-none pr-11']}>
+          <option value="">Elige la comuna</option>
+          {communes.map((c) => <option>{c}</option>)}
+          <option value={OTHER_COMMUNE}>{OTHER_COMMUNE}</option>
+        </select>
+        <Icon
+          name="lucide:chevron-down"
+          class="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-fg-muted"
+          aria-hidden="true"
+        />
+      </div>
+      <div data-company-other hidden class="mt-3">
+        <label for="convenio-otra-comuna" class={fieldLabel}>¿Qué comuna?</label>
+        <input
+          id="convenio-otra-comuna"
+          type="text"
+          autocomplete="address-level2"
+          placeholder="Escribe la comuna"
+          data-company-other-input
+          class:list={[control, 'mt-2']}
+        />
+      </div>
+    </div>
+
+    <fieldset class="sm:col-span-2">
+      <legend class={fieldLabel}>Bidones de 20&nbsp;L al mes</legend>
+      <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {
+          monthlyVolumes.map((v) => (
+            <label class="relative cursor-pointer">
+              <input type="radio" name="consumo" value={v} data-company-volume class="peer sr-only" />
+              <span class="flex min-h-12 items-center justify-center rounded-label border border-line-strong px-3 text-center font-medium tabular-nums text-fg transition-colors peer-checked:border-chip-active-bg peer-checked:bg-chip-active-bg peer-checked:text-chip-active-fg peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent hover:border-fg">
+                {v}
+              </span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <div class="sm:col-span-2">
+      <label for="convenio-contacto" class={fieldLabel}>Tu nombre</label>
+      <input
+        id="convenio-contacto"
+        type="text"
+        autocomplete="name"
+        placeholder="Quién coordina el convenio"
+        data-company-field="contact"
+        class:list={[control, 'mt-2']}
+      />
+    </div>
+
+    <div class="sm:col-span-2">
+      <label for="convenio-comentario" class={fieldLabel}>
+        Comentario <span class="normal-case tracking-normal">(opcional)</span>
+      </label>
+      <textarea
+        id="convenio-comentario"
+        rows="3"
+        placeholder="Días de entrega, cantidad de personas, dispensadores…"
+        data-company-field="comment"
+        class:list={[control, 'mt-2 py-3']}></textarea>
+    </div>
+  </div>
+
+  <input type="hidden" name="text" value={companyDefaultMessage} data-company-text />
+
+  <div class="mt-8 rule-perforated"></div>
+
+  <details data-company-preview hidden class="group mt-4">
+    <summary
+      class="inline-flex min-h-12 cursor-pointer list-none items-center gap-2 font-semibold text-accent underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden"
+    >
+      Ver el mensaje que se enviará
+      <Icon name="lucide:chevron-down" class="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+    </summary>
+    <p data-company-preview-text class="mt-1 text-[0.9375rem] whitespace-pre-line text-fg"></p>
+  </details>
+
+  <div class="mt-6 flex justify-end">
+    <button
+      type="submit"
+      class="inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-label bg-wa px-6 font-semibold text-white transition-colors hover:bg-wa-strong sm:w-auto"
+    >
+      <Icon name="whatsapp" class="size-5" aria-hidden="true" />
+      Enviar solicitud por WhatsApp
+    </button>
+  </div>
+  <noscript>
+    <p class="mt-4 text-sm text-fg-muted">
+      Sin JavaScript se abre WhatsApp con un saludo: escribe ahí el nombre de la empresa, la comuna y cuántos bidones usan
+      al mes.
+    </p>
+  </noscript>
+</form>

@@ -25,15 +25,15 @@ const { class: className } = Astro.props;
             href={orderFormHref({ commune })}
             data-commune-link={commune}
             aria-label={`${commune}: armar pedido con reparto`}
-            class="group flex min-h-14 items-center justify-between gap-2 rounded-label pr-3 font-medium text-ink transition-colors hover:text-brand"
+            class="group flex min-h-14 items-center justify-between gap-2 rounded-label pr-3 font-medium text-fg transition-colors hover:text-accent"
           >
             <span class="flex items-center gap-2.5">
-              <Icon name="lucide:map-pin" class="size-4 shrink-0 text-brand" aria-hidden="true" />
+              <Icon name="lucide:map-pin" class="size-4 shrink-0 text-accent" aria-hidden="true" />
               <span>{commune}</span>
             </span>
             <Icon
               name="lucide:arrow-right"
-              class="size-4 shrink-0 text-fg-muted opacity-50 transition-[transform,opacity,color] group-hover:translate-x-0.5 group-hover:text-brand group-hover:opacity-100"
+              class="size-4 shrink-0 text-fg-muted opacity-50 transition-[transform,opacity,color] group-hover:translate-x-0.5 group-hover:text-accent group-hover:opacity-100"
               aria-hidden="true"
             />
           </a>
@@ -46,7 +46,7 @@ const { class: className } = Astro.props;
       href={otherCommuneWaLink()}
       target="_blank"
       rel="noopener"
-      class="inline-flex min-h-12 items-center font-semibold text-wa underline underline-offset-4 hover:text-wa-strong"
+      class="inline-flex min-h-12 items-center font-semibold text-wa-text underline underline-offset-4 hover:opacity-85"
       >Consúltanos por WhatsApp</a
     >
   </p>

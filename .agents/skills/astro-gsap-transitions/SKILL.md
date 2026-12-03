@@ -15,7 +15,7 @@ description: >-
    - Never destroy and recreate Lenis on route transitions; use `lockScroll` / `resetScrollForNavigation` / `refreshMotion`.
 
 2. **Deterministic Cleanup Pattern (`() => void`):**
-   - Every page-scoped initializer (`initHeroMotion`, `initSectionMotion`, `initPurificationMotion`, `initCoverageMap`, `initOrderFormsOnPage`, `initCutoffBadges`) MUST return a teardown callback `() => void`.
+   - Every page-scoped initializer (`initHeroMotion`, `initSectionMotion`, `initPurificationTubes`, `initCoverageMap`, `initOrderFormsOnPage`, `initCompanyForms`, `initCutoffBadges`, and the 3D bottle's `dispose()`) MUST return a teardown callback `() => void`.
    - Wrap all GSAP tweens/timelines inside `gsap.context(...)` and `gsap.matchMedia()`, disconnect `IntersectionObserver`s, clear intervals/timers, and remove DOM listeners inside the returned teardown.
    - Register every teardown through `registerPageCleanup(fn)` in `src/scripts/motion/router.ts`.
 

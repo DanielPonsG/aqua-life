@@ -6,7 +6,7 @@ import sitemap from '@astrojs/sitemap';
 import { siteSettings } from './src/data/site.ts';
 
 // Fuentes autoalojadas desde los paquetes de Fontsource (solo el subset latin: cubre tildes, ñ, ¿, ¡ y ×).
-// Se usa el provider local para conservar el eje de ancho (wdth) de Archivo, que el provider remoto no entrega.
+// Funnel Display (títulos y cifras) + Funnel Sans (texto), variables en peso.
 const fontsDir = './node_modules/@fontsource-variable';
 
 // https://astro.build/config
@@ -27,32 +27,31 @@ export default defineConfig({
 
   fonts: [
     {
-      name: 'Archivo',
-      cssVariable: '--font-archivo',
+      name: 'Funnel Display',
+      cssVariable: '--font-funnel-display',
       provider: fontProviders.local(),
       fallbacks: ['Arial', 'sans-serif'],
       options: {
         variants: [
           {
-            src: [`${fontsDir}/archivo/files/archivo-latin-wdth-normal.woff2`],
-            weight: '100 900',
+            src: [`${fontsDir}/funnel-display/files/funnel-display-latin-wght-normal.woff2`],
+            weight: '300 800',
             style: 'normal',
-            stretch: '62% 125%',
             display: 'swap',
           },
         ],
       },
     },
     {
-      name: 'Onest',
-      cssVariable: '--font-onest',
+      name: 'Funnel Sans',
+      cssVariable: '--font-funnel-sans',
       provider: fontProviders.local(),
       fallbacks: ['Arial', 'sans-serif'],
       options: {
         variants: [
           {
-            src: [`${fontsDir}/onest/files/onest-latin-wght-normal.woff2`],
-            weight: '100 900',
+            src: [`${fontsDir}/funnel-sans/files/funnel-sans-latin-wght-normal.woff2`],
+            weight: '300 800',
             style: 'normal',
             display: 'swap',
           },

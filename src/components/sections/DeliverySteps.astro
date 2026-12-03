@@ -17,7 +17,7 @@ const { withPhotos = false, class: className } = Astro.props;
     <ol data-motion="stagger-group" class:list={['grid gap-10 md:grid-cols-3 md:gap-6', className]}>
       {deliverySteps.map((step, i) => (
         <li data-motion-item>
-          <div data-motion="clip-media" class="overflow-hidden rounded-label bg-surface">
+          <div data-motion="clip-media" class="photo-frame">
             <Photo
               photo={step.photo}
               widths={[360, 540, 800]}
@@ -25,8 +25,8 @@ const { withPhotos = false, class: className } = Astro.props;
               class="aspect-square w-full object-cover"
             />
           </div>
-          <p class="mt-6 flex items-center gap-3 font-display text-label font-semibold uppercase text-brand font-wide">
-            <span class="inline-flex size-9 items-center justify-center rounded-label bg-surface">
+          <p class="mt-6 flex items-center gap-3 font-display text-label font-semibold uppercase text-accent">
+            <span class="inline-flex size-9 items-center justify-center rounded-label border border-line bg-elevated">
               <Icon name={step.icon} class="size-5" aria-hidden="true" />
             </span>
             Paso {i + 1}
@@ -40,7 +40,7 @@ const { withPhotos = false, class: className } = Astro.props;
     <ol data-motion="stagger-group" class:list={['border-t border-line', className]}>
       {deliverySteps.map((step, i) => (
         <li data-motion-item class="flex gap-4 border-b border-line py-5">
-          <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-label bg-white text-brand">
+          <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-label border border-line bg-elevated text-accent">
             <Icon name={step.icon} class="size-5" aria-hidden="true" />
           </span>
           <div>

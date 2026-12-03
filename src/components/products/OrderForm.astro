@@ -23,9 +23,9 @@ const clientProducts = products.map(({ id, name, volume, price, description }) =
 }));
 const first = products[0];
 
-const fieldLabel = 'block font-display text-label font-semibold uppercase text-fg-muted font-wide';
+const fieldLabel = 'block font-display text-label font-semibold uppercase text-fg-muted';
 const control =
-  'block min-h-12 w-full rounded-label border border-line-strong bg-white px-4 text-base text-ink placeholder:text-fg-muted focus:border-brand focus:outline-2 focus:outline-offset-0 focus:outline-brand';
+  'block min-h-12 w-full rounded-label border border-line-strong bg-elevated px-4 text-base text-fg placeholder:text-fg-muted focus:border-accent focus:outline-2 focus:outline-offset-0 focus:outline-accent';
 ---
 
 <form
@@ -37,7 +37,7 @@ const control =
   data-products={JSON.stringify(clientProducts)}
   data-other-commune-value={OTHER_COMMUNE}
   aria-labelledby="pedido-titulo"
-  class="rounded-label border border-line bg-white p-5 sm:p-8"
+  class="surface-card p-5 sm:p-8"
 >
   <h2 id="pedido-titulo" class="text-h3">Arma tu pedido</h2>
   <p class="mt-1 text-fg-muted">Se abre WhatsApp con tu pedido escrito. Te confirmamos la hora en el chat.</p>
@@ -49,7 +49,7 @@ const control =
         products.map((p, i) => (
           <label class="relative cursor-pointer">
             <input type="radio" name="producto" value={p.id} checked={i === 0} class="peer sr-only" />
-            <span class="inline-flex min-h-12 items-center rounded-label border border-line-strong px-4 font-medium transition-colors peer-checked:border-ink peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand hover:border-ink">
+            <span class="inline-flex min-h-12 items-center rounded-label border border-line-strong px-4 font-medium text-fg transition-colors peer-checked:border-chip-active-bg peer-checked:bg-chip-active-bg peer-checked:text-chip-active-fg peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent hover:border-fg">
               {p.shortLabel}
             </span>
           </label>
@@ -67,7 +67,7 @@ const control =
           type="button"
           data-step="-1"
           hidden
-          class="inline-flex size-12 shrink-0 items-center justify-center rounded-l-label border border-r-0 border-line-strong text-ink hover:bg-surface disabled:opacity-40"
+          class="inline-flex size-12 shrink-0 items-center justify-center rounded-l-label border border-r-0 border-line-strong text-fg hover:bg-surface disabled:opacity-40"
           aria-label="Uno menos"
         >
           <Icon name="lucide:minus" class="size-5" aria-hidden="true" />
@@ -89,7 +89,7 @@ const control =
           type="button"
           data-step="1"
           hidden
-          class="inline-flex size-12 shrink-0 items-center justify-center rounded-r-label border border-l-0 border-line-strong text-ink hover:bg-surface disabled:opacity-40"
+          class="inline-flex size-12 shrink-0 items-center justify-center rounded-r-label border border-l-0 border-line-strong text-fg hover:bg-surface disabled:opacity-40"
           aria-label="Uno más"
         >
           <Icon name="lucide:plus" class="size-5" aria-hidden="true" />
@@ -103,7 +103,7 @@ const control =
               data-qty-preset={n}
               data-active={n === 1 ? 'true' : 'false'}
               aria-pressed={n === 1 ? 'true' : 'false'}
-              class="inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-label border border-line-strong px-3 font-display text-sm font-semibold tabular-nums text-fg-muted transition-colors hover:border-ink hover:text-ink data-[active=true]:border-ink data-[active=true]:bg-ink data-[active=true]:text-white"
+              class="inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-label border border-line-strong px-3 font-display text-sm font-semibold tabular-nums text-fg-muted transition-colors hover:border-fg hover:text-fg data-[active=true]:border-chip-active-bg data-[active=true]:bg-chip-active-bg data-[active=true]:text-chip-active-fg"
             >
               ×{n}
             </button>
@@ -161,18 +161,18 @@ const control =
 
   <details data-order-preview hidden class="group mt-4">
     <summary
-      class="inline-flex min-h-12 cursor-pointer list-none items-center gap-2 font-semibold text-brand underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden"
+      class="inline-flex min-h-12 cursor-pointer list-none items-center gap-2 font-semibold text-accent underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden"
     >
       Ver el mensaje que se enviará
       <Icon name="lucide:chevron-down" class="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
     </summary>
-    <p data-order-preview-text class="mt-1 text-[0.9375rem] whitespace-pre-line text-ink"></p>
+    <p data-order-preview-text class="mt-1 text-[0.9375rem] whitespace-pre-line text-fg"></p>
   </details>
 
   <div class="mt-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
     <p class="flex flex-col">
-      <span class="font-display text-label font-semibold uppercase text-fg-muted font-wide">Total referencial</span>
-      <span class="font-display text-3xl font-extrabold tabular-nums font-expanded" data-order-total aria-hidden="true"
+      <span class="font-display text-label font-semibold uppercase text-fg-muted">Total referencial</span>
+      <span class="font-display text-3xl font-extrabold tabular-nums" data-order-total aria-hidden="true"
         >{formatCLP(first.price)}</span
       >
       <output class="sr-only" data-order-total-sr for="pedido-cantidad">Total referencial: {formatCLP(first.price)}</output>

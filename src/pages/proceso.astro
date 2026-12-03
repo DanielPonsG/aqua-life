@@ -5,9 +5,8 @@ import Container from '@/components/ui/Container.astro';
 import SectionHeader from '@/components/ui/SectionHeader.astro';
 import Photo from '@/components/ui/Photo.astro';
 import PageHero from '@/components/sections/PageHero.astro';
-import PurificationMotionGraphic from '@/components/sections/PurificationMotionGraphic.astro';
+import PurificationTubes from '@/components/sections/PurificationTubes.astro';
 import ProcessRoute from '@/components/sections/ProcessRoute.astro';
-import QualityBand from '@/components/sections/QualityBand.astro';
 import Faq from '@/components/sections/Faq.astro';
 import FinalCta from '@/components/sections/FinalCta.astro';
 import { storageTips } from '@/data/process';
@@ -24,25 +23,27 @@ const faqItems = faqByTags('agua', 'recarga');
   faq={faqItems}
 >
   <PageHero
-    eyebrow="Proceso de purificación"
     title="Cómo purificamos el agua"
-    lead="Cuatro etapas, en este orden, para cada litro que sale de nuestra planta en Graneros."
+    lead="Así queda cada litro antes de salir de nuestra planta en Graneros."
     photo={{
       src: planta,
       alt: 'Sala de purificación con estanques de acero inoxidable, osmosis inversa y línea de bidones sellados',
     }}
   />
 
-  <PurificationMotionGraphic variant="full" />
+  <PurificationTubes
+    title="Las cuatro etapas, de un vistazo"
+    lead="Lo que retiene cada una."
+    topAdjacent="surface"
+    bottomAdjacent="bg"
+  />
   <ProcessRoute variant="detail" />
-  <QualityBand showLink={false} />
 
   <section id="cuidado" aria-labelledby="cuidado-titulo" class="py-16 md:py-24">
     <Container class="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
       <div class="lg:col-span-6">
         <SectionHeader
           id="cuidado-titulo"
-          eyebrow="En tu casa"
           title="Cuidado del bidón"
           lead="El agua llega sellada. Para que se mantenga igual de buena:"
         />
@@ -50,14 +51,14 @@ const faqItems = faqByTags('agua', 'recarga');
           {
             storageTips.map((tip) => (
               <li class="flex gap-4 border-b border-line py-4">
-                <Icon name="lucide:check" class="mt-1 size-5 shrink-0 text-brand" aria-hidden="true" />
+                <Icon name="lucide:check" class="mt-1 size-5 shrink-0 text-accent" aria-hidden="true" />
                 <span class="text-lg">{tip}</span>
               </li>
             ))
           }
         </ul>
       </div>
-      <div data-motion="clip-media" data-parallax="true" class="overflow-hidden rounded-label bg-surface lg:col-span-6">
+      <div data-motion="clip-media" data-parallax="true" class="photo-frame lg:col-span-6">
         <Photo
           photo={{ src: llenadoVaso, alt: 'Dos bidones cristalinos de 20 litros sellados con tapa azul listos para usar en casa' }}
           widths={[480, 720, 960, 1200]}

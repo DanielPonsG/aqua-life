@@ -11,15 +11,15 @@ interface Props {
 const { tone = 'surface', icon, class: className } = Astro.props;
 
 const tones = {
-  surface: 'bg-surface text-ink',
+  surface: 'bg-surface text-fg',
   ink: 'bg-ink text-white',
-  outline: 'border border-line text-ink',
+  outline: 'border border-line bg-elevated/60 text-fg',
 };
 ---
 
 <span
   class:list={[
-    'inline-flex items-center gap-1.5 rounded-label px-2.5 py-1 font-display text-label font-semibold uppercase font-wide',
+    'inline-flex items-center gap-1.5 rounded-label px-2.5 py-1 font-display text-label font-semibold uppercase',
     tones[tone],
     className,
   ]}

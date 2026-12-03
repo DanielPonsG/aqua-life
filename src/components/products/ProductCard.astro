@@ -23,17 +23,21 @@ const Heading = headingLevel;
 ---
 
 <!-- Bajo 640 px la ficha va en horizontal (foto angosta + etiqueta) para no ocupar una pantalla por producto. -->
-<article class="group grid h-full grid-cols-[6.5rem_1fr] overflow-hidden rounded-label border border-line bg-white transition-colors duration-200 hover:border-brand/50 min-[400px]:grid-cols-[7.5rem_1fr] sm:flex sm:flex-col">
+<article class="product-card group grid h-full grid-cols-[7rem_1fr] overflow-hidden min-[400px]:grid-cols-[8rem_1fr] sm:flex sm:flex-col">
   {
     product.photo && (
-      <div class="overflow-hidden bg-surface">
+      <div class="relative overflow-hidden border-r border-line/70 bg-surface sm:border-r-0 sm:border-b">
         <Photo
           photo={product.photo}
           widths={[240, 320, 480, 640, 960]}
-          sizes="(min-width: 1024px) 270px, (min-width: 640px) 45vw, 120px"
+          sizes="(min-width: 1024px) 270px, (min-width: 640px) 45vw, 130px"
           priority={priority}
           pictureClass="block h-full sm:h-auto"
           class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] sm:aspect-[4/3] sm:h-auto"
+        />
+        <span
+          class="pointer-events-none absolute inset-0 shadow-[inset_0_0_0_1px_var(--color-photo-inset)]"
+          aria-hidden="true"
         />
       </div>
     )
@@ -41,20 +45,20 @@ const Heading = headingLevel;
   <div class:list={['flex flex-1 flex-col p-4 sm:p-5', !product.photo && 'col-span-2']}>
     <p
       class:list={[
-        'font-display leading-none font-extrabold tabular-nums whitespace-nowrap',
-        product.volume.length > 5 ? 'text-2xl font-wide sm:text-3xl' : 'text-3xl font-expanded sm:text-4xl',
+        'font-display leading-none font-extrabold tabular-nums whitespace-nowrap text-fg',
+        product.volume.length > 5 ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl',
       ]}
     >
       {product.volume}
     </p>
-    <Heading class="mt-2 text-base leading-snug font-semibold sm:mt-3 sm:text-lg">{product.name}</Heading>
+    <Heading class="mt-2 text-base leading-snug font-semibold text-fg sm:mt-3 sm:text-lg">{product.name}</Heading>
     {showDescription && <p class="mt-1.5 text-sm text-fg-muted sm:mt-2 sm:text-[0.9375rem]">{product.description}</p>}
 
     <div class="mt-auto pt-3 sm:pt-5">
       <div class="rule-perforated"></div>
       <dl class="flex items-baseline justify-between gap-3 py-3 sm:py-4">
-        <dt class="font-display text-label font-semibold uppercase text-fg-muted font-wide">Precio</dt>
-        <dd class="font-display text-xl font-bold tabular-nums font-wide sm:text-2xl">{formatCLP(product.price)}</dd>
+        <dt class="font-display text-label font-semibold uppercase text-fg-muted">Precio</dt>
+        <dd class="font-display text-xl font-bold tabular-nums text-fg sm:text-2xl">{formatCLP(product.price)}</dd>
       </dl>
       <Button
         href={orderFormHref({ productId: product.id })}

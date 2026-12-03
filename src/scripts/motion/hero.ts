@@ -13,10 +13,14 @@
  * - Ambiente independiente del scroll (ola, burbujas, flotación): solo `transform`/`opacity` y en
  *   pausa cuando el Hero no está en pantalla.
  * - Entrada encadenada al Preloader (`prepareHeroForPreloader` / `playHeroIntro`).
+ * - Bidón 3D (three.js) cargado bajo demanda: la misma línea de tiempo anima el objeto `fx`
+ *   (llenado, chorro, tapa, sello y giro) que se le pasa al 3D. Si no hay WebGL2, con ahorro de
+ *   datos o poca memoria, queda el póster SVG animado de siempre.
  */
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { prefersReducedMotion, scrollToPosition } from './core';
+import type { Bottle3D, BottleState } from './hero-bottle-3d';
 
 /** Tramos de cada bloque de texto en el progreso del recorrido (entrada y salida). */
 const BEATS = [
@@ -55,6 +59,26 @@ interface Pose {
 
 /** Bajo esta fracción del tamaño completo el bidón ya no se lee: mejor que entre en el bloque siguiente. */
 const MIN_BOTTLE_SCALE = 0.32;
+
+/** Giro del bidón 3D a lo largo del recorrido: empieza en 3/4 y termina con la etiqueta de frente. */
+const SPIN_START = -0.55;
+const SPIN_END = Math.PI * 2 - 0.3;
+
+/**
+ * ¿Conviene el bidón 3D? Se decide sin descargar three.js. `?no3d` fuerza el póster (para probar).
+ */
+export function canUse3D(): boolean {
+  if (new URLSearchParams(window.location.search).has('no3d')) return false;
+  if (prefersReducedMotion()) return false;
+  const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
+  if (nav.connection?.saveData) return false;
+  if (typeof nav.deviceMemory === 'number' && nav.deviceMemory < 4) return false;
+  try {
+    return Boolean(document.createElement('canvas').getContext('webgl2'));
+  } catch {
+    return false;
+  }
+}
 
 let heroPreparedForIntro = false;
 
@@ -149,6 +173,8 @@ export function initHeroMotion(): () => void {
   const stepButtons = qa<HTMLButtonElement>('[data-hero-step]');
   const progressBar = q<HTMLElement>('[data-hero-progress]');
   const scrollHint = q<HTMLElement>('[data-hero-hint]');
+  const host3d = q<HTMLElement>('[data-bottle-3d]');
+  const poster = q<SVGSVGElement>('[data-bottle-svg]');
 
   if (!anchor || !bottle || !water || !cap || !beatsWrap || beatEls.length < 3) return () => undefined;
 
@@ -203,8 +229,13 @@ export function initHeroMotion(): () => void {
   // ---------------------------------------------------------------------------
   // Línea de tiempo maestra (duración 1 = progreso del recorrido)
   // ---------------------------------------------------------------------------
+  // Estado del bidón 3D: lo anima la misma línea de tiempo y se le entrega en cada actualización.
+  const fx: BottleState = { fill: 0.09, stream: 0, cap: 0, seal: 0, spin: SPIN_START };
+  let bottle3d: Bottle3D | null = null;
+
   let lastActiveBeat = 0;
   const syncUi = (progress: number): void => {
+    bottle3d?.setState(fx);
     let activeIndex = 0;
     let best = -1;
     beatEls.forEach((el, i) => {
@@ -331,6 +362,14 @@ export function initHeroMotion(): () => void {
   if (badge) {
     tl.fromTo(badge, { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.05, ease: 'power2.out' }, 0.79);
   }
+  // Bidón 3D: mismos tramos que el póster SVG, más el giro que muestra la etiqueta.
+  tl.fromTo(fx, { fill: 0.09 }, { fill: 1, duration: 0.36, ease: 'power1.inOut' }, 0.3)
+    .fromTo(fx, { stream: 0 }, { stream: 1, duration: 0.05 }, 0.28)
+    .to(fx, { stream: 0, duration: 0.04 }, 0.65)
+    .fromTo(fx, { cap: 0 }, { cap: 1, duration: 0.08, ease: 'back.out(1.3)' }, 0.7)
+    .fromTo(fx, { seal: 0 }, { seal: 1, duration: 0.08, ease: 'power2.out' }, 0.775)
+    .fromTo(fx, { spin: SPIN_START }, { spin: SPIN_END, duration: 0.66, ease: 'power1.inOut' }, 0.18);
+
   // Fija la duración en 1 para que el progreso del scroll y las posiciones coincidan.
   tl.add(() => undefined, 1);
 
@@ -377,11 +416,52 @@ export function initHeroMotion(): () => void {
     ambient.push(bubbleTl);
   });
 
+  let heroVisible = true;
+  const syncActivity = (): void => {
+    const running = heroVisible && !document.hidden;
+    ambient.forEach((anim) => (running ? anim.resume() : anim.pause()));
+    bottle3d?.setActive(running);
+  };
   const observer = new IntersectionObserver((entries) => {
-    const visible = entries[0]?.isIntersecting ?? true;
-    ambient.forEach((anim) => (visible ? anim.resume() : anim.pause()));
+    heroVisible = entries[0]?.isIntersecting ?? true;
+    syncActivity();
   });
   observer.observe(section);
+  document.addEventListener('visibilitychange', syncActivity);
+
+  // ---------------------------------------------------------------------------
+  // Bidón 3D bajo demanda (después del primer pintado; el LCP sigue siendo el <h1>)
+  // ---------------------------------------------------------------------------
+  let cancelled = false;
+  const start3D = async (): Promise<void> => {
+    if (!host3d || !poster || !canUse3D()) return;
+    const { createBottle3D } = await import('./hero-bottle-3d');
+    if (cancelled) return;
+    const desktop = window.matchMedia(`${DESKTOP_QUERY} and (pointer: fine)`).matches;
+    const instance = createBottle3D(host3d, { desktop });
+    bottle3d = instance;
+    instance.setState(fx);
+    await instance.ready;
+    if (cancelled) return;
+    syncActivity();
+    section.dataset.bottle3d = 'on';
+    gsap.to(host3d, { opacity: 1, duration: 0.9, ease: 'power2.out' });
+    gsap.to(poster, { opacity: 0, duration: 0.7, ease: 'power2.out' });
+  };
+  const idle =
+    window.requestIdleCallback?.bind(window) ??
+    ((cb: () => void) => window.setTimeout(cb, 300) as unknown as number);
+  const cancelIdle = window.cancelIdleCallback?.bind(window) ?? window.clearTimeout.bind(window);
+  const idleHandle = idle(
+    () => {
+      start3D().catch((error: unknown) => {
+        console.error('[AquaLife] No se pudo iniciar el bidón 3D; queda el póster SVG.', error);
+        bottle3d?.dispose();
+        bottle3d = null;
+      });
+    },
+    { timeout: 1800 },
+  );
 
   // ---------------------------------------------------------------------------
   // Botones 01 / 02 / 03
@@ -397,6 +477,11 @@ export function initHeroMotion(): () => void {
 
   return () => {
     heroPreparedForIntro = false;
+    cancelled = true;
+    cancelIdle(idleHandle);
+    bottle3d?.dispose();
+    bottle3d = null;
+    document.removeEventListener('visibilitychange', syncActivity);
     stepHandlers.forEach(({ btn, handler }) => btn.removeEventListener('click', handler));
     observer.disconnect();
     ambient.forEach((anim) => anim.kill());

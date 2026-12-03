@@ -16,7 +16,7 @@ const links = [{ label: 'Inicio', href: url('/') }, ...mainNav];
 >
   <section aria-labelledby="pagina-titulo" class="py-20 md:py-28">
     <Container class="max-w-3xl">
-      <p class="font-display text-label font-semibold uppercase text-brand font-wide">Error 404</p>
+      <p class="font-display text-label font-semibold uppercase text-accent">Error 404</p>
       <h1 id="pagina-titulo" class="mt-4 text-[clamp(2.25rem,1rem+5vw,4rem)] leading-[1.04] tracking-[-0.025em]">
         Esta página no existe
       </h1>
@@ -28,10 +28,10 @@ const links = [{ label: 'Inicio', href: url('/') }, ...mainNav];
             <li>
               <a
                 href={link.href}
-                class="flex min-h-16 items-center justify-between border-b border-line font-display text-xl font-semibold hover:text-brand"
+                class="flex min-h-16 items-center justify-between border-b border-line font-display text-xl font-semibold hover:text-accent"
               >
                 {link.label}
-                <Icon name="lucide:arrow-right" class="size-5 text-brand" aria-hidden="true" />
+                <Icon name="lucide:arrow-right" class="size-5 text-accent" aria-hidden="true" />
               </a>
             </li>
           ))

@@ -1,0 +1,41 @@
+---
+/**
+ * Selector accesible de modo Claro / Oscuro (44×44 px).
+ * Muestra luna en modo claro y sol en modo oscuro controlado por CSS sobre `html[data-theme]`,
+ * evitando parpadeos al hidratar o navegar.
+ */
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  aria-label="Cambiar tema de color"
+  aria-pressed="false"
+  title="Cambiar tema de color"
+  class:list={[
+    'theme-toggle inline-flex size-11 cursor-pointer items-center justify-center rounded-label border border-transparent text-current transition-colors duration-150',
+    className,
+  ]}
+>
+  <Icon name="lucide:moon" class="theme-icon-moon size-5" aria-hidden="true" />
+  <Icon name="lucide:sun" class="theme-icon-sun size-5" aria-hidden="true" />
+</button>
+
+<style>
+  .theme-icon-sun {
+    display: none;
+  }
+  :global(html[data-theme='dark']) .theme-icon-moon {
+    display: none;
+  }
+  :global(html[data-theme='dark']) .theme-icon-sun {
+    display: block;
+  }
+</style>

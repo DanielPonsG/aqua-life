@@ -3,8 +3,10 @@ import { url } from '@/lib/url';
 import { Icon } from 'astro-icon/components';
 import Container from '@/components/ui/Container.astro';
 import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
+import WaterSeam from '@/components/ui/WaterSeam.astro';
 import { business } from '@/data/business';
 import { footerNav } from '@/data/navigation';
+import logoBlancoUrl from '@/assets/brand/aqualife-logo-blanco.svg?url';
 
 const year = new Date().getFullYear();
 const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(business.address.mapsQuery)}`;
@@ -14,26 +16,43 @@ const socials = [
 ].filter((s) => s.href);
 ---
 
-<footer class="bg-ink text-white" aria-labelledby="footer-titulo">
+<footer class="water-light relative overflow-hidden bg-ink text-white" aria-labelledby="footer-titulo">
+  <!-- Transición suave desde el cierre de página hacia el agua oscura del footer -->
+  <WaterSeam position="top" adjacent="bg" water="ink" />
+
+  <!-- Cáusticas de agua en bucle continuo suave -->
+  <div class="water-caustics" aria-hidden="true"></div>
+
   <h2 id="footer-titulo" class="sr-only">Información de {business.name}</h2>
 
-  <Container class="grid gap-12 py-16 md:grid-cols-2 md:gap-x-8 lg:grid-cols-12 lg:py-20">
-    <div class="md:col-span-2 lg:col-span-3">
-      <a href={url('/')} class="inline-flex items-center gap-2" aria-label={`${business.name}, inicio`}>
-        <Icon name="logo" class="size-9 text-white" aria-hidden="true" />
-        <span class="font-display text-2xl font-bold tracking-tight font-wide">{business.name}</span>
+  <Container class="relative z-10 grid gap-12 pt-10 pb-16 md:grid-cols-2 md:gap-x-8 lg:grid-cols-12 lg:pt-14 lg:pb-20">
+    <div class="md:col-span-2 lg:col-span-4">
+      <a
+        href={url('/')}
+        class="inline-flex rounded-label focus-visible:outline-cap"
+        aria-label={`${business.name}, inicio`}
+      >
+        <img
+          src={logoBlancoUrl}
+          alt="AquaLife, planta purificadora, Graneros"
+          width="240"
+          height="168"
+          loading="lazy"
+          decoding="async"
+          class="h-24 w-auto sm:h-28"
+        />
       </a>
-      <p class="mt-4 max-w-xs text-fg-inverse-muted">
+      <p class="mt-5 max-w-xs text-fg-inverse-muted">
         Agua purificada para casas y oficinas de {business.address.commune} y alrededores.
       </p>
       <WhatsAppButton class="mt-6" size="sm" />
     </div>
 
-    <nav aria-label="Pie de página" class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-6">
+    <nav aria-label="Pie de página" class="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4 md:grid-cols-2 lg:col-span-5">
       {
         footerNav.map((group) => (
           <div>
-            <h3 class="font-display text-label font-semibold uppercase text-cap font-wide">{group.title}</h3>
+            <h3 class="font-display text-label font-semibold uppercase text-cap">{group.title}</h3>
             <ul class="mt-4 space-y-1">
               {group.links.map((link) => (
                 <li>
@@ -52,7 +71,7 @@ const socials = [
     </nav>
 
     <div class="lg:col-span-3">
-      <h3 class="font-display text-label font-semibold uppercase text-cap font-wide">Planta y contacto</h3>
+      <h3 class="font-display text-label font-semibold uppercase text-cap">Planta y contacto</h3>
       <ul class="mt-4 space-y-3 text-fg-inverse-muted">
         <li>
           <a href={mapsUrl} target="_blank" rel="noopener" class="flex gap-3 transition-colors hover:text-white">
@@ -95,9 +114,9 @@ const socials = [
     </div>
   </Container>
 
-  <div class="border-t border-ink-soft">
+  <div class="relative z-10 border-t border-white/10">
     <Container class="flex flex-col gap-4 py-6 text-sm text-fg-inverse-muted md:flex-row md:items-start md:justify-between">
-      <p>&copy; {year} {business.name}</p>
+      <p>&copy; {year} {business.name} · Planta purificadora, {business.address.commune}</p>
 
       {
         socials.length > 0 && (
@@ -121,12 +140,12 @@ const socials = [
 
       <details class="group md:max-w-md md:text-right">
         <summary class="cursor-pointer list-none hover:text-white [&::-webkit-details-marker]:hidden">
-          Imágenes de ejemplo
+          Sobre las imágenes
           <Icon name="lucide:chevron-down" class="inline size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>
         <p class="mt-2 text-left md:text-right">
-          Imágenes referenciales generadas con IA de Google y fotos de apoyo de Unsplash, mientras incorporamos las
-          fotografías reales de la planta y productos de {business.name}.
+          Las fotos del catálogo y bidones son fotografías reales de {business.name} mejoradas en estudio. Las demás son
+          referenciales mientras incorporamos más fotografías de la planta.
         </p>
       </details>
     </Container>

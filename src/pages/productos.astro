@@ -13,7 +13,7 @@ import { products, RECHARGE_PRODUCT_ID } from '@/data/products';
 import { business } from '@/data/business';
 import { rechargeIncludes as includes } from '@/data/process';
 import { faqByTags } from '@/data/faq';
-import { formatCLP, joinList } from '@/lib/format';
+import { formatCLP } from '@/lib/format';
 import { productInquiryWaLink } from '@/lib/whatsapp';
 import { LITERS_PER_PERSON_DAY, monthlyRefillsLabel } from '@/lib/consumption';
 
@@ -34,13 +34,12 @@ const litersLabel = new Intl.NumberFormat('es-CL').format(LITERS_PER_PERSON_DAY)
 
 <BaseLayout
   title="Productos y precios · AquaLife"
-  description="Recarga de bidón de 20 L, bidones nuevos, bidón de 6 L y packs de botellas de agua purificada en Graneros. Arma tu pedido y envíalo por WhatsApp."
+  description="Recarga de bidón de 20 L, bidones nuevos, bidón de 10 L, Eco Agua Box y dispensadores en Graneros. Arma tu pedido y envíalo por WhatsApp."
   faq={faqItems}
 >
   <PageHero
-    eyebrow="Productos y precios"
     title="Agua purificada para la casa y la oficina"
-    lead={`Elige tu producto y pídelo por WhatsApp. Pagas al recibir: ${joinList(business.payment)}.`}
+    lead="Elige tu producto y envía el pedido por WhatsApp."
   >
     <div class="mt-8 flex flex-wrap gap-2">
       <Badge tone="outline" icon="lucide:clock">
@@ -53,7 +52,7 @@ const litersLabel = new Intl.NumberFormat('es-CL').format(LITERS_PER_PERSON_DAY)
   <section aria-labelledby="catalogo-titulo" class="py-16 md:py-20">
     <Container>
       <h2 id="catalogo-titulo" class="sr-only">Catálogo</h2>
-      <ul data-motion="stagger-group" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <ul data-motion="stagger-group" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {
           withPhoto.map((product, i) => (
             <li data-motion-item={i > 0 ? '' : undefined}>
@@ -65,19 +64,19 @@ const litersLabel = new Intl.NumberFormat('es-CL').format(LITERS_PER_PERSON_DAY)
 
       {
         withoutPhoto.map((product) => (
-          <article class="mt-5 grid gap-4 rounded-label border border-line p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6">
+          <article class="surface-card mt-5 grid gap-4 p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6">
             <div>
-              <p class="font-display text-label font-semibold uppercase text-fg-muted font-wide">{product.volume}</p>
+              <p class="font-display text-label font-semibold uppercase text-fg-muted">{product.volume}</p>
               <h3 class="mt-1 text-h3">{product.name}</h3>
               <p class="mt-1 text-fg-muted">{product.description}</p>
             </div>
             <div class="flex items-center gap-6">
-              <span class="font-display text-xl font-bold font-wide">{formatCLP(product.price)}</span>
+              <span class="font-display text-xl font-bold">{formatCLP(product.price)}</span>
               <a
                 href={productInquiryWaLink(product)}
                 target="_blank"
                 rel="noopener"
-                class="inline-flex min-h-11 items-center gap-2 font-semibold text-wa underline-offset-4 hover:underline"
+                class="inline-flex min-h-11 items-center gap-2 font-semibold text-wa-text underline-offset-4 hover:underline"
               >
                 <Icon name="whatsapp" class="size-5" aria-hidden="true" />
                 Consultar por WhatsApp
@@ -99,10 +98,10 @@ const litersLabel = new Intl.NumberFormat('es-CL').format(LITERS_PER_PERSON_DAY)
         <div
           data-water-calc
           data-calc-product={RECHARGE_PRODUCT_ID}
-          class="rounded-label border border-line bg-white p-5 sm:p-6"
+          class="surface-card p-5 sm:p-6"
           aria-labelledby="calc-titulo"
         >
-          <p class="font-display text-label font-semibold uppercase text-brand font-wide">Estimador rápido</p>
+          <p class="font-display text-label font-semibold uppercase text-accent">Estimador rápido</p>
           <h2 id="calc-titulo" class="mt-2 text-h3">¿Cuántos bidones necesitas?</h2>
           <p class="mt-1 text-sm text-fg-muted">Elige cuántas personas toman agua en tu casa u oficina:</p>
 
@@ -116,7 +115,7 @@ const litersLabel = new Intl.NumberFormat('es-CL').format(LITERS_PER_PERSON_DAY)
                   data-calc-order-qty={opt.qty}
                   data-active={idx === 1 ? 'true' : 'false'}
                   aria-pressed={idx === 1 ? 'true' : 'false'}
-                  class="min-h-11 cursor-pointer rounded-label border border-line-strong font-display text-sm font-semibold tabular-nums text-ink transition-colors hover:border-ink data-[active=true]:border-ink data-[active=true]:bg-ink data-[active=true]:text-white"
+                  class="min-h-11 cursor-pointer rounded-label border border-line-strong font-display text-sm font-semibold tabular-nums text-fg transition-colors hover:border-fg data-[active=true]:border-chip-active-bg data-[active=true]:bg-chip-active-bg data-[active=true]:text-chip-active-fg"
                 >
                   {opt.label}
                 </button>
@@ -126,13 +125,13 @@ const litersLabel = new Intl.NumberFormat('es-CL').format(LITERS_PER_PERSON_DAY)
 
           <div aria-live="polite" class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
             <div>
-              <p data-calc-monthly-out class="font-display text-lg font-bold text-ink font-wide">{defaultCalc.monthly}</p>
+              <p data-calc-monthly-out class="font-display text-lg font-bold text-fg">{defaultCalc.monthly}</p>
               <p data-calc-order class="text-sm text-fg-muted">{defaultCalc.qty} recargas de 20 L por pedido</p>
             </div>
             <button
               type="button"
               data-calc-apply
-              class="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-label border border-brand px-3.5 font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
+              class="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-label border border-accent px-3.5 font-semibold text-accent transition-colors hover:bg-brand hover:border-brand hover:text-white"
             >
               Cargar en pedido
               <Icon name="lucide:arrow-up-left" class="size-4" aria-hidden="true" />
@@ -142,13 +141,13 @@ const litersLabel = new Intl.NumberFormat('es-CL').format(LITERS_PER_PERSON_DAY)
         </div>
 
         <div>
-          <p class="font-display text-label font-semibold uppercase text-brand font-wide">Recarga de bidón</p>
+          <p class="font-display text-label font-semibold uppercase text-accent">Recarga de bidón</p>
           <h2 id="recarga-titulo" class="mt-3 text-h2">Qué incluye la recarga</h2>
           <ol class="mt-8 border-t border-line">
             {
               includes.map((step, i) => (
                 <li class="flex items-center gap-4 border-b border-line py-4">
-                  <span class="font-display text-sm font-semibold tabular-nums text-brand">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="font-display text-sm font-semibold tabular-nums text-accent">{String(i + 1).padStart(2, '0')}</span>
                   <span class="text-lg font-medium">{step}</span>
                 </li>
               ))
@@ -157,7 +156,7 @@ const litersLabel = new Intl.NumberFormat('es-CL').format(LITERS_PER_PERSON_DAY)
           <p class="mt-6 text-fg-muted">
             Si tu bidón está dañado, te avisamos antes de cobrar. <a
               href={url('/proceso/')}
-              class="font-semibold text-brand underline underline-offset-4">Ver el proceso completo</a
+              class="font-semibold text-accent underline underline-offset-4 hover:text-accent-strong">Ver el proceso completo</a
             >.
           </p>
         </div>

@@ -135,7 +135,7 @@ export function initSectionMotion(): () => void {
   const ctx = gsap.context(() => {
     initWhatsAppFloat(mm);
 
-    // 1. Encabezados en cascada (eyebrow -> título -> bajada -> acción)
+    // 1. Encabezados en cascada (título -> bajada -> acción)
     document.querySelectorAll<HTMLElement>('[data-motion="header-cascade"]').forEach((header) => {
       const children = Array.from(header.children).filter(
         (child): child is HTMLElement => child instanceof HTMLElement,
@@ -205,11 +205,11 @@ export function initSectionMotion(): () => void {
       tl.fromTo(
         wrapper,
         {
-          clipPath: 'inset(10% 0% 0% 0% round 6px)',
+          clipPath: 'inset(10% 0% 0% 0% round 10px)',
           opacity: 0.35,
         },
         {
-          clipPath: 'inset(0% 0% 0% 0% round 6px)',
+          clipPath: 'inset(0% 0% 0% 0% round 10px)',
           opacity: 1,
           duration: 0.92,
           ease: 'expo.out',

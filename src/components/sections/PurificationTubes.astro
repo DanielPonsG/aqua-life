@@ -1,0 +1,461 @@
+---
+/**
+ * Proceso de purificación como motion graphics interactivo en bucle continuo:
+ * cuatro recipientes conectados por ductos de flujo, uno por etapa:
+ *
+ * 01 Filtros: el agua turbia se aclara y los sedimentos se depositan en el lecho.
+ * 02 Ósmosis: la membrana osmótica desciende separando sales disueltas del permeado cristalino.
+ * 03 Luz UV: un barrido luminoso UV neutraliza microorganismos sin químicos.
+ * 04 Ozono y sello: entra el chorro de agua pura, sube el nivel con burbujas de ozono dentro
+ *    del líquido, baja la tapa con pulso de sellado y aparece «SELLADO».
+ *
+ * - Reproducción autónoma en bucle al entrar en pantalla (sin requerir scroll).
+ * - Tocar cualquier etapa salta a esa fase; botón Pausar/Reproducir accesible.
+ * - Sin JS o con `prefers-reduced-motion`: muestra el estado final completo y limpio.
+ */
+import { Icon } from 'astro-icon/components';
+import { url } from '@/lib/url';
+import Container from '@/components/ui/Container.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import WaterSeam from '@/components/ui/WaterSeam.astro';
+import { processSteps, guarantee } from '@/data/process';
+
+interface Props {
+  /** Muestra el enlace a /proceso/ (en la portada). */
+  showLink?: boolean;
+  title?: string;
+  lead?: string;
+  /** Fondo de la sección inmediatamente superior para el desvanecido de entrada. */
+  topAdjacent?: 'bg' | 'surface';
+  /** Fondo de la sección inmediatamente inferior para el desvanecido de salida. */
+  bottomAdjacent?: 'bg' | 'surface';
+  class?: string;
+}
+
+const {
+  showLink = false,
+  title = 'Así purificamos cada litro',
+  lead = 'Cuatro etapas en nuestra planta, en este orden.',
+  topAdjacent = 'bg',
+  bottomAdjacent = 'bg',
+  class: className,
+} = Astro.props;
+const uid = showLink ? 'pt-home' : 'pt-full';
+
+// Probeta: borde abierto arriba con pestaña, fondo redondeado. Interior para recortar el agua.
+const TUBE = 'M 22 24 H 98 M 28 24 V 232 A 32 32 0 0 0 92 232 V 24';
+const TUBE_INSIDE = 'M 30 26 V 232 A 30 30 0 0 0 90 232 V 26 Z';
+const WATER_TOP = 64;
+
+// Onda periódica de período 60 (desplazarla -60 en X produce un bucle perfecto).
+const wavePath = (y: number, amp: number, bottom = 285) => {
+  let d = `M -60 ${y}`;
+  for (let x = -60, up = true; x < 240; x += 30, up = !up) {
+    d += ` Q ${x + 15} ${y + (up ? -amp : amp)} ${x + 30} ${y}`;
+  }
+  return `${d} V ${bottom} H -60 Z`;
+};
+const waveStroke = (y: number, amp: number) => wavePath(y, amp).replace(/ V \d+ H -60 Z$/, '');
+
+// Partículas de sedimento y cristales de sal (posición final asentada y desplazamiento inicial).
+const sediment = [
+  { x: 40, y: 250, r: 3.2, from: -166 },
+  { x: 50, y: 254, r: 2.6, from: -118 },
+  { x: 60, y: 256, r: 3.4, from: -148 },
+  { x: 70, y: 255, r: 2.4, from: -94 },
+  { x: 79, y: 251, r: 3, from: -138 },
+  { x: 46, y: 245, r: 2.2, from: -64 },
+  { x: 57, y: 248, r: 2.6, from: -176 },
+  { x: 66, y: 250, r: 2.2, from: -110 },
+  { x: 75, y: 245, r: 2.6, from: -76 },
+  { x: 53, y: 242, r: 1.9, from: -132 },
+  { x: 64, y: 243, r: 2, from: -158 },
+  { x: 82, y: 244, r: 1.8, from: -102 },
+];
+const salts = [
+  { x: 42, y: 245, from: -148 },
+  { x: 52, y: 249, from: -96 },
+  { x: 62, y: 251, from: -168 },
+  { x: 72, y: 249, from: -120 },
+  { x: 81, y: 245, from: -64 },
+  { x: 47, y: 239, from: -136 },
+  { x: 58, y: 242, from: -82 },
+  { x: 68, y: 242, from: -154 },
+  { x: 77, y: 239, from: -106 },
+  { x: 63, y: 235, from: -126 },
+];
+const microbes = [
+  { x: 42, y: 92 },
+  { x: 68, y: 112 },
+  { x: 48, y: 146 },
+  { x: 74, y: 168 },
+  { x: 44, y: 196 },
+  { x: 65, y: 214 },
+  { x: 78, y: 132 },
+  { x: 56, y: 234 },
+];
+const ticks = [84, 124, 164, 204];
+
+// Mini bidón de la etapa 04 (proporciones coherentes con el bidón de 20 L).
+const JUG =
+  'M 52 46 H 68 V 58 C 68 64 88 68 98 74 C 104 78 106 84 106 90 V 248 C 106 256 100 262 92 262 H 28 C 20 262 14 256 14 248 V 90 C 14 84 16 78 22 74 C 32 68 52 64 52 58 Z';
+const JUG_WATER_TOP = 84;
+// Burbujas de ozono definidas DENTRO del grupo del agua (`data-tube-fill`) para nunca flotar en aire vacío.
+const ozone = [
+  { x: 32, y: 234, r: 2.3 },
+  { x: 48, y: 210, r: 1.9 },
+  { x: 62, y: 240, r: 2.7 },
+  { x: 76, y: 218, r: 2.1 },
+  { x: 88, y: 232, r: 2.4 },
+  { x: 44, y: 168, r: 1.7 },
+  { x: 70, y: 184, r: 2.0 },
+  { x: 56, y: 148, r: 1.6 },
+];
+---
+
+<section
+  aria-labelledby={`${uid}-titulo`}
+  data-purification-tubes
+  class:list={['water-light relative overflow-hidden bg-hero text-white', className]}
+>
+  <!-- Desvanecido suave desde la sección superior hacia el agua oscura -->
+  <WaterSeam position="top" adjacent={topAdjacent} water="hero" />
+
+  <!-- Cáusticas de agua en bucle continuo GPU -->
+  <div class="water-caustics" aria-hidden="true"></div>
+
+  <Container class="relative z-10 py-14 md:py-20">
+    <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <SectionHeader id={`${uid}-titulo`} title={title} lead={lead} inverse />
+
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Control interactivo Pausar / Reproducir (visible solo cuando JS inicia el loop) -->
+        <button
+          type="button"
+          data-tubes-toggle
+          hidden
+          aria-pressed="false"
+          class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-label border border-white/15 bg-white/5 px-3.5 text-sm font-semibold text-white transition-colors hover:border-cap/50 hover:bg-white/10"
+        >
+          <span data-toggle-icon-pause class="inline-flex items-center gap-1.5">
+            <Icon name="lucide:pause" class="size-4 text-cap" aria-hidden="true" />
+            <span>Pausar flujo</span>
+          </span>
+          <span data-toggle-icon-play class="hidden items-center gap-1.5">
+            <Icon name="lucide:play" class="size-4 text-cap" aria-hidden="true" />
+            <span>Reanudar flujo</span>
+          </span>
+        </button>
+
+        {
+          showLink && (
+            <a
+              href={url('/proceso/')}
+              data-motion="fade-up"
+              class="group inline-flex min-h-11 shrink-0 items-center gap-2 font-semibold text-cap hover:underline"
+            >
+              Ver el proceso completo
+              <Icon name="lucide:arrow-right" class="size-5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </a>
+          )
+        }
+      </div>
+    </div>
+
+    <!-- Recorrido de las 4 etapas conectadas por conductos animados en escritorio -->
+    <div class="relative mt-10 md:mt-14">
+      <!-- Conductos horizontales de flujo entre etapas (solo sm+) -->
+      <div
+        class="pointer-events-none absolute inset-x-0 top-[7.75rem] hidden sm:grid sm:grid-cols-4 sm:gap-x-6 lg:top-[9.25rem] lg:gap-x-10"
+        aria-hidden="true"
+      >
+        {
+          [0, 1, 2].map((idx) => (
+            <div class="relative col-span-1">
+              <div
+                data-tube-conduit={idx}
+                class="tube-conduit absolute top-0 left-[calc(100%-0.35rem)] h-1.5 w-[calc(1.5rem+0.7rem)] overflow-hidden rounded-full bg-white/10 lg:left-[calc(100%-0.5rem)] lg:w-[calc(2.5rem+1rem)]"
+              >
+                <span data-tube-pulse={idx} class="block h-full w-full origin-left rounded-full bg-gradient-to-r from-cap/30 via-[#9CEBFF] to-cap" />
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <ol class="tubes grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 sm:gap-x-6 lg:gap-x-10">
+        {
+          processSteps.map((step, i) => (
+            <li
+              data-tube={i}
+              data-active="true"
+              data-current="false"
+              class="tube-step group/step flex flex-col rounded-card border border-white/8 bg-white/[0.025] p-3.5 transition-colors duration-300 sm:p-4 lg:p-5"
+            >
+              <button
+                type="button"
+                data-tube-select={i}
+                aria-label={`Ver etapa ${step.number}: ${step.shortLabel}`}
+                aria-pressed="false"
+                class="flex flex-1 cursor-pointer flex-col text-left focus-visible:outline-cap"
+              >
+                <svg
+                  viewBox="0 0 120 280"
+                  class="tube-svg mx-auto block w-full max-w-[8.5rem] overflow-visible sm:max-w-[9.5rem]"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <defs>
+                    <clipPath id={`${uid}-in-${i}`}>
+                      <path d={i === 3 ? JUG : TUBE_INSIDE} />
+                    </clipPath>
+                    <linearGradient id={`${uid}-water-${i}`} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#8CE6FF" stop-opacity="0.88" />
+                      <stop offset="0.38" stop-color="#2B9BE6" stop-opacity="0.9" />
+                      <stop offset="1" stop-color="#144EA8" stop-opacity="0.96" />
+                    </linearGradient>
+                    <linearGradient id={`${uid}-uv-${i}`} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#7EE8FF" stop-opacity="0" />
+                      <stop offset="0.5" stop-color="#C8F6FF" stop-opacity="0.72" />
+                      <stop offset="1" stop-color="#7EE8FF" stop-opacity="0" />
+                    </linearGradient>
+                    <linearGradient id={`${uid}-stream`} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#C8F3FF" stop-opacity="0" />
+                      <stop offset="0.2" stop-color="#C8F3FF" stop-opacity="0.95" />
+                      <stop offset="1" stop-color="#58CCF5" stop-opacity="0.9" />
+                    </linearGradient>
+                  </defs>
+
+                  {i < 3 && (
+                    <g clip-path={`url(#${uid}-in-${i})`}>
+                      {/* Agua limpia con menisco ondulado vivo */}
+                      <g data-tube-wave>
+                        <path d={wavePath(WATER_TOP, 3.2)} fill={`url(#${uid}-water-${i})`} />
+                        <path
+                          d={waveStroke(WATER_TOP, 3.2)}
+                          fill="none"
+                          stroke="#E6F9FF"
+                          stroke-width="1.6"
+                          stroke-opacity="0.9"
+                        />
+                      </g>
+
+                      {i === 0 && (
+                        <>
+                          {/* Turbiedad: se aclara progresivamente al pasar por los filtros */}
+                          <rect data-tube-murk x="0" y={WATER_TOP - 6} width="120" height="230" fill="#9E7E57" opacity="0" />
+                          {/* Lecho de sedimentos retenidos */}
+                          <g data-tube-bed>
+                            {sediment.map((p) => (
+                              <circle data-tube-fall data-from={p.from} cx={p.x} cy={p.y} r={p.r} fill="#8B6F4E" />
+                            ))}
+                          </g>
+                        </>
+                      )}
+
+                      {i === 1 && (
+                        <>
+                          {salts.map((p) => (
+                            <rect
+                              data-tube-fall
+                              data-from={p.from}
+                              x={p.x - 2.3}
+                              y={p.y - 2.3}
+                              width="4.6"
+                              height="4.6"
+                              transform={`rotate(45 ${p.x} ${p.y})`}
+                              fill="#E3EEF6"
+                            />
+                          ))}
+                          {/* Membrana osmótica con halo luminoso */}
+                          <g data-tube-membrane>
+                            <rect x="26" y="222" width="68" height="12" fill="#8CE6FF" opacity="0.22" />
+                            <path d="M 28 228 H 92" stroke="#9CEBFF" stroke-width="2.6" stroke-dasharray="5 3.5" />
+                          </g>
+                        </>
+                      )}
+
+                      {i === 2 && (
+                        <>
+                          {microbes.map((m) => (
+                            <path
+                              data-tube-microbe
+                              d={`M ${m.x - 6} ${m.y} q 3 -4 6 0 t 6 0`}
+                              fill="none"
+                              stroke="#A8F0C6"
+                              stroke-width="2.1"
+                              stroke-linecap="round"
+                              opacity="0"
+                            />
+                          ))}
+                          {/* Barrido luminoso UV */}
+                          <g data-tube-uv opacity="0">
+                            <rect x="20" y={WATER_TOP - 20} width="80" height="44" fill={`url(#${uid}-uv-${i})`} />
+                            <rect x="22" y={WATER_TOP} width="76" height="3.5" rx="1.75" fill="#FFFFFF" />
+                          </g>
+                        </>
+                      )}
+
+                      {/* Marcas de graduación */}
+                      {ticks.map((y) => (
+                        <path d={`M 31 ${y} H 41`} stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.2" />
+                      ))}
+                    </g>
+                  )}
+
+                  {i === 3 && (
+                    <>
+                      {/* Chorro de llenado entrando al cuello del bidón */}
+                      <g data-tube-stream opacity="0">
+                        <rect x="57" y="4" width="6" height="252" rx="3" fill={`url(#${uid}-stream)`} />
+                      </g>
+
+                      <g clip-path={`url(#${uid}-in-${i})`}>
+                        {/* Grupo del agua + burbujas de ozono: se mueven juntos, nunca en aire vacío */}
+                        <g data-tube-fill>
+                          <g data-tube-wave>
+                            <path d={wavePath(JUG_WATER_TOP, 3.6)} fill={`url(#${uid}-water-${i})`} />
+                            <path
+                              d={waveStroke(JUG_WATER_TOP, 3.6)}
+                              fill="none"
+                              stroke="#E6F9FF"
+                              stroke-width="1.6"
+                              stroke-opacity="0.9"
+                            />
+                          </g>
+                          {ozone.map((b) => (
+                            <circle data-tube-ozone cx={b.x} cy={b.y} r={b.r} fill="#E6F9FF" opacity="0.72" />
+                          ))}
+                        </g>
+                      </g>
+
+                      {/* Silueta y costillas del bidón */}
+                      <path
+                        d={JUG}
+                        fill="none"
+                        stroke="#C8F3FF"
+                        stroke-opacity="0.82"
+                        stroke-width="2"
+                        stroke-linejoin="round"
+                      />
+                      <path d="M 16 112 H 104 M 16 226 H 104" stroke="#A6ECFF" stroke-opacity="0.35" stroke-width="1.2" />
+
+                      {/* Pulso de sellado */}
+                      <circle
+                        data-tube-ring
+                        cx="60"
+                        cy="38"
+                        r="16"
+                        fill="none"
+                        stroke="#2BB3E6"
+                        stroke-width="2"
+                        opacity="0"
+                      />
+
+                      {/* Tapa azul y anillo de seguridad */}
+                      <g data-tube-cap>
+                        <rect x="49" y="26" width="22" height="22" rx="4" fill="#1A46B0" />
+                        <rect x="49" y="38" width="22" height="4" fill="#2BB3E6" />
+                      </g>
+                      <g data-tube-badge>
+                        <rect x="68" y="4" width="52" height="18" rx="3.5" fill="#2BB3E6" />
+                        <text
+                          x="94"
+                          y="16"
+                          text-anchor="middle"
+                          fill="#061D2F"
+                          font-size="8.5"
+                          font-weight="700"
+                          letter-spacing="0.8"
+                          class="tube-svg-label"
+                        >
+                          SELLADO
+                        </text>
+                      </g>
+                    </>
+                  )}
+
+                  {i < 3 && (
+                    <path
+                      d={TUBE}
+                      fill="none"
+                      stroke="#C8F3FF"
+                      stroke-opacity="0.82"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  )}
+                  {/* Reflejo vertical del vidrio/envase */}
+                  <rect
+                    x={i === 3 ? 22 : 36}
+                    y={i === 3 ? 98 : 34}
+                    width="4"
+                    height={i === 3 ? 136 : 180}
+                    rx="2"
+                    fill="#FFFFFF"
+                    opacity="0.16"
+                  />
+                </svg>
+
+                <div class="tube-progress relative mt-5 h-1 overflow-hidden rounded-full bg-white/12" aria-hidden="true">
+                  <span data-tube-bar class="absolute inset-0 origin-left rounded-full bg-cap" />
+                </div>
+
+                <div class="mt-4 flex items-center justify-between gap-2">
+                  <p class="numeral text-sm font-semibold text-cap">{step.number}</p>
+                  <span class="tube-live-dot size-1.5 rounded-full bg-cap opacity-0 transition-opacity duration-300" aria-hidden="true" />
+                </div>
+                <h3 class="tube-title mt-1 text-base leading-tight font-semibold sm:text-lg lg:text-xl">
+                  {step.shortLabel}
+                </h3>
+                <p class="mt-1.5 text-sm leading-snug text-fg-inverse-muted sm:text-[0.9375rem]">
+                  {step.summary}
+                </p>
+              </button>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <p class="mt-10 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-white/10 pt-6 text-fg-inverse-muted sm:mt-12">
+      <span>Y cada bidón:</span>
+      {
+        guarantee.sequence.map((word, i) => (
+          <span class="font-display text-lg font-semibold text-white">
+            {word}
+            {i < guarantee.sequence.length - 1 && <span class="ml-3 text-cap" aria-hidden="true">·</span>}
+          </span>
+        ))
+      }
+    </p>
+  </Container>
+
+  <!-- Desvanecido suave de salida hacia la siguiente sección -->
+  <WaterSeam position="bottom" adjacent={bottomAdjacent} water="hero" />
+</section>
+
+<style>
+  .tube-svg-label {
+    font-family: var(--font-display);
+  }
+  .tube-step .tube-title {
+    color: var(--color-fg-inverse-muted);
+    transition: color 0.3s ease;
+  }
+  .tube-step[data-active='true'] .tube-title {
+    color: var(--color-white);
+  }
+  .tube-step[data-current='true'] {
+    border-color: rgba(43, 179, 230, 0.45);
+    background-color: rgba(43, 179, 230, 0.08);
+    box-shadow: 0 12px 32px -16px rgba(43, 179, 230, 0.45);
+  }
+  .tube-step[data-current='true'] .tube-live-dot {
+    opacity: 1;
+  }
+  .tube-step:hover {
+    border-color: rgba(140, 230, 255, 0.28);
+  }
+</style>

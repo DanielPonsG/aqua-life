@@ -1,5 +1,9 @@
 ---
-/** La planta: dirección, contacto, horario y "Cómo llegar". Presencia física = confianza. */
+/**
+ * La planta: dirección, contacto, horario y "Cómo llegar". Presencia física = confianza.
+ * Con `about` (portada) se presenta como «Quiénes somos», solo con hechos confirmados (sin años,
+ * equipo ni cifras: PRODUCT.md), y usa la foto de los bidones de la marca.
+ */
 import { Icon } from 'astro-icon/components';
 import Container from '@/components/ui/Container.astro';
 import SectionHeader from '@/components/ui/SectionHeader.astro';
@@ -8,14 +12,19 @@ import Photo from '@/components/ui/Photo.astro';
 import { business } from '@/data/business';
 import { capitalize, joinList } from '@/lib/format';
 import planta from '@/assets/images/planta/planta.webp';
+import bidonesPlanta from '@/assets/images/planta/bidones-planta.webp';
 
 interface Props {
-  number?: string;
   id?: string;
+  /** Versión «Quiénes somos» de la portada. */
+  about?: boolean;
   class?: string;
 }
 
-const { number, id = 'planta', class: className } = Astro.props;
+const { id = 'planta', about = false, class: className } = Astro.props;
+const photo = about
+  ? { src: bidonesPlanta, alt: 'Bidones AquaLife de 20 litros sellados en la planta purificadora de Graneros' }
+  : { src: planta, alt: 'Sala de purificación con estanques de acero inoxidable, filtros y una máquina de osmosis inversa' };
 const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(business.address.mapsQuery)}`;
 const formatHours = (opens: string | null, closes: string | null) =>
   opens && closes ? `${opens.replace(/^0/, '')} a ${closes}` : 'Cerrado';
@@ -24,24 +33,30 @@ const formatHours = (opens: string | null, closes: string | null) =>
 <section id={id} aria-labelledby={`${id}-titulo`} class:list={['py-16 md:py-24', className]}>
   <Container class="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-16">
     <div class="lg:col-span-6">
-      <SectionHeader id={`${id}-titulo`} number={number} eyebrow="Dónde estamos" title={`Nuestra planta en ${business.address.commune}`} />
+      <SectionHeader
+        id={`${id}-titulo`}
+        title={about ? 'Quiénes somos' : `Nuestra planta en ${business.address.commune}`}
+        lead={about
+          ? `Una planta purificadora de ${business.address.commune}. Purificamos, envasamos y repartimos el agua nosotros mismos.`
+          : undefined}
+      />
 
       <a
         href={mapsUrl}
         target="_blank"
         rel="noopener"
         data-motion="fade-up"
-        class="group mt-6 inline-flex items-start gap-3 font-display text-2xl font-bold font-wide sm:text-3xl"
+        class="group mt-6 inline-flex items-start gap-3 font-display text-2xl font-bold sm:text-3xl"
       >
-        <Icon name="lucide:map-pin" class="mt-1 size-7 shrink-0 text-brand" aria-hidden="true" />
-        <span class="underline decoration-line decoration-2 underline-offset-6 group-hover:decoration-brand">
+        <Icon name="lucide:map-pin" class="mt-1 size-7 shrink-0 text-accent" aria-hidden="true" />
+        <span class="underline decoration-line decoration-2 underline-offset-6 group-hover:decoration-accent">
           {business.address.street}, {business.address.commune}
         </span>
       </a>
 
       <dl data-motion="stagger-group" class="mt-8 border-t border-line">
         <div data-motion-item class="grid gap-1 border-b border-line py-4 sm:grid-cols-[10rem_1fr]">
-          <dt class="font-display text-label font-semibold uppercase text-fg-muted font-wide sm:pt-1">Horario</dt>
+          <dt class="font-display text-label font-semibold uppercase text-fg-muted sm:pt-1">Horario</dt>
           <dd>
             <ul class="space-y-1">
               {
@@ -56,22 +71,22 @@ const formatHours = (opens: string | null, closes: string | null) =>
           </dd>
         </div>
         <div data-motion-item class="grid gap-1 border-b border-line py-4 sm:grid-cols-[10rem_1fr]">
-          <dt class="font-display text-label font-semibold uppercase text-fg-muted font-wide sm:pt-1">En la planta</dt>
+          <dt class="font-display text-label font-semibold uppercase text-fg-muted sm:pt-1">En la planta</dt>
           <dd>Traes tu bidón vacío y te lo devolvemos lleno.</dd>
         </div>
         <div data-motion-item class="grid gap-1 border-b border-line py-4 sm:grid-cols-[10rem_1fr]">
-          <dt class="font-display text-label font-semibold uppercase text-fg-muted font-wide sm:pt-1">Pago</dt>
+          <dt class="font-display text-label font-semibold uppercase text-fg-muted sm:pt-1">Pago</dt>
           <dd>{capitalize(joinList(business.payment))}.</dd>
         </div>
         <div data-motion-item class="grid gap-1 border-b border-line py-4 sm:grid-cols-[10rem_1fr]">
-          <dt class="font-display text-label font-semibold uppercase text-fg-muted font-wide sm:pt-1">Contacto</dt>
+          <dt class="font-display text-label font-semibold uppercase text-fg-muted sm:pt-1">Contacto</dt>
           <dd class="flex flex-col gap-1">
-            <a href={`tel:${business.phone}`} class="font-medium text-brand underline-offset-4 hover:underline"
+            <a href={`tel:${business.phone}`} class="font-medium text-accent underline-offset-4 hover:underline"
               >{business.phoneDisplay}</a
             >
             {
               business.email && (
-                <a href={`mailto:${business.email}`} class="font-medium text-brand underline-offset-4 hover:underline">
+                <a href={`mailto:${business.email}`} class="font-medium text-accent underline-offset-4 hover:underline">
                   {business.email}
                 </a>
               )
@@ -85,12 +100,9 @@ const formatHours = (opens: string | null, closes: string | null) =>
       </div>
     </div>
 
-    <div data-motion="clip-media" data-parallax="true" class="overflow-hidden rounded-label bg-surface lg:col-span-6">
+    <div data-motion="clip-media" data-parallax="true" class="photo-frame lg:col-span-6">
       <Photo
-        photo={{
-          src: planta,
-          alt: 'Sala de purificación con estanques de acero inoxidable, filtros y una máquina de osmosis inversa',
-        }}
+        photo={photo}
         widths={[480, 720, 960, 1200]}
         sizes="(min-width: 1024px) 560px, 100vw"
         class="aspect-[4/3] w-full object-cover"

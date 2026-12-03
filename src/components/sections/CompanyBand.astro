@@ -1,0 +1,24 @@
+---
+/** Acceso corto a /empresas/ desde la portada (convenios). */
+import { url } from '@/lib/url';
+import Container from '@/components/ui/Container.astro';
+import Button from '@/components/ui/Button.astro';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<section aria-labelledby="empresas-banda-titulo" class:list={['bg-brand text-white', className]}>
+  <Container class="flex flex-col gap-6 py-12 md:flex-row md:items-center md:justify-between md:py-14">
+    <div data-motion="header-cascade">
+      <h2 id="empresas-banda-titulo" class="text-h2 text-white">¿Tienes una empresa?</h2>
+      <p class="mt-3 max-w-[44ch] text-lg text-white/85">Convenios con precio por volumen y reparto programado.</p>
+    </div>
+    <div data-motion="fade-up" class="shrink-0">
+      <Button href={url('/empresas/')} variant="inverse" iconRight="lucide:arrow-right">Ver convenios</Button>
+    </div>
+  </Container>
+</section>

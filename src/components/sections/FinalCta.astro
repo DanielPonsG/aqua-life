@@ -16,7 +16,7 @@ interface Props {
 const { title = 'Pide tu agua por WhatsApp', class: className } = Astro.props;
 ---
 
-<section aria-labelledby="cierre-titulo" class:list={['section-seam-to-ink border-t border-line py-16 md:py-24', className]}>
+<section aria-labelledby="cierre-titulo" class:list={['border-t border-line bg-bg py-16 md:py-24', className]}>
   <Container class="grid items-center gap-10 md:grid-cols-12 md:gap-12">
     <div data-motion="header-cascade" class="md:col-span-7">
       <h2 id="cierre-titulo" class="text-h2">{title}</h2>
@@ -30,12 +30,12 @@ const { title = 'Pide tu agua por WhatsApp', class: className } = Astro.props;
       <p class="mt-5 text-fg-muted">
         ¿Prefieres llamar?{' '}<a
           href={`tel:${business.phone}`}
-          class="inline-flex min-h-12 items-center font-semibold text-brand underline underline-offset-4 hover:text-brand-strong"
+          class="inline-flex min-h-12 items-center font-semibold text-accent underline underline-offset-4 hover:text-accent-strong"
           >{business.phoneDisplay}</a
         >
       </p>
     </div>
-    <div data-motion="clip-media" data-parallax="true" class="overflow-hidden rounded-label bg-surface md:col-span-5">
+    <div data-motion="clip-media" data-parallax="true" class="photo-frame md:col-span-5">
       <Photo
         photo={{ src: cierreVaso, alt: 'Agua servida desde una botella de vidrio en un vaso sobre una mesa de madera' }}
         widths={[400, 600, 800, 1000]}

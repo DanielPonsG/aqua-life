@@ -13,10 +13,9 @@ import { processSteps } from '@/data/process';
 
 interface Props {
   variant?: 'summary' | 'detail';
-  number?: string;
 }
 
-const { variant = 'summary', number } = Astro.props;
+const { variant = 'summary' } = Astro.props;
 ---
 
 {
@@ -26,15 +25,13 @@ const { variant = 'summary', number } = Astro.props;
         <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <SectionHeader
             id="proceso-titulo"
-            number={number}
-            eyebrow="Proceso"
             title="Cómo purificamos el agua"
             lead="Cuatro etapas, en este orden, para cada litro."
           />
           <a
             href={url('/proceso/')}
             data-motion="fade-up"
-            class="group inline-flex shrink-0 items-center gap-2 font-semibold text-brand underline-offset-4 hover:underline"
+            class="group inline-flex shrink-0 items-center gap-2 font-semibold text-accent underline-offset-4 hover:text-accent-strong hover:underline"
           >
             Ver cada etapa en detalle
             <Icon name="lucide:arrow-right" class="size-5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
@@ -45,7 +42,7 @@ const { variant = 'summary', number } = Astro.props;
           {processSteps.map((step) => (
             <li data-motion-item class="group">
               <div class="sm:pr-6">
-                <div data-motion="clip-media" class="overflow-hidden rounded-label bg-surface">
+                <div data-motion="clip-media" class="photo-frame">
                   <Photo
                     photo={step.photo}
                     widths={[320, 480, 640, 960]}
@@ -55,11 +52,11 @@ const { variant = 'summary', number } = Astro.props;
                 </div>
               </div>
               <div class="relative mt-6" aria-hidden="true">
-                <div data-motion="scrub-line" class="h-px origin-left bg-ink"></div>
-                <span class="absolute -top-[4px] left-0 size-[9px] rounded-full bg-brand" />
+                <div data-motion="scrub-line" class="h-px origin-left bg-fg"></div>
+                <span class="absolute -top-[4px] left-0 size-[9px] rounded-full bg-accent" />
               </div>
               <div class="pt-5 sm:pr-6">
-                <p class="font-display text-3xl font-extrabold tabular-nums text-brand font-expanded">{step.number}</p>
+                <p class="font-display text-3xl font-extrabold tabular-nums text-accent">{step.number}</p>
                 <h3 class="mt-2 text-h3">{step.title}</h3>
                 <p class="mt-2 text-fg-muted">{step.summary}</p>
               </div>
@@ -76,7 +73,7 @@ const { variant = 'summary', number } = Astro.props;
             <li class="grid items-center gap-8 md:grid-cols-12 md:gap-12">
               <div
                 data-motion="clip-media"
-                class:list={['overflow-hidden rounded-label bg-surface md:col-span-5', i % 2 === 1 && 'md:order-last md:col-start-8']}
+                class:list={['photo-frame md:col-span-5', i % 2 === 1 && 'md:order-last md:col-start-8']}
               >
                 <Photo
                   photo={step.photo}
@@ -89,7 +86,7 @@ const { variant = 'summary', number } = Astro.props;
                 data-motion="header-cascade"
                 class:list={['md:col-span-6', i % 2 === 0 ? 'md:col-start-7' : 'md:col-start-1 md:row-start-1']}
               >
-                <p class="font-display text-[clamp(4rem,3rem+5vw,7rem)] leading-none font-extrabold tabular-nums text-brand font-expanded">
+                <p class="font-display text-[clamp(4rem,3rem+5vw,7rem)] leading-none font-extrabold tabular-nums text-accent">
                   {step.number}
                 </p>
                 <div class="mt-6 rule-perforated" />

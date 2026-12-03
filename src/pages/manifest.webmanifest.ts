@@ -10,7 +10,7 @@ export const GET: APIRoute = () => {
   const manifest = {
     name: `${business.name} · Agua purificada a domicilio`,
     short_name: business.name,
-    description: `Recarga de bidones de 20 L, bidones nuevos y botellas de agua purificada en ${business.address.commune} y alrededores.`,
+    description: `Recarga de bidones de 20 L, bidones nuevos y de 10 L de agua purificada en ${business.address.commune} y alrededores.`,
     start_url: url('/'),
     scope: url('/'),
     display: 'standalone',

@@ -1,44 +1,28 @@
 ---
 /**
- * Encabezado de sección estilo etiqueta: "01 · Productos" + título + bajada.
- * El `id` se pone en el título para usarlo con aria-labelledby en la <section>.
+ * Encabezado de sección: título + bajada opcional. Sin etiqueta en mayúsculas encima: el título
+ * se sostiene solo. El `id` va en el título para usarlo con aria-labelledby en la <section>.
  */
 interface Props {
   id: string;
   title: string;
-  eyebrow?: string;
-  number?: string;
   lead?: string;
   inverse?: boolean;
   level?: 'h1' | 'h2';
   class?: string;
 }
 
-const { id, title, eyebrow, number, lead, inverse = false, level = 'h2', class: className } = Astro.props;
+const { id, title, lead, inverse = false, level = 'h2', class: className } = Astro.props;
 const Heading = level;
 ---
 
 <header data-motion="header-cascade" class:list={['max-w-3xl', className]}>
-  {
-    eyebrow && (
-      <p
-        class:list={[
-          'flex items-center gap-2 font-display text-label font-semibold uppercase font-wide',
-          inverse ? 'text-cap' : 'text-brand',
-        ]}
-      >
-        {number && <span class="tabular-nums">{number}</span>}
-        {number && <span aria-hidden="true">·</span>}
-        <span>{eyebrow}</span>
-      </p>
-    )
-  }
-  <Heading id={id} class:list={['mt-3', level === 'h1' ? 'text-display' : 'text-h2']}>
+  <Heading id={id} class:list={[level === 'h1' ? 'text-display' : 'text-h2']}>
     {title}
   </Heading>
   {
     lead && (
-      <p class:list={['mt-4 max-w-[60ch] text-lg', inverse ? 'text-fg-inverse-muted' : 'text-fg-muted']}>{lead}</p>
+      <p class:list={['mt-4 max-w-[52ch] text-lg', inverse ? 'text-fg-inverse-muted' : 'text-fg-muted']}>{lead}</p>
     )
   }
   <slot />

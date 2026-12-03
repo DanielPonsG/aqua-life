@@ -22,7 +22,7 @@ export const OTHER_COMMUNE = 'Otra comuna';
 export const deliverySteps: DeliveryStep[] = [
   {
     title: 'Confirmamos tu pedido',
-    text: 'Te respondemos por WhatsApp con el total y la hora estimada de entrega.',
+    text: 'Te confirmamos el total y la hora por WhatsApp.',
     icon: 'lucide:message-circle-check',
     photo: {
       src: repartoCarga,
@@ -31,7 +31,7 @@ export const deliverySteps: DeliveryStep[] = [
   },
   {
     title: 'Salimos a repartir',
-    text: `Lo que pides antes de las ${business.cutoffTime} normalmente llega el mismo día; lo demás, al día hábil siguiente.`,
+    text: `Antes de las ${business.cutoffTime}, normalmente llega el mismo día.`,
     icon: 'lucide:truck',
     photo: {
       src: repartoCamioneta,
@@ -40,7 +40,7 @@ export const deliverySteps: DeliveryStep[] = [
   },
   {
     title: 'Recibes el agua en tu casa',
-    text: 'Pagas al recibir. En una recarga, nos entregas tu bidón vacío y queda el lleno.',
+    text: 'Pagas al recibir y cambias tu bidón vacío.',
     icon: 'lucide:house',
     photo: { src: enCasa, alt: 'Mano sirviendo agua purificada de una jarra de vidrio en dos vasos sobre una bandeja' },
   },

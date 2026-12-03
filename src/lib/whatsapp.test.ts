@@ -5,7 +5,15 @@
 import { describe, expect, it } from 'vitest';
 import { business } from '@/data/business';
 import { products } from '@/data/products';
-import { orderMessage, otherCommuneWaLink, productInquiryWaLink, waBase, waLink } from './whatsapp';
+import {
+  companyDefaultMessage,
+  companyInquiryMessage,
+  orderMessage,
+  otherCommuneWaLink,
+  productInquiryWaLink,
+  waBase,
+  waLink,
+} from './whatsapp';
 
 const recarga = { name: 'Recarga de bidón', volume: '20 L', price: 2500 };
 const dispensador = { name: 'Dispensador de piso', volume: 'Frío o natural', price: null };
@@ -95,5 +103,57 @@ describe('productInquiryWaLink', () => {
 describe('otherCommuneWaLink', () => {
   it('deja la frase abierta para que el cliente escriba su comuna', () => {
     expect(textOf(otherCommuneWaLink())).toBe(`Hola ${business.name}, ¿reparten en mi comuna? Estoy en `);
+  });
+});
+
+describe('companyInquiryMessage', () => {
+  it('arma la solicitud de convenio con todos los datos', () => {
+    expect(
+      companyInquiryMessage({
+        company: 'Ferretería Los Andes',
+        sector: 'Comercio',
+        commune: 'Graneros',
+        volume: '10 a 30',
+        contact: 'María Pérez',
+        comment: 'Somos 12 personas.',
+      }),
+    ).toBe(
+      [
+        `Hola ${business.name}, quiero cotizar un convenio para mi empresa:`,
+        'Empresa: Ferretería Los Andes',
+        'Rubro: Comercio',
+        'Comuna: Graneros',
+        'Consumo estimado: 10 a 30 bidones de 20 L al mes',
+        'Contacto: María Pérez',
+        'Comentario: Somos 12 personas.',
+      ].join('\n'),
+    );
+  });
+
+  it('omite los campos vacíos y compacta espacios y saltos de línea', () => {
+    const message = companyInquiryMessage({
+      company: '  Jardín   Rayito  ',
+      volume: '  ',
+      contact: '',
+      comment: 'Entrega los lunes.\n\nPor la puerta lateral.',
+    });
+
+    expect(message).toBe(
+      [
+        `Hola ${business.name}, quiero cotizar un convenio para mi empresa:`,
+        'Empresa: Jardín Rayito',
+        'Comentario: Entrega los lunes. Por la puerta lateral.',
+      ].join('\n'),
+    );
+  });
+
+  it('se codifica completo en el enlace de WhatsApp', () => {
+    const message = companyInquiryMessage({ company: 'Panadería Ñuble & Cía.', commune: 'Doñihue' });
+    expect(textOf(waLink(message))).toBe(message);
+  });
+
+  it('el saludo sin JS nombra el convenio', () => {
+    expect(companyDefaultMessage).toContain(business.name);
+    expect(companyDefaultMessage).toContain('convenio');
   });
 });
